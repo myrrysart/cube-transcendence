@@ -2,7 +2,7 @@
 
 # Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=4 -->
+<!-- DOC_META: status=review version=5 -->
 <!-- DOC_SYNC: Review after changes to scope, architecture, gameplay, stack, startup, protocols or deployment. -->
 
 ## Description
@@ -163,6 +163,31 @@ credentials. Trust the exported CA, then sign in again.
 For a different local port, edit `WEB_PORT` and `APP_ORIGIN`. An HTTP 403 usually
 means the browser origin is missing from `APP_ORIGIN`; a 502/failed readiness check
 means the API/database is unavailable. Inspect service status and logs first.
+
+### Standalone contract checks
+
+From the repository root, use Bash (Git Bash on Windows) to check the file
+registry and activate the commit hook for this clone.
+
+```console
+bash dev-tools/doc-check.sh
+bash dev-tools/install-hooks.sh
+bash dev-tools/install-hooks.sh --check
+```
+
+Map each new covered file to the relevant contract. After reviewing and
+staging your changes, record and verify the updated registry.
+
+```console
+bash dev-tools/doc-check.sh --record
+git diff -- srcs/md/file-versions.tsv
+git add srcs/md/file-versions.tsv
+bash dev-tools/doc-check.sh --staged
+```
+
+See the [harness contract](srcs/md/contract-harness.md) for registry mappings,
+commit hooks, and verification. Run `bash dev-tools/test-harness.sh` to test
+the harness in disposable repositories.
 
 ### Tests and developer workflow
 
