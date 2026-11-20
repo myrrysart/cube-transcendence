@@ -1,7 +1,14 @@
-import { useState, useEffect, useRef, MouseEvent, FormEvent } from 'react';
+import {
+  useState,
+  useEffect,
+  useRef,
+  type MouseEvent,
+  type FormEvent,
+} from 'react';
 import { Button } from '../components/ui/Button';
 import { Avatar } from '../components/ui/Avatar';
-import GlobalChat from '../features/GlobalChat';
+import { Badge } from '../components/ui/Badge';
+import GameInvite from '../features/GameInvite';
 import {
   UserPlus,
   X,
@@ -9,7 +16,12 @@ import {
   Users,
   Check,
   Search,
+  ArrowLeft,
+  Clock,
   Eye,
+  Pencil,
+  Eraser,
+  Trash2,
 } from 'lucide-react';
 
 type Pilot = {
@@ -29,21 +41,35 @@ type InviteResponse = {
   status: 'accepted' | 'declined';
 };
 
+type DrawingTool = 'pen' | 'eraser';
+
+export type GameState = 'waiting' | 'starting' | 'playing' | 'results';
+
 export interface SpectatorRoom {
   id: number;
   host: string;
   members: string[];
   players: number;
   mode: string;
+  challenge?: string;
+  gameState?: GameState;
+  timer?: number;
 }
 
 interface GameArenaProps {
-  onNavigateProfile?: (userId: string) => void;
+  room: SpectatorRoom;
   currentUserId: string;
   currentUserName: string;
-  mode: 'solo' | 'multiplayer';
   friendStatuses: Record<string, 'pending' | 'friends'>;
-  spectatorRoom?: SpectatorRoom | null;
+  isSpectator?: boolean;
+  startImmediately?: boolean;
+  onNavigateProfile?: (userId: string) => void;
+  onLeaveRoom: () => void;
+  onGameStateChange: (
+    gameState: GameState,
+    timer: number,
+    players: number
+  ) => void;
 }
 
 const availablePilots: AvailablePilot[] = [
@@ -59,28 +85,71 @@ const availablePilots: AvailablePilot[] = [
   { id: '11', name: 'Sophia', status: 'In Lobby' },
 ];
 
+function createInitialPilots(
+  room: SpectatorRoom,
+  isSpectator: boolean,
+  currentUserId: string,
+  currentUserName: string
+): (Pilot | null)[] {
+  if (!isSpectator) {
+    return [
+      {
+        id: currentUserId,
+        name: `${currentUserName} (You)`,
+        isReady: false,
+      },
+      null,
+      null,
+      null,
+    ];
+  }
+
+  const names = [room.host, ...room.members].slice(0, 4);
+
+  while (names.length < Math.min(room.players, 4)) {
+    names.push(`Pilot ${names.length + 1}`);
+  }
+
+  const players: (Pilot | null)[] = names.map((name, index) => ({
+    id: `room-${room.id}-player-${index}`,
+    name,
+    isReady: true,
+  }));
+
+  while (players.length < 4) {
+    players.push(null);
+  }
+
+  return players;
+}
+
 export default function GameArena({
-  onNavigateProfile,
+  room,
   currentUserId,
   currentUserName,
-  mode,
   friendStatuses,
-  spectatorRoom = null,
+  isSpectator = false,
+  startImmediately = false,
+  onNavigateProfile,
+  onLeaveRoom,
+  onGameStateChange,
 }: GameArenaProps) {
-  const [gameState, setGameState] = useState<
-    'waiting' | 'starting' | 'playing' | 'results'
-  >('waiting');
+  const [gameState, setGameState] = useState<GameState>(
+    isSpectator
+      ? room.gameState ?? 'playing'
+      : startImmediately
+        ? 'starting'
+        : room.gameState ?? 'waiting'
+  );
 
-  const [pilots, setPilots] = useState<(Pilot | null)[]>([
-    {
-      id: currentUserId,
-      name: `${currentUserName} (You)`,
-      isReady: false,
-    },
-    null,
-    null,
-    null,
-  ]);
+  const [pilots, setPilots] = useState<(Pilot | null)[]>(() =>
+    createInitialPilots(
+      room,
+      isSpectator,
+      currentUserId,
+      currentUserName
+    )
+  );
 
   const [pendingInvites, setPendingInvites] = useState<string[]>([]);
   const [declinedInvites, setDeclinedInvites] = useState<string[]>([]);
@@ -89,10 +158,11 @@ export default function GameArena({
   const [searchQuery, setSearchQuery] = useState('');
 
   const [startCountdown, setStartCountdown] = useState(3);
-  const [timer, setTimer] = useState(30);
+  const [timer, setTimer] = useState(room.timer ?? 30);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
+  const [drawingTool, setDrawingTool] = useState<DrawingTool>('pen');
 
   const occupiedPilots = pilots.filter(
     (pilot): pilot is Pilot => pilot !== null
@@ -111,21 +181,26 @@ export default function GameArena({
     );
   });
 
+  useEffect(() => {
+    onGameStateChange(gameState, timer, occupiedPilots.length);
+  }, [gameState, timer, occupiedPilots.length]);
+
   const isPilotSelected = (pilotId: string) =>
     pilots.some((pilot) => pilot?.id === pilotId);
 
   const sendInvite = (pilot: AvailablePilot) => {
+    if (isSpectator) return;
     if (pilot.status === 'In Match') return;
     if (isPilotSelected(pilot.id)) return;
     if (pendingInvites.includes(pilot.id)) return;
     if (occupiedPilots.length >= 4) return;
 
-    // Invitations are not limited by the number of empty slots.
-    // The arena itself still accepts a maximum of four players.
     setPendingInvites((previous) => [...previous, pilot.id]);
   };
 
   useEffect(() => {
+    if (isSpectator) return;
+
     const handleInviteResponse = (event: Event) => {
       const customEvent = event as CustomEvent<InviteResponse>;
       const { playerId, status } = customEvent.detail;
@@ -161,7 +236,6 @@ export default function GameArena({
         if (emptyIndex === -1) return previous;
 
         const updated = [...previous];
-
         updated[emptyIndex] = {
           id: acceptedPlayer.id,
           name: acceptedPlayer.name,
@@ -180,17 +254,23 @@ export default function GameArena({
         handleInviteResponse
       );
     };
-  }, []);
+  }, [isSpectator]);
 
   const removePilot = (slotIndex: number) => {
-    if (slotIndex === 0 || gameState !== 'waiting') return;
+    if (isSpectator || slotIndex === 0 || gameState !== 'waiting') {
+      return;
+    }
 
-    const updated = [...pilots];
-    updated[slotIndex] = null;
-    setPilots(updated);
+    setPilots((previous) =>
+      previous.map((pilot, index) =>
+        index === slotIndex ? null : pilot
+      )
+    );
   };
 
   const toggleReady = () => {
+    if (isSpectator) return;
+
     const updated = pilots.map((pilot, index) =>
       index === 0 && pilot
         ? { ...pilot, isReady: !pilot.isReady }
@@ -203,113 +283,120 @@ export default function GameArena({
       (pilot): pilot is Pilot => pilot !== null
     );
 
-    if (occupied.length > 1 && occupied.every((pilot) => pilot.isReady)) {
+    if (occupied.length >= 1 && occupied.every((pilot) => pilot.isReady)) {
       setStartCountdown(3);
+      setTimer(30);
       setGameState('starting');
     }
   };
 
-  const startSolo = () => {
-    setPilots((previous) =>
-      previous.map((pilot, index) =>
-        index === 0 && pilot
-          ? { ...pilot, isReady: true }
-          : pilot
-      )
-    );
-
-    setStartCountdown(3);
-    setTimer(30);
-    setGameState('starting');
-  };
-
   useEffect(() => {
-    if (gameState === 'starting' && startCountdown > 0) {
-      const countdown = setTimeout(
-        () => setStartCountdown(startCountdown - 1),
-        1000
-      );
+    if (gameState !== 'starting') return;
+
+    if (startCountdown > 0) {
+      const countdown = setTimeout(() => {
+        setStartCountdown((previous) => previous - 1);
+      }, 1000);
 
       return () => clearTimeout(countdown);
     }
 
-    if (gameState === 'starting' && startCountdown === 0) {
-      setGameState('playing');
-    }
+    setGameState('playing');
   }, [startCountdown, gameState]);
 
   useEffect(() => {
-    if (gameState === 'playing' && timer > 0) {
-      const countdown = setTimeout(() => setTimer(timer - 1), 1000);
+    if (gameState !== 'playing') return;
+
+    if (timer > 0) {
+      const countdown = setTimeout(() => {
+        setTimer((previous) => previous - 1);
+      }, 1000);
+
       return () => clearTimeout(countdown);
     }
 
-    if (timer === 0 && gameState === 'playing') {
-      setGameState('results');
-    }
+    setGameState('results');
   }, [timer, gameState]);
 
-  const startDrawing = (e: MouseEvent<HTMLCanvasElement>) => {
+  const startDrawing = (event: MouseEvent<HTMLCanvasElement>) => {
+    if (isSpectator) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const context = canvas.getContext('2d');
+    if (!context) return;
 
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
 
-    ctx.beginPath();
-    ctx.moveTo(
-      (e.clientX - rect.left) * scaleX,
-      (e.clientY - rect.top) * scaleY
+    context.beginPath();
+    context.moveTo(
+      (event.clientX - rect.left) * scaleX,
+      (event.clientY - rect.top) * scaleY
     );
 
     setIsDrawing(true);
   };
 
-  const draw = (e: MouseEvent<HTMLCanvasElement>) => {
-    if (!isDrawing) return;
+  const draw = (event: MouseEvent<HTMLCanvasElement>) => {
+    if (isSpectator || !isDrawing) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const context = canvas.getContext('2d');
+    if (!context) return;
 
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
 
-    ctx.lineTo(
-      (e.clientX - rect.left) * scaleX,
-      (e.clientY - rect.top) * scaleY
+    context.lineTo(
+      (event.clientX - rect.left) * scaleX,
+      (event.clientY - rect.top) * scaleY
     );
 
-    ctx.strokeStyle = '#34d399';
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.stroke();
+    if (drawingTool === 'eraser') {
+      context.globalCompositeOperation = 'destination-out';
+      context.lineWidth = 28;
+    } else {
+      context.globalCompositeOperation = 'source-over';
+      context.strokeStyle = '#ff2d95';
+      context.lineWidth = 4;
+    }
+
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.stroke();
   };
 
   const stopDrawing = () => setIsDrawing(false);
 
   const clearCanvas = () => {
+    if (isSpectator) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext('2d');
-    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const context = canvas.getContext('2d');
+    if (context) {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.globalCompositeOperation = 'source-over';
+    }
   };
 
   const resetMatch = () => {
+    if (isSpectator) return;
+
     setGameState('waiting');
     setStartCountdown(3);
     setTimer(30);
     setShowPlayerList(false);
     setPendingInvites([]);
     setDeclinedInvites([]);
+    setDrawingTool('pen');
 
     setPilots((previous) =>
       previous.map((pilot) =>
@@ -329,7 +416,7 @@ export default function GameArena({
     return (
       <div
         key={pilot.id}
-        className="flex items-center justify-between gap-3 rounded-lg bg-slate-950/70 border border-slate-800 p-2"
+        className="flex items-center justify-between gap-3 rounded-lg bg-[#10091f]/80 border border-purple-500/20 p-2"
       >
         <div className="flex items-center gap-3 min-w-0">
           <Avatar
@@ -342,17 +429,9 @@ export default function GameArena({
               {pilot.name}
             </p>
 
-            <p className={`text-[9px] font-mono uppercase ${
-              alreadySelected
-                ? 'text-emerald-400'
-                : alreadyPending
-                  ? 'text-yellow-400'
-                  : isBusy
-                    ? 'text-yellow-400'
-                    : 'text-emerald-400'
-            }`}>
+            <p className="text-[9px] font-mono uppercase text-slate-400">
               {alreadySelected
-                ? 'Accepted · In Arena'
+                ? 'In Lobby'
                 : alreadyPending
                   ? 'Invitation Pending'
                   : pilot.status}
@@ -362,9 +441,7 @@ export default function GameArena({
 
         <Button
           size="sm"
-          variant={
-            alreadySelected || alreadyPending ? 'secondary' : 'primary'
-          }
+          variant={alreadySelected || alreadyPending ? 'secondary' : 'primary'}
           disabled={alreadySelected || alreadyPending || isBusy || isFull}
           onClick={() => sendInvite(pilot)}
           className="h-8 px-3 shrink-0"
@@ -386,416 +463,433 @@ export default function GameArena({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row items-stretch gap-6 min-h-[85vh] w-full">
+    <div className="h-full min-h-0 rounded-xl border border-pink-500/25 bg-[#190f2b]/85 shadow-[0_0_25px_rgba(255,45,149,0.08)] flex flex-col overflow-hidden">
+      {/* GAME SPACE HEADER */}
+      <div className="shrink-0 flex items-center justify-between gap-3 border-b border-pink-500/20 bg-[#130b22]/80 px-3 py-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-bold font-display tracking-wide text-pink-100">
+              ROOM_{String(room.id).padStart(2, '0')}
+            </span>
 
-      {/* GAME AREA */}
-      <div
-        className={`min-h-[85vh] border border-slate-800 rounded-xl bg-slate-900/50 flex flex-col items-center justify-center relative overflow-hidden shadow-2xl ${
-          mode === 'solo'
-            ? 'w-full max-w-5xl mx-auto'
-            : 'w-full lg:w-3/4'
-        }`}
-      >
-
-        {/* SPECTATOR MODE */}
-        {spectatorRoom ? (
-          <div className="w-full h-full min-h-[85vh] flex flex-col items-center justify-center p-6 bg-slate-950/90">
-            <div className="flex items-center gap-2 text-cyan-400 text-xs font-mono uppercase tracking-widest">
-              <Eye size={16} />
-              Spectator Mode
-            </div>
-
-            <h2 className="text-3xl font-black text-white mt-4">
-              ROOM_{String(spectatorRoom.id).padStart(2, '0')}
-            </h2>
-
-            <p className="text-sm text-slate-400 mt-2">
-              You are watching this room. You cannot join or control the match.
-            </p>
-
-            <div className="w-full max-w-2xl mt-8 rounded-xl border border-cyan-500/30 bg-slate-900/70 p-5">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-                <h3 className="text-sm font-bold text-white">
-                  Match Lobby
-                </h3>
-
-                <span className="flex items-center gap-2 text-[10px] text-cyan-400 font-mono uppercase">
-                  <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
-                  Spectating
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Host</span>
-                  <span className="text-slate-200">{spectatorRoom.host}</span>
-                </div>
-
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Game mode</span>
-                  <span className="text-slate-200">{spectatorRoom.mode}</span>
-                </div>
-
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Players</span>
-                  <span className="text-slate-200">
-                    {spectatorRoom.players}/4
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 mt-5">
-                {spectatorRoom.members.map((member, index) => (
-                  <div
-                    key={`${member}-${index}`}
-                    className="flex items-center gap-3 rounded-lg bg-slate-950/70 border border-slate-800 p-3"
-                  >
-                    <Avatar
-                      fallback={member.substring(0, 2).toUpperCase()}
-                      size="sm"
-                    />
-
-                    <span className="text-xs text-slate-200">{member}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-8 w-full max-w-2xl aspect-video rounded-xl border border-slate-700 bg-slate-950 flex flex-col items-center justify-center text-center p-6">
-              <Eye size={34} className="text-cyan-400 mb-3" />
-              <p className="text-sm font-bold text-white">
-                Live match view
-              </p>
-              <p className="text-xs text-slate-500 mt-2 max-w-md">
-                The live game display will appear here when match state and
-                drawing updates are connected to the backend.
-              </p>
-            </div>
+            <Badge variant={isSpectator ? 'warning' : 'success'}>
+              {isSpectator
+                ? 'Spectating'
+                : gameState === 'waiting'
+                  ? 'Lobby'
+                  : gameState === 'starting'
+                    ? 'Starting'
+                    : gameState === 'playing'
+                      ? 'Live'
+                      : 'Finished'}
+            </Badge>
           </div>
-        ) : (
-          <>
-            {(gameState === 'playing' || gameState === 'results') && (
-              <div className="absolute top-6 text-6xl font-black font-mono text-emerald-400 z-20">
-                00:{timer < 10 ? `0${timer}` : timer}
-              </div>
-            )}
 
-            <div className="w-full max-w-3xl aspect-square bg-slate-950 border-2 border-slate-700 rounded-xl flex items-center justify-center relative shadow-[0_0_40px_rgba(0,0,0,0.6)] overflow-hidden">
+          <p className="text-[10px] text-purple-300/60 mt-1">
+            Hosted by {room.host} · {room.mode}
+            {room.challenge && ` · ${room.challenge}`}
+          </p>
+        </div>
 
-              {/* SOLO WAITING ROOM */}
-              {gameState === 'waiting' && mode === 'solo' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 z-10 bg-slate-950/90">
-                  <p className="text-[10px] font-mono tracking-[0.3em] text-emerald-500 uppercase">
-                    Solo Challenge
-                  </p>
-
-                  <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-widest mt-3 text-center">
-                    Ready to practice?
-                  </h2>
-
-                  <p className="text-xs text-slate-500 mt-3 text-center">
-                    You are playing on your own.
-                  </p>
-
-                  <Button
-                    size="lg"
-                    variant="primary"
-                    onClick={startSolo}
-                    className="mt-10 w-40 h-16 justify-center text-lg font-black tracking-[0.3em]"
-                  >
-                    READY
-                  </Button>
-
-                  <p className="text-[10px] text-slate-600 font-mono uppercase tracking-wider mt-6">
-                    Solo mode · One player
-                  </p>
-                </div>
-              )}
-
-              {/* MULTIPLAYER WAITING ROOM */}
-              {gameState === 'waiting' && mode === 'multiplayer' && (
-                <div className="flex flex-col items-center w-full h-full p-5 md:p-8 z-10 bg-slate-950/90 space-y-5 overflow-y-auto">
-                  <div className="text-center">
-                    <p className="text-[10px] font-mono tracking-[0.3em] text-emerald-500 uppercase">
-                      Multiplayer Arena
-                    </p>
-
-                    <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-widest mt-2">
-                      Assemble your team
-                    </h2>
-
-                    <p className="text-xs text-slate-500 mt-2">
-                      Invite as many online players as you want. The Arena
-                      supports four players maximum.
-                    </p>
-                  </div>
-
-                  {/* PLAYER SLOTS */}
-                  <div className="grid grid-cols-2 gap-3 md:gap-5 w-full max-w-xl">
-                    {pilots.map((pilot, index) => (
-                      <div
-                        key={index}
-                        className={`relative min-h-[145px] p-3 md:p-4 rounded-xl border-2 flex flex-col items-center justify-center gap-3 ${
-                          pilot
-                            ? pilot.isReady
-                              ? 'border-emerald-500 bg-emerald-900/20'
-                              : 'border-slate-700 bg-slate-900/60'
-                            : 'border-dashed border-slate-700 bg-slate-900/30'
-                        }`}
-                      >
-                        {pilot ? (
-                          <>
-                            {index > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => removePilot(index)}
-                                className="absolute top-2 right-2 text-slate-500 hover:text-red-400"
-                                aria-label={`Remove ${pilot.name}`}
-                              >
-                                <X size={15} />
-                              </button>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={() => onNavigateProfile?.(pilot.id)}
-                              className="flex flex-col items-center gap-2 group"
-                            >
-                              <Avatar
-                                fallback={pilot.name.substring(0, 2).toUpperCase()}
-                                size="md"
-                              />
-
-                              <span className="font-mono text-xs md:text-sm text-slate-200 group-hover:text-emerald-400">
-                                {pilot.name}
-                              </span>
-                            </button>
-
-                            {index === 0 ? (
-                              <Button
-                                size="sm"
-                                variant={pilot.isReady ? 'primary' : 'secondary'}
-                                onClick={toggleReady}
-                                className="w-full justify-center text-[10px] tracking-widest"
-                              >
-                                {pilot.isReady ? 'READY ✓' : 'READY'}
-                              </Button>
-                            ) : (
-                              <span className={`text-[10px] font-mono tracking-widest ${
-                                pilot.isReady
-                                  ? 'text-emerald-400'
-                                  : 'text-yellow-400'
-                              }`}>
-                                {pilot.isReady ? 'READY' : 'NOT READY'}
-                              </span>
-                            )}
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setShowPlayerList(true)}
-                            className="flex flex-col items-center justify-center gap-3 w-full h-full min-h-[110px] text-slate-500 hover:text-cyan-400"
-                          >
-                            <div className="h-11 w-11 rounded-full border border-dashed border-slate-600 flex items-center justify-center">
-                              <UserPlus size={21} />
-                            </div>
-
-                            <span className="text-xs font-bold tracking-widest uppercase">
-                              Invite Player
-                            </span>
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex flex-col items-center gap-2 text-[10px] font-mono text-slate-500 uppercase tracking-widest">
-                    <div className="flex items-center gap-2">
-                      <Users size={13} />
-                      {occupiedPilots.length}/4 players in Arena
-                    </div>
-
-                    {pendingInvites.length > 0 && (
-                      <span className="text-yellow-400">
-                        {pendingInvites.length} invitation(s) pending
-                      </span>
-                    )}
-                  </div>
-
-                  {/* PLAYER SEARCH AND FRIENDS */}
-                  {showPlayerList && (
-                    <div className="w-full max-w-3xl rounded-xl border border-cyan-500/30 bg-slate-900 p-4 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="text-sm font-bold text-white">
-                            Invite Players
-                          </h3>
-                          <p className="text-[10px] text-slate-500 mt-1">
-                            Pending invitations do not reserve player slots.
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => setShowPlayerList(false)}
-                          className="text-slate-500 hover:text-white"
-                          aria-label="Close player list"
-                        >
-                          <X size={18} />
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* SEARCH PLAYERS */}
-                        <div className="space-y-3 min-w-0">
-                          <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wider">
-                            Search Players
-                          </h4>
-
-                          <form
-                            onSubmit={(e: FormEvent) => {
-                              e.preventDefault();
-                              setSearchQuery(playerSearch);
-                            }}
-                            className="flex gap-2"
-                          >
-                            <input
-                              type="text"
-                              value={playerSearch}
-                              onChange={(e) => setPlayerSearch(e.target.value)}
-                              placeholder="Search username..."
-                              className="w-full min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-                            />
-
-                            <Button type="submit" size="sm" variant="primary">
-                              <Search size={14} />
-                            </Button>
-                          </form>
-
-                          <div className="max-h-[230px] overflow-y-auto pr-1 space-y-2">
-                            {searchResults.length > 0 ? (
-                              searchResults.map(renderPlayer)
-                            ) : (
-                              <p className="text-xs text-slate-500 py-4 text-center">
-                                No players found.
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* AVAILABLE FRIENDS */}
-                        <div className="space-y-3 min-w-0">
-                          <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
-                            Available Friends ({friends.length})
-                          </h4>
-
-                          <div className="max-h-[230px] overflow-y-auto pr-1 space-y-2">
-                            {friends.length > 0 ? (
-                              friends.map(renderPlayer)
-                            ) : (
-                              <p className="text-xs text-slate-500 py-4 text-center">
-                                No friends added yet.
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* COUNTDOWN */}
-              {gameState === 'starting' && (
-                <div className="absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center z-30 backdrop-blur-md">
-                  <span className="text-sm font-mono text-emerald-500 mb-4 tracking-widest uppercase">
-                    Grid Initializing
-                  </span>
-
-                  <div className="text-9xl font-black text-white animate-ping">
-                    {startCountdown}
-                  </div>
-                </div>
-              )}
-
-              {/* DRAWING CANVAS */}
-              {(gameState === 'playing' || gameState === 'starting') && (
-                <canvas
-                  ref={canvasRef}
-                  width={1000}
-                  height={1000}
-                  className={`w-full h-full cursor-crosshair touch-none ${
-                    gameState === 'starting' ? 'opacity-20' : 'opacity-100'
-                  }`}
-                  onMouseDown={startDrawing}
-                  onMouseMove={draw}
-                  onMouseUp={stopDrawing}
-                  onMouseLeave={stopDrawing}
-                />
-              )}
-
-              {/* RESULTS */}
-              {gameState === 'results' && (
-                <div className="absolute inset-0 bg-slate-950/95 backdrop-blur-sm flex flex-col items-center justify-center z-50 p-6">
-                  <h2 className="text-2xl md:text-4xl font-black text-emerald-400 mb-8 uppercase tracking-widest text-center">
-                    Projection Analysis
-                  </h2>
-
-                  <div className="space-y-4 text-center font-mono w-full max-w-md">
-                    {occupiedPilots.map((pilot, index) => (
-                      <div
-                        key={pilot.id}
-                        className={`flex justify-between gap-4 border-b border-slate-800 pb-3 ${
-                          index === 0
-                            ? 'text-emerald-400 font-bold text-lg'
-                            : 'text-slate-400 text-sm'
-                        }`}
-                      >
-                        <span>{pilot.name.replace(' (You)', '')}</span>
-                        <span>{index === 0 ? '98% Match' : '85% Match'}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <Button
-                    variant="secondary"
-                    size="lg"
-                    className="mt-10"
-                    onClick={resetMatch}
-                  >
-                    Return to Lobby
-                  </Button>
-                </div>
-              )}
-            </div>
-
-            {/* DRAWING TOOLS */}
-            {gameState === 'playing' && (
-              <div className="absolute bottom-6 flex gap-4 p-4 bg-slate-950 rounded-xl border border-slate-800 shadow-xl z-20">
-                <Button variant="secondary" size="sm">Pen</Button>
-                <Button variant="secondary" size="sm">Eraser</Button>
-                <Button variant="secondary" size="sm" onClick={clearCanvas}>
-                  Clear
-                </Button>
-                <Button variant="primary" size="sm" onClick={() => setTimer(0)}>
-                  Submit Grid
-                </Button>
-              </div>
-            )}
-          </>
-        )}
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={onLeaveRoom}
+          className="h-7 px-2 text-[10px]"
+        >
+          <ArrowLeft size={13} />
+          {isSpectator ? 'Leave Spectating' : 'Leave'}
+        </Button>
       </div>
 
-      {/* MATCH CHAT - MULTIPLAYER ONLY, NOT SPECTATORS */}
-      {mode === 'multiplayer' && !spectatorRoom && (
-        <div className="w-full lg:w-1/4 min-h-[85vh] lg:min-h-0 self-stretch border border-slate-800 rounded-xl bg-slate-900/50 p-5 flex flex-col shadow-xl overflow-hidden">
-          <h3 className="font-bold text-emerald-400 mb-4 font-mono text-sm tracking-wider uppercase border-b border-slate-800 pb-2 shrink-0">
-            Match Comms
-          </h3>
+      {/* WAITING LOBBY */}
+      {gameState === 'waiting' && (
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 flex flex-col items-center gap-3">
+          <div className="text-center">
+            <p className="text-[10px] font-mono tracking-widest text-pink-400 uppercase">
+              Challenge Lobby
+            </p>
 
-          <div className="flex-1 min-h-0 overflow-hidden">
-            <GlobalChat />
+            <h2 className="text-lg font-black text-white mt-1">
+              Get Ready
+            </h2>
+
+            <p className="text-[10px] text-purple-200/50 mt-1">
+              The challenge starts when everyone is ready.
+              You can also start alone.
+            </p>
           </div>
+
+          <div className="grid grid-cols-2 gap-2 w-full max-w-xl">
+            {pilots.map((pilot, index) => (
+              <div
+                key={index}
+                className={`relative min-h-[105px] p-3 rounded-xl border flex flex-col items-center justify-center gap-2 ${
+                  pilot
+                    ? pilot.isReady
+                      ? 'border-pink-500/70 bg-pink-500/10 shadow-[0_0_15px_rgba(255,45,149,0.08)]'
+                      : 'border-purple-500/25 bg-[#10091f]/70'
+                    : 'border-dashed border-purple-500/25 bg-[#10091f]/30'
+                }`}
+              >
+                {pilot ? (
+                  <>
+                    {!isSpectator && index > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => removePilot(index)}
+                        className="absolute top-2 right-2 text-purple-300/50 hover:text-red-400"
+                        aria-label={`Remove ${pilot.name}`}
+                      >
+                        <X size={13} />
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => onNavigateProfile?.(pilot.id)}
+                      className="flex flex-col items-center gap-1"
+                    >
+                      <Avatar
+                        fallback={pilot.name.substring(0, 2).toUpperCase()}
+                        size="sm"
+                      />
+
+                      <span className="text-[10px] text-slate-200">
+                        {pilot.name}
+                      </span>
+                    </button>
+
+                    {!isSpectator && index === 0 ? (
+                      <Button
+                        size="sm"
+                        variant={pilot.isReady ? 'primary' : 'secondary'}
+                        onClick={toggleReady}
+                        className="w-full h-7 justify-center text-[10px]"
+                      >
+                        {pilot.isReady ? 'READY ✓' : 'READY'}
+                      </Button>
+                    ) : (
+                      <span
+                        className={`text-[9px] font-mono ${
+                          pilot.isReady
+                            ? 'text-pink-400'
+                            : 'text-cyan-300'
+                        }`}
+                      >
+                        {pilot.isReady ? 'READY' : 'NOT READY'}
+                      </span>
+                    )}
+                  </>
+                ) : isSpectator ? (
+                  <span className="text-[10px] text-purple-300/40">
+                    Empty slot
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowPlayerList(true)}
+                    className="flex flex-col items-center gap-2 text-purple-300/50 hover:text-cyan-300"
+                  >
+                    <UserPlus size={20} />
+                    <span className="text-[10px] font-bold uppercase">
+                      Invite Player
+                    </span>
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 text-[10px] text-purple-200/50 font-mono">
+            <Users size={13} />
+            {occupiedPilots.length}/4 players
+            {isSpectator && (
+              <span className="text-cyan-300">· Spectator view</span>
+            )}
+            {!isSpectator && pendingInvites.length > 0 && (
+              <span className="text-cyan-300">
+                · {pendingInvites.length} pending invitation(s)
+              </span>
+            )}
+          </div>
+
+          {!isSpectator && (
+            <div className="w-full max-w-xl">
+              <GameInvite roomId={String(room.id)} />
+            </div>
+          )}
+
+          {!isSpectator && showPlayerList && (
+            <div className="w-full max-w-xl rounded-xl border border-cyan-500/30 bg-[#10091f] p-3 space-y-3 shadow-[0_0_20px_rgba(32,221,245,0.06)]">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-xs font-bold text-white">
+                    Invite Players
+                  </h3>
+                  <p className="text-[9px] text-purple-200/50">
+                    Search players or invite available friends.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowPlayerList(false)}
+                  className="text-purple-300/50 hover:text-white"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <form
+                onSubmit={(event: FormEvent) => {
+                  event.preventDefault();
+                  setSearchQuery(playerSearch);
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  value={playerSearch}
+                  onChange={(event) => setPlayerSearch(event.target.value)}
+                  placeholder="Search username..."
+                  className="flex-1 min-w-0 rounded-lg bg-[#190f2b] border border-purple-500/25 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
+
+                <Button type="submit" size="sm">
+                  <Search size={14} />
+                </Button>
+              </form>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <h4 className="text-[10px] font-bold text-cyan-300 uppercase">
+                    Search Results
+                  </h4>
+
+                  <div className="max-h-[150px] overflow-y-auto space-y-2 pr-1">
+                    {searchResults.length > 0 ? (
+                      searchResults.map(renderPlayer)
+                    ) : (
+                      <p className="text-[10px] text-purple-200/50">
+                        No players found.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="text-[10px] font-bold text-pink-400 uppercase">
+                    Friends ({friends.length})
+                  </h4>
+
+                  <div className="max-h-[150px] overflow-y-auto space-y-2 pr-1">
+                    {friends.length > 0 ? (
+                      friends.map(renderPlayer)
+                    ) : (
+                      <p className="text-[10px] text-purple-200/50">
+                        No friends available.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* COUNTDOWN */}
+      {gameState === 'starting' && (
+        <div className="flex-1 flex flex-col items-center justify-center bg-[#10091f]">
+          <p className="text-xs font-mono text-pink-400 uppercase tracking-widest">
+            {isSpectator ? 'Watching Challenge Start' : 'Challenge Starting'}
+          </p>
+
+          <div className="text-8xl font-black text-pink-100 animate-pulse mt-4 drop-shadow-[0_0_25px_rgba(255,45,149,0.5)]">
+            {startCountdown}
+          </div>
+        </div>
+      )}
+
+      {/* PLAYING */}
+      {gameState === 'playing' && (
+        <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-2 p-3 relative">
+          <div className="flex items-center gap-2 text-pink-400 font-mono text-sm shrink-0">
+            <Clock size={15} />
+            00:{String(timer).padStart(2, '0')}
+
+            {isSpectator && (
+              <span className="ml-2 flex items-center gap-1 text-[10px] text-cyan-300">
+                <Eye size={12} />
+                LIVE SPECTATING
+              </span>
+            )}
+          </div>
+
+          {isSpectator ? (
+            <div className="relative flex-1 min-h-0 w-full max-w-[760px] bg-[#10091f] border border-pink-500/25 rounded-xl overflow-hidden flex items-center justify-center shadow-[0_0_20px_rgba(255,45,149,0.06)]">
+              <div className="absolute inset-0 opacity-20 bg-[linear-gradient(rgba(255,45,149,0.3)_1px,transparent_1px),linear-gradient(90deg,rgba(32,221,245,0.25)_1px,transparent_1px)] bg-[size:32px_32px]" />
+
+              <svg
+                viewBox="0 0 400 400"
+                className="relative w-full h-full"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M75 220 L145 95 L260 135 L320 265 L205 320 Z"
+                  fill="none"
+                  stroke="#ff2d95"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M145 95 L205 320 M75 220 L260 135 M260 135 L205 320"
+                  fill="none"
+                  stroke="#20ddf5"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+                <circle cx="75" cy="220" r="9" fill="#ff2d95" />
+                <circle cx="145" cy="95" r="9" fill="#ff2d95" />
+                <circle cx="260" cy="135" r="9" fill="#20ddf5" />
+                <circle cx="320" cy="265" r="9" fill="#ff2d95" />
+                <circle cx="205" cy="320" r="9" fill="#20ddf5" />
+              </svg>
+
+              <div className="absolute bottom-3 left-3 rounded-lg bg-[#10091f]/90 border border-pink-500/25 px-3 py-2">
+                <p className="text-[9px] text-purple-200/50 uppercase tracking-wider">
+                  Live match preview
+                </p>
+                <p className="text-xs font-bold text-pink-400">
+                  {room.host}'s challenge
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="relative flex-1 min-h-0 w-full max-w-[760px] bg-[#10091f] border border-pink-500/25 rounded-xl overflow-hidden shadow-[0_0_20px_rgba(255,45,149,0.06)]">
+              <canvas
+                ref={canvasRef}
+                width={1000}
+                height={1000}
+                className="w-full h-full cursor-crosshair touch-none"
+                onMouseDown={startDrawing}
+                onMouseMove={draw}
+                onMouseUp={stopDrawing}
+                onMouseLeave={stopDrawing}
+              />
+            </div>
+          )}
+
+          {!isSpectator ? (
+            <div className="flex items-center justify-center gap-2 shrink-0 flex-wrap">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => setDrawingTool('pen')}
+                className="h-9 px-3 text-slate-300"
+                title="Pen"
+              >
+                <Pencil size={15} />
+                Pen
+              </Button>
+
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => setDrawingTool('eraser')}
+                className="h-9 px-3 text-slate-300"
+                title="Erase"
+              >
+                <Eraser size={15} />
+                Erase
+              </Button>
+
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={clearCanvas}
+                className="h-9 px-3 text-slate-300 hover:text-red-400"
+                title="Clear canvas"
+              >
+                <Trash2 size={15} />
+                Clear
+              </Button>
+
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={() => setTimer(0)}
+                className="h-9 px-3"
+                title="Submit challenge"
+              >
+                <Send size={15} />
+                Submit
+              </Button>
+            </div>
+          ) : (
+            <p className="text-[10px] text-purple-200/50">
+              You are watching this challenge. Player controls are disabled.
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* RESULTS */}
+      {gameState === 'results' && (
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center p-4">
+          <h2 className="text-xl md:text-2xl font-black text-pink-400 uppercase tracking-widest text-center">
+            Challenge Complete
+          </h2>
+
+          <p className="text-xs text-purple-200/50 mt-2">
+            {isSpectator
+              ? 'This match has finished.'
+              : 'Your challenge results'}
+          </p>
+
+          <div className="w-full max-w-sm mt-5 space-y-3">
+            {occupiedPilots.map((pilot, index) => (
+              <div
+                key={pilot.id}
+                className="flex items-center justify-between border-b border-purple-500/20 pb-3"
+              >
+                <span className="text-sm text-slate-200">
+                  {pilot.name.replace(' (You)', '')}
+                </span>
+
+                <span className="text-sm font-mono text-pink-400">
+                  {index === 0 ? '98% Match' : '85% Match'}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {!isSpectator && (
+            <Button
+              variant="primary"
+              size="lg"
+              className="mt-6"
+              onClick={resetMatch}
+            >
+              Return to Lobby
+            </Button>
+          )}
+
+          {isSpectator && (
+            <Button
+              variant="secondary"
+              size="lg"
+              className="mt-6"
+              onClick={onLeaveRoom}
+            >
+              Leave Spectating
+            </Button>
+          )}
         </div>
       )}
     </div>

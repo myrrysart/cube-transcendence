@@ -6,8 +6,7 @@ export const RootLayout = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-900 text-slate-100">
-
+    <div className="flex min-h-screen flex-col bg-[#10091f] text-purple-50">
       <Header
         onNavigateProfile={() => navigate('/profile')}
         onNavigateHome={() => navigate('/')}
@@ -18,7 +17,6 @@ export const RootLayout = () => {
       </main>
 
       <Footer />
-
     </div>
   );
 };

@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import type { FormEvent, ChangeEvent } from 'react';
 import { Button } from '../components/ui/Button';
@@ -19,12 +18,19 @@ import {
   Award,
 } from 'lucide-react';
 
+export interface RetryChallenge {
+  challenge: string;
+  mode: 'Solo' | 'Multiplayer';
+  players: number;
+}
+
 interface ProfileProps {
   userId?: string | null;
   currentUserId: string;
   currentUserName: string;
   friendStatus?: 'pending' | 'friends';
   onAddFriend: (userId: string) => void;
+  onRetryChallenge: (challenge: RetryChallenge) => void;
 }
 
 interface Friend {
@@ -49,6 +55,7 @@ export default function Profile({
   currentUserName,
   friendStatus,
   onAddFriend,
+  onRetryChallenge,
 }: ProfileProps) {
   const playerNames: Record<string, string> = {
     '2': 'Anna',
@@ -70,11 +77,9 @@ export default function Profile({
     : playerNames[userId || ''] || `Player_${userId}`;
 
   const [username, setUsername] = useState(usernameForProfile);
-
   const [email, setEmail] = useState(
     isOwnProfile ? 'antor@hive.fi' : 'player@cubechallenge.game'
   );
-
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -179,17 +184,16 @@ export default function Profile({
   };
 
   return (
-    <div className="space-y-8 w-full max-w-6xl mx-auto pb-12">
-
+    <div className="mx-auto w-full max-w-6xl space-y-8 pb-12">
       {/* Profile Header */}
-      <Card className="bg-slate-900/80 border-slate-800 backdrop-blur-md p-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-[100px] pointer-events-none" />
+      <Card className="relative overflow-hidden border border-fuchsia-500/20 bg-[#160f2b]/90 p-8 shadow-[0_0_35px_rgba(217,70,239,0.08)] backdrop-blur-md">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-fuchsia-500/10 blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-cyan-500/10 blur-[100px]" />
 
-        <div className="flex flex-col md:flex-row items-center gap-6 relative z-10">
-
+        <div className="relative z-10 flex flex-col items-center gap-6 md:flex-row">
           {/* Avatar */}
-          <div className="relative group">
-            <div className="h-28 w-28 rounded-full overflow-hidden border-2 border-emerald-500 shadow-[0_0_20px_rgba(52,211,153,0.3)] flex items-center justify-center bg-slate-950">
+          <div className="group relative">
+            <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-fuchsia-400 bg-[#0b0718] shadow-[0_0_25px_rgba(217,70,239,0.3)]">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
@@ -206,9 +210,9 @@ export default function Profile({
             </div>
 
             {isOwnProfile && (
-              <label className="absolute inset-0 bg-slate-950/70 rounded-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-emerald-400 text-xs font-mono">
+              <label className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center rounded-full bg-[#0b0718]/80 text-xs font-mono text-fuchsia-300 opacity-0 transition-opacity group-hover:opacity-100">
                 <Camera size={20} className="mb-1" />
-                <span>Upload</span>
+                <span>UPLOAD</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -220,22 +224,21 @@ export default function Profile({
           </div>
 
           {/* Player Details */}
-          <div className="flex-1 text-center md:text-left space-y-2">
-            <div className="flex flex-col md:flex-row items-center gap-3">
-              <h1 className="text-2xl font-black text-white tracking-wider">
+          <div className="flex-1 space-y-2 text-center md:text-left">
+            <div className="flex flex-col items-center gap-3 md:flex-row">
+              <h1 className="font-display text-2xl font-black tracking-wider text-white">
                 {username}
               </h1>
-
               <Badge variant="success">Cube Challenger</Badge>
             </div>
 
-            <p className="text-xs font-mono text-slate-400">
-              Player ID: #{userId || currentUserId} // Cube Challenge Multiplayer
+            <p className="font-mono text-xs text-purple-300/60">
+              Player ID: #{userId || currentUserId} // CubeArena Multiplayer
             </p>
 
-            <div className="flex flex-wrap justify-center md:justify-start gap-4 pt-2 text-xs font-mono text-slate-300">
+            <div className="flex flex-wrap justify-center gap-4 pt-2 font-mono text-xs text-purple-100/80 md:justify-start">
               <span className="flex items-center gap-1.5">
-                <Trophy size={14} className="text-emerald-400" />
+                <Trophy size={14} className="text-fuchsia-400" />
                 {stats.wins} Victories
               </span>
 
@@ -263,7 +266,6 @@ export default function Profile({
               onClick={() => userId && onAddFriend(userId)}
             >
               <UserPlus size={14} className="mr-2" />
-
               {friendStatus === 'friends'
                 ? 'Friends'
                 : friendStatus === 'pending'
@@ -275,61 +277,67 @@ export default function Profile({
       </Card>
 
       {/* Main Profile Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Player Information and Statistics */}
-        <Card className="lg:col-span-2 bg-slate-900/60 border-slate-800 backdrop-blur-md p-6 space-y-6">
-
-          <h3 className="text-emerald-400 font-bold uppercase text-xs tracking-widest font-mono border-b border-slate-800 pb-2">
+        <Card className="space-y-6 border border-fuchsia-500/15 bg-[#160f2b]/80 p-6 backdrop-blur-md lg:col-span-2">
+          <h3 className="border-b border-fuchsia-500/20 pb-2 font-mono text-xs font-bold uppercase tracking-widest text-fuchsia-400">
             Player Information
           </h3>
 
           {isEditing ? (
-            <form onSubmit={handleProfileUpdate} className="space-y-4 font-mono text-xs">
+            <form
+              onSubmit={handleProfileUpdate}
+              className="space-y-4 font-mono text-xs"
+            >
               <div>
-                <label className="block text-slate-400 mb-1 uppercase">
+                <label className="mb-1 block uppercase text-purple-300/70">
                   Player Name
                 </label>
-
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full p-3 bg-slate-950 border border-slate-700 rounded-lg text-white focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-fuchsia-500/20 bg-[#0b0718] p-3 text-white outline-none transition-colors focus:border-fuchsia-400 focus:ring-1 focus:ring-fuchsia-400/30"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1 uppercase">
+                <label className="mb-1 block uppercase text-purple-300/70">
                   Email
                 </label>
-
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full p-3 bg-slate-950 border border-slate-700 rounded-lg text-white focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-fuchsia-500/20 bg-[#0b0718] p-3 text-white outline-none transition-colors focus:border-fuchsia-400 focus:ring-1 focus:ring-fuchsia-400/30"
                   required
                 />
               </div>
 
-              <Button type="submit" variant="primary" size="sm" className="w-full">
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                className="w-full"
+              >
                 Save Changes
               </Button>
             </form>
           ) : (
             <div className="space-y-4 font-mono text-xs">
-              <div className="flex items-center justify-between p-3 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-400 flex items-center gap-2">
-                  <User size={14} /> Player Name
+              <div className="flex items-center justify-between rounded-lg border border-fuchsia-500/10 bg-[#0b0718]/80 p-3">
+                <span className="flex items-center gap-2 text-purple-300/60">
+                  <User size={14} className="text-fuchsia-400" />
+                  Player Name
                 </span>
                 <span className="text-white">{username}</span>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-400 flex items-center gap-2">
-                  <Mail size={14} /> Email
+              <div className="flex items-center justify-between rounded-lg border border-fuchsia-500/10 bg-[#0b0718]/80 p-3">
+                <span className="flex items-center gap-2 text-purple-300/60">
+                  <Mail size={14} className="text-cyan-400" />
+                  Email
                 </span>
                 <span className="text-white">{email}</span>
               </div>
@@ -337,44 +345,44 @@ export default function Profile({
           )}
 
           {/* Game Statistics */}
-          <div className="pt-4 border-t border-slate-800 space-y-4">
-            <h4 className="text-emerald-400 font-bold uppercase text-xs tracking-widest font-mono">
+          <div className="space-y-4 border-t border-fuchsia-500/15 pt-4">
+            <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-fuchsia-400">
               Challenge Statistics
             </h4>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center font-mono">
-                <p className="text-[10px] text-slate-500 uppercase">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              <div className="rounded-xl border border-fuchsia-500/15 bg-[#0b0718]/80 p-4 text-center font-mono">
+                <p className="text-[10px] uppercase text-purple-300/50">
                   Challenges
                 </p>
-                <p className="text-xl font-bold text-white mt-1">
+                <p className="mt-1 text-xl font-bold text-white">
                   {stats.challenges}
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center font-mono">
-                <p className="text-[10px] text-slate-500 uppercase">
+              <div className="rounded-xl border border-fuchsia-500/15 bg-[#0b0718]/80 p-4 text-center font-mono">
+                <p className="text-[10px] uppercase text-purple-300/50">
                   Wins
                 </p>
-                <p className="text-xl font-bold text-emerald-400 mt-1">
+                <p className="mt-1 text-xl font-bold text-fuchsia-400">
                   {stats.wins}
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center font-mono">
-                <p className="text-[10px] text-slate-500 uppercase">
+              <div className="rounded-xl border border-cyan-500/15 bg-[#0b0718]/80 p-4 text-center font-mono">
+                <p className="text-[10px] uppercase text-purple-300/50">
                   Win Rate
                 </p>
-                <p className="text-xl font-bold text-cyan-400 mt-1">
+                <p className="mt-1 text-xl font-bold text-cyan-400">
                   {stats.winRate}
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center font-mono">
-                <p className="text-[10px] text-slate-500 uppercase">
+              <div className="rounded-xl border border-fuchsia-500/15 bg-[#0b0718]/80 p-4 text-center font-mono">
+                <p className="text-[10px] uppercase text-purple-300/50">
                   Avg. Score
                 </p>
-                <p className="text-xl font-bold text-white mt-1">
+                <p className="mt-1 text-xl font-bold text-white">
                   {stats.averageScore}
                 </p>
               </div>
@@ -382,35 +390,31 @@ export default function Profile({
           </div>
 
           {/* Game Modes */}
-          <div className="pt-4 border-t border-slate-800 space-y-4">
-            <h4 className="text-emerald-400 font-bold uppercase text-xs tracking-widest font-mono">
+          <div className="space-y-4 border-t border-fuchsia-500/15 pt-4">
+            <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-fuchsia-400">
               Game Modes
             </h4>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-3">
-                <div className="p-3 rounded-lg bg-cyan-500/10 text-cyan-400">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex items-center gap-3 rounded-xl border border-cyan-500/15 bg-[#0b0718]/80 p-4">
+                <div className="rounded-lg bg-cyan-400/10 p-3 text-cyan-400">
                   <Pencil size={20} />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white">
-                    Solo Practice
-                  </p>
-                  <p className="text-xs text-slate-500 font-mono">
+                  <p className="text-sm font-bold text-white">Solo Practice</p>
+                  <p className="font-mono text-xs text-purple-300/50">
                     {stats.soloRounds} challenges
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-3">
-                <div className="p-3 rounded-lg bg-emerald-500/10 text-emerald-400">
+              <div className="flex items-center gap-3 rounded-xl border border-fuchsia-500/15 bg-[#0b0718]/80 p-4">
+                <div className="rounded-lg bg-fuchsia-400/10 p-3 text-fuchsia-400">
                   <Swords size={20} />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white">
-                    Multiplayer
-                  </p>
-                  <p className="text-xs text-slate-500 font-mono">
+                  <p className="text-sm font-bold text-white">Multiplayer</p>
+                  <p className="font-mono text-xs text-purple-300/50">
                     {stats.multiplayerRounds} ranked rounds
                   </p>
                 </div>
@@ -420,9 +424,9 @@ export default function Profile({
         </Card>
 
         {/* Friends Network */}
-        <Card className="bg-slate-900/60 border-slate-800 backdrop-blur-md p-6 flex flex-col justify-between space-y-6">
+        <Card className="flex flex-col justify-between space-y-6 border border-fuchsia-500/15 bg-[#160f2b]/80 p-6 backdrop-blur-md">
           <div className="space-y-4">
-            <h3 className="text-emerald-400 font-bold uppercase text-xs tracking-widest font-mono border-b border-slate-800 pb-2">
+            <h3 className="border-b border-fuchsia-500/20 pb-2 font-mono text-xs font-bold uppercase tracking-widest text-fuchsia-400">
               Friends Network
             </h3>
 
@@ -433,25 +437,25 @@ export default function Profile({
                   placeholder="Player name..."
                   value={newFriendName}
                   onChange={(e) => setNewFriendName(e.target.value)}
-                  className="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-emerald-500"
+                  className="w-full rounded-lg border border-fuchsia-500/20 bg-[#0b0718] p-2 text-xs text-purple-100 outline-none transition-colors placeholder:text-purple-300/30 focus:border-fuchsia-400"
                 />
 
                 <Button
                   type="submit"
                   variant="primary"
                   size="sm"
-                  className="px-3 shrink-0"
+                  className="shrink-0 px-3"
                 >
                   <UserPlus size={14} />
                 </Button>
               </form>
             )}
 
-            <div className="space-y-3 max-h-[250px] overflow-y-auto">
+            <div className="max-h-[250px] space-y-3 overflow-y-auto">
               {friends.map((friend) => (
                 <div
                   key={friend.id}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-slate-950 border border-slate-800"
+                  className="flex items-center justify-between rounded-lg border border-fuchsia-500/10 bg-[#0b0718]/80 p-2.5"
                 >
                   <div className="flex items-center gap-3">
                     <Avatar
@@ -460,17 +464,17 @@ export default function Profile({
                     />
 
                     <div>
-                      <span className="text-xs font-mono text-slate-200 block">
+                      <span className="block font-mono text-xs text-purple-100">
                         {friend.name}
                       </span>
 
                       <span
-                        className={`text-[9px] font-mono uppercase ${
+                        className={`font-mono text-[9px] uppercase ${
                           friend.status === 'Online'
-                            ? 'text-emerald-400'
+                            ? 'text-cyan-400'
                             : friend.status === 'In Match'
-                              ? 'text-yellow-400'
-                              : 'text-slate-500'
+                              ? 'text-fuchsia-400'
+                              : 'text-purple-300/40'
                         }`}
                       >
                         {friend.status}
@@ -482,7 +486,7 @@ export default function Profile({
                     <button
                       type="button"
                       onClick={() => removeFriend(friend.id)}
-                      className="text-slate-600 hover:text-red-400 transition-colors p-1"
+                      className="p-1 text-purple-300/40 transition-colors hover:text-red-400"
                       title="Remove friend"
                       aria-label={`Remove ${friend.name}`}
                     >
@@ -494,7 +498,7 @@ export default function Profile({
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-mono">
+          <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-4 font-mono text-[11px] text-cyan-300/80">
             Compete in synchronized rounds with up to 4 players. Every player
             draws on a private canvas.
           </div>
@@ -502,8 +506,8 @@ export default function Profile({
       </div>
 
       {/* Match History */}
-      <Card className="bg-slate-900/60 border-slate-800 backdrop-blur-md p-6 space-y-4">
-        <h3 className="text-emerald-400 font-bold uppercase text-xs tracking-widest font-mono border-b border-slate-800 pb-2 flex items-center gap-2">
+      <Card className="space-y-4 border border-fuchsia-500/15 bg-[#160f2b]/80 p-6 backdrop-blur-md">
+        <h3 className="flex items-center gap-2 border-b border-fuchsia-500/20 pb-2 font-mono text-xs font-bold uppercase tracking-widest text-fuchsia-400">
           <Award size={15} />
           Challenge History
         </h3>
@@ -511,7 +515,7 @@ export default function Profile({
         <div className="overflow-x-auto">
           <table className="w-full text-left font-mono text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-500 uppercase text-[10px]">
+              <tr className="border-b border-fuchsia-500/15 text-[10px] uppercase text-purple-300/50">
                 <th className="pb-3">Result</th>
                 <th className="pb-3">Challenge</th>
                 <th className="pb-3">Score</th>
@@ -521,17 +525,17 @@ export default function Profile({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-fuchsia-500/10">
               {matchHistory.map((match) => (
                 <tr
                   key={match.id}
-                  className="hover:bg-slate-950/40 transition-colors"
+                  className="transition-colors hover:bg-fuchsia-500/5"
                 >
                   <td className="py-3 font-bold">
                     <span
                       className={
                         match.result === 'WIN'
-                          ? 'text-emerald-400'
+                          ? 'text-cyan-400'
                           : 'text-red-400'
                       }
                     >
@@ -539,18 +543,35 @@ export default function Profile({
                     </span>
                   </td>
 
-                  <td className="py-3 text-slate-300">
-                    {match.challenge}
+                  <td className="py-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onRetryChallenge({
+                          challenge: match.challenge,
+                          mode: match.mode,
+                          players: match.players,
+                        })
+                      }
+                      className="text-fuchsia-300 underline-offset-4 transition-colors hover:text-cyan-300 hover:underline"
+                      title={`Try ${match.challenge} again`}
+                    >
+                      {match.challenge}
+                    </button>
                   </td>
+
                   <td className="py-3 text-cyan-400">{match.score}</td>
-                  <td className="py-3 text-slate-300">
+
+                  <td className="py-3 text-purple-100/70">
                     <span className="flex items-center gap-1">
                       <Users size={12} />
                       {match.players}/4
                     </span>
                   </td>
-                  <td className="py-3 text-slate-400">{match.mode}</td>
-                  <td className="py-3 text-right text-slate-500">
+
+                  <td className="py-3 text-purple-200/60">{match.mode}</td>
+
+                  <td className="py-3 text-right text-purple-300/40">
                     {match.date}
                   </td>
                 </tr>
