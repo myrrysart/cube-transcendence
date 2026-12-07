@@ -24,3 +24,31 @@
 .legal-page p, .legal-page li { line-height: 1.75; }
 .legal-page ul { padding-left: 24px; list-style: disc; }
 .legal-page li { margin-bottom: 10px; }
+
+.account-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.account-actions .text-button { margin-top: 0; }
+.profile-area { margin-top: 24px; }
+.profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.player-header { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
+.player-avatar, .friend-avatar { border-radius: 50%; object-fit: cover; background: #dce7df; flex-shrink: 0; }
+.player-id { overflow-wrap: anywhere; font-size: 12px; margin: 20px 0; }
+.player-bio { white-space: pre-wrap; overflow-wrap: anywhere; }
+.profile-form { display: grid; gap: 16px; margin: 20px 0; }
+.profile-form textarea { border: 1px solid #c9d1c9; background: #fffefa; color: #263e3d; padding: 10px; font: inherit; resize: vertical; text-transform: none; letter-spacing: normal; }
+.profile-link { border: 0; background: transparent; padding: 4px 0; color: #285d4a; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; }
+.profile-link:focus-visible { outline: 3px solid #e3a15d; outline-offset: 3px; }
+.friend-list { list-style: none; padding: 0; }
+.friend-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border-bottom: 1px solid #d2d8d1; padding: 12px 0; }
+.friend-list li > div { flex: 1; min-width: 90px; overflow-wrap: anywhere; }
+.friend-status { display: block; font-size: 12px; }
+@media (max-width: 760px) { .profile-layout { grid-template-columns: 1fr; } }
+
+.game-chat-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 20px; align-items: start; margin-top: 20px; }
+.room-chat { min-width: 0; }
+.chat-log { max-height: 360px; overflow-y: auto; padding: 8px; border: 1px solid #d2d8d1; background: #fffefa; }
+.chat-log:focus-visible { outline: 3px solid #e3a15d; outline-offset: 3px; }
+.chat-message { border-bottom: 1px solid #e0e3dc; padding: 8px 0; }
+.chat-message header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.chat-message time { font-size: 11px; color: #64716d; }
+.chat-message p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; line-height: 1.5; }
+@media (max-width: 1000px) { .game-chat-layout { grid-template-columns: 1fr; } }

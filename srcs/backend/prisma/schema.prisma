@@ -11,6 +11,12 @@ model User {
   id           String             @id @default(uuid()) @db.Uuid
   label        String
   email        String?            @unique
+  bio          String             @default("")
+  avatar       Bytes?
+  avatarUpdatedAt DateTime?        @db.Timestamptz(3)
+  messages     RoomMessage[]
+  friends      Friend[]           @relation("FriendOwner")
+  friendedBy   Friend[]           @relation("FriendTarget")
   passwordHash String?
   roomMembers  RoomParticipant[]
   hostedRooms  Room[]             @relation("RoomHost")
@@ -24,6 +30,7 @@ model Session {
   kind      SessionKind @default(guest)
   userId    String   @db.Uuid
   expiresAt DateTime @db.Timestamptz(3)
+  lastSeenAt DateTime? @db.Timestamptz(3)
   user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([expiresAt])
@@ -103,6 +110,7 @@ model Room {
   createdAt     DateTime          @default(now()) @db.Timestamptz(3)
   activeRoundId String?           @unique @db.Uuid
   host          User              @relation("RoomHost", fields: [hostId], references: [id], onDelete: Restrict)
+  messages      RoomMessage[]
   members       RoomParticipant[]
   rounds        Round[]           @relation("RoomRounds")
   activeRound   Round?            @relation("ActiveRound", fields: [activeRoundId], references: [id], onDelete: SetNull)
@@ -118,4 +126,27 @@ model RoomParticipant {
 
   @@id([roomId, userId])
   @@index([userId])
+}
+
+model Friend {
+  userId   String @db.Uuid
+  friendId String @db.Uuid
+  user     User   @relation("FriendOwner", fields: [userId], references: [id], onDelete: Cascade)
+  friend   User   @relation("FriendTarget", fields: [friendId], references: [id], onDelete: Cascade)
+
+  @@id([userId, friendId])
+  @@index([friendId])
+}
+
+model RoomMessage {
+  id        String   @id @default(uuid()) @db.Uuid
+  roomId    String   @db.Uuid
+  authorId  String   @db.Uuid
+  text      String   @db.VarChar(500)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([roomId, createdAt, id])
+  @@index([roomId, authorId, createdAt])
 }

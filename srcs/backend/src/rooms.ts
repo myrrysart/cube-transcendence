@@ -76,13 +76,14 @@ export class Rooms {
   }
 
   async view(roomId: string, userId: string): Promise<Outcome<RoomView>> {
-    const room = await this.db.room.findFirst({ where: { id: roomId, members: { some: { userId } } }, include: { members: { include: { user: true }, orderBy: { userId: 'asc' } }, activeRound: { include: { participants: true } } } });
+    const room = await this.db.room.findFirst({ where: { id: roomId, members: { some: { userId } } }, include: { messages: { take: 50, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], include: { author: { select: { label: true } } } }, members: { include: { user: true }, orderBy: { userId: 'asc' } }, activeRound: { include: { participants: true } } } });
     if (!room) return { ok: false, error: 'not_found' };
     const participant = room.activeRound?.participants.some(p => p.userId === userId);
     const prompt = participant && room.activeRound ? await this.rounds.get(room.activeRound.id, userId) : null;
     const publication = participant && room.activeRound ? await this.rounds.result(room.activeRound.id, userId) : null;
     return { ok: true, data: {
       roomId: room.id, hostId: room.hostId,
+      messages: [...room.messages].reverse().map(message => ({ id: message.id, authorId: message.authorId, label: message.author.label, text: message.text, createdAt: message.createdAt.toISOString() })),
       members: room.members.map(member => ({ userId: member.userId, label: member.user.label, ready: member.ready, connected: !!member.lastSeenAt && Date.now() - member.lastSeenAt.getTime() < 30000 })),
       prompt: prompt?.ok ? prompt.data : null, publication: publication?.ok ? publication.data : null,
     } };

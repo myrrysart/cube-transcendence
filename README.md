@@ -2,14 +2,15 @@
 
 # Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=4 -->
+<!-- DOC_META: status=review version=6 -->
 <!-- DOC_SYNC: Review after changes to scope, architecture, gameplay, stack, startup, protocols or deployment. -->
 
 ## Description
 
 A perspective-drawing game: players see one face of a cube, draw the missing
 edges, and receive feedback and a score. Rooms support 1–4 players with the same
-server-controlled timer. Drawings stay private until the ranked result appears.
+server-controlled timer. Drawings stay private until the ranked result appears. Registered players can
+edit a profile, upload an avatar and keep a personal friends list with online status and chat with their room during play.
 
 ## Instructions
 
@@ -51,6 +52,39 @@ The first build needs registry/internet access to download images and dependenci
 The running game can then be used on the local network. Migrations and the seeded
 challenge are installed automatically. Do not run a separate Vite server for this
 containerized setup.
+
+### Player profiles and friends
+
+Open **Multiplayer**, sign in, then choose **My profile / Friends**. Edit your
+display name and optional bio, upload a PNG/JPEG/WebP avatar (up to 256 KiB and
+four million pixels), or restore the default avatar. Share the Player ID shown
+on your profile; it is different from a Room ID.
+
+Click a room member's name or enter their Player ID to view a profile and add
+that player to your friends list. Adding is personal: it does not automatically
+add you to their list. You can view and remove friends from the same screen.
+Online status refreshes every 15 seconds and expires after 45 seconds without
+an authenticated Multiplayer/profile heartbeat. Logout revokes that session
+immediately; another active session can keep a player online.
+
+Viewing profiles keeps your room connected and preserves the drawing board.
+An active round's timer keeps running: return to the game before its deadline.
+The Backend practice testing screen has been removed from the product UI;
+automated developer tests remain available below.
+
+### Chat while playing
+
+Join a multiplayer room to open **Room chat** beside the drawing board (below it
+on smaller screens). Write a message and choose **Send message**; Enter adds a
+new line. Chat remains available in the lobby, during rounds and after results.
+Messages are visible to current room members, including new joiners. Click a
+sender's name to view their profile or add them to your friends list.
+
+Messages are saved in PostgreSQL. Reconnect restores the latest 50 messages;
+older messages are retained but are not browsable in this basic chat UI. Messages
+are plain text, up to 500 characters, limited to one per player per room per
+second. Failed sends keep your draft and are not automatically retried. Leaving
+or signing out ends access. Sending chat does not submit or reset your drawing.
 
 ### Trust HTTPS on each player's computer
 
@@ -185,7 +219,7 @@ addition to automated tests.
 | Part | Technology | Reason |
 | --- | --- | --- |
 | Frontend | React, TypeScript, Tailwind CSS, Vite | Interactive drawing UI, shared types, styling and a static production build. |
-| Backend | NestJS, Node.js 24, TypeScript | HTTP/WebSocket boundaries and authoritative account, room and round rules. |
+| Backend | NestJS, Node.js 24, TypeScript, Sharp | HTTP/WebSocket boundaries, game authority and decoded/re-encoded raster avatars. |
 | Database | PostgreSQL 16, Prisma | Relational constraints, transactions, typed queries and versioned migrations. |
 | Game engine | Shared TypeScript | Geometry, stroke evaluation, scoring and ranking used by browser/server tooling. |
 | Operations | Docker Compose, Caddy 2 | One-command startup, static files and a same-origin API/WebSocket proxy. |
@@ -199,17 +233,21 @@ keeps closed-round scoring outside the request path without adding a queue servi
 
 ```text
 User ──< Session
+User ──< Friend >── User
 User ──< RoomParticipant >── Room ──< Round ──> Challenge
 User ──< RoundParticipant >── Round
 RoundParticipant ── Submission
 Round ── ScoringJob
 Round ── RoundResult
+Room ──< RoomMessage >── User
 ```
 
 | Model | Key fields and types | Purpose / constraints |
 | --- | --- | --- |
-| User | `id UUID`, `label text`, `email text?`, `passwordHash text?` | Unique email for accounts; nullable credentials also support development guests. |
-| Session | `tokenHash text` primary key, `userId UUID`, `kind enum`, `expiresAt timestamptz` | Expiring account/guest session belonging to a user. |
+| User | `id UUID`, `label text`, `email text?`, `passwordHash text?`, `bio text`, `avatar bytea?`, `avatarUpdatedAt timestamptz?` | Unique email for accounts; nullable credentials also support development guests. |
+| Session | `tokenHash text` primary key, `userId UUID`, `kind enum`, `expiresAt timestamptz`, `lastSeenAt timestamptz?` | Expiring account/guest session belonging to a user. |
+| RoomMessage | `id UUID`, `roomId/authorId UUID`, `text varchar(500)`, `createdAt timestamptz` | Persisted room chat, indexed latest-window reads and per-sender throttling. |
+| Friend | composite key `userId UUID, friendId UUID` | Directed personal list; foreign keys and no self-friending. |
 | Challenge | `id text`, `geometry JSONB` | Engine geometry reused by rounds. |
 | Room | `id UUID`, `hostId UUID`, `activeRoundId UUID?` | Host and current round; membership is stored separately. |
 | RoomParticipant | composite key `roomId UUID, userId UUID`, `ready boolean`, `lastSeenAt timestamptz?` | Room membership, readiness and presence. |
@@ -258,9 +296,11 @@ work distribution still require the team confirmation marked above.
 | --- | --- | --- |
 | Engine and authoring tools | Cube geometry, challenge creation/import, stroke feedback, scoring and ranking; browser creator and solo tools. | Engine/frontend tooling |
 | Accounts and sessions | Email/password registration and login, logout, expiring cookie sessions and authentication limits. | Backend/data |
+| Player profiles and friends | Editable display name/bio, uploaded/default avatar, account-only player pages, personal friends add/remove and session-aware online status. | Backend/data + frontend integration |
 | Multiplayer interface | Account forms, room controls, drawing canvas, timer and result display connected to the API. | Frontend/backend integration |
 | Rooms and timed rounds | Up to four members, readiness, host-only start and a shared server-owned deadline. | Backend/data + frontend integration |
 | Private submissions | Boundary validation, one accepted drawing per player and no live sharing of strokes. | Backend/data + engine |
+| Room chat | Plain-text messages during play, membership checks, server-side rate limit, latest-50 live/reconnect window and sender profile links. | Backend/data + frontend integration |
 | Live state and results | Authenticated WebSocket snapshots, presence, reconnect and persisted ranked results. | Backend/data + frontend integration |
 | Durable scoring | PostgreSQL job claims, retry leases and a separate scoring worker. | Backend/infrastructure + engine |
 | Local/LAN containers | React/Caddy, API, worker, migrations and PostgreSQL started together; persistent database volume. | Backend/infrastructure |
@@ -284,13 +324,17 @@ complete demonstration against the supplied subject can establish module credit.
 | Major: real-time features | 2 | WebSocket room/round/result updates and reconnect exist; complete the browser disconnect/reconnect demonstration. | Backend + integration |
 | Major: complete web game | 2 | Timed competitive drawing and ranked outcomes exist; demonstrate the full rules, scoring and win/tie/loss interpretation in the UI. | Engine + frontend + backend |
 | Major: multiplayer, more than two players | 2 | Four-player capacity and synchronized rounds exist; demonstrate a complete round with at least three players. | Backend + integration |
+| Major: standard user management | 2 | Profile editing, validated avatar upload/default, friends and online status are implemented; complete the two-account browser demonstration. | Backend/data + frontend integration |
+| Major: user interaction | 2 | Room chat send/receive plus existing player profiles and friends add/remove/list; demonstrate together and confirm module overlap interpretation with the evaluator. | Backend/data + frontend integration |
 | Major: remote players | 2 | Shared-server LAN setup exists; verify separate computers, latency, disconnects and reconnects. | Infrastructure + integration |
 
-**Subtotal represented in code: 9 candidate points. Remote-player acceptance
-could bring the potential total to 11. The subject requires at least 14.** Thus
-at least 3 additional points are needed if all six candidates are accepted; more
-are needed if any candidate fails its complete criteria. Module contributors must
-be confirmed using the team roster before evaluation.
+**Subtotal represented in code: 13 candidate points. Remote-player acceptance
+could bring the potential total to 15. The subject requires at least 14.** This
+is not an awarded score: each module must meet its full criteria, and the team
+must confirm that standard user management and user interaction can both be
+credited despite their shared profile/friends requirements. If a candidate is
+rejected, choose enough additional completed modules to reach the minimum.
+Module contributors must be confirmed using the team roster before evaluation.
 
 Possible additional modules to discuss with the team are OAuth (1), two additional
 supported browsers beyond Chrome (1), and health/status monitoring with automated
@@ -298,8 +342,11 @@ backups and disaster recovery (1). These are suggestions, not selected or comple
 modules. The existing health endpoint alone does not complete the operations module.
 <!-- DOC_TODO: README_EXTRA_MODULES — select and implement additional modules with the team, record owners and acceptance evidence, and preferably exceed the 14-point minimum. -->
 
-Registration/login is mandatory and does not by itself complete standard user
-management: profiles, avatars and friends are missing. Containers alone do not earn
+Registration/login is mandatory and does not alone earn the standard-user module.
+The added profile/avatar/friends flow is the separate two-point candidate described
+above; it needs complete acceptance. Basic room chat completes the separate
+user-interaction candidate alongside profiles/friends. It does not complete the
+advanced-chat or generic multi-format file-upload modules. Containers alone do not earn
 DevOps module points. A standalone admin dashboard is not mandatory; claiming
 advanced permissions would require the complete roles and user-management module.
 

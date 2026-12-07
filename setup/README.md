@@ -1,6 +1,6 @@
 # Container and developer operations
 
-<!-- DOC_META: status=review version=4 -->
+<!-- DOC_META: status=review version=6 -->
 <!-- DOC_SYNC: Review after container, configuration, startup, migration or deployment changes. -->
 
 ## Default: complete local application
@@ -45,7 +45,8 @@ does not attempt to install OS/browser trust from inside the non-root container.
   role's password. Rotate the database role deliberately; do not delete data to
   repair a configuration mismatch.
 - ENABLE_DEV_SESSION: false by default. Normal accounts work without guests.
-  Set true only when intentionally using the Backend practice guest flow.
+  Set true only for the explicit HTTP host-development test endpoints; the
+  Backend practice testing screen is no longer included in the product UI.
 
 Database URLs are composed from the PostgreSQL variables inside Docker. Use
 URL-safe values (a hexadecimal password is convenient) in this local example.
@@ -104,3 +105,20 @@ Ordinary shutdown keeps the database volume. down -v deletes it and must be used
 only for a deliberately disposable database. Do not run different Compose project
 names when you intend to share the same existing database; project names identify
 separate container networks and volumes.
+
+## Profile migration and avatar storage
+
+Startup applies the additive player-profile migration without resetting accounts
+or games. Avatars are validated PNG/JPEG/WebP inputs, re-encoded by Sharp to
+256×256 WebP and stored in PostgreSQL; no upload directory, public file mount or
+external image host is needed. The backend's locked npm install includes Sharp's
+platform-specific binary. Do not copy host node_modules into the Linux image.
+Online status uses account-session heartbeats and a 45-second expiry; it is
+independent of room socket presence and needs no additional service.
+
+## Room chat storage
+
+Startup also applies the additive RoomMessage migration. Text and server-owned
+author/room/timestamps persist in the existing PostgreSQL volume; no chat service
+or extra port is introduced. WSS room snapshots carry the latest 50 messages.
+Chat history follows the same manual retention review as other stored game data.

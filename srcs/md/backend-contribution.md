@@ -1,6 +1,6 @@
 # Backend and infrastructure contribution
 
-<!-- DOC_META: status=review version=2 -->
+<!-- DOC_META: status=review version=4 -->
 <!-- DOC_SYNC: Review after changes to backend, database, room protocol or local startup. -->
 
 I added the backend and database flow around the existing drawing engine.
@@ -20,7 +20,10 @@ saved.
 - A separate worker that calls the existing engine after a round closes and saves
   one official result. Expired worker claims can recover after interruption.
 - Authenticated WebSocket room/result updates and reconnect recovery.
-- Multiplayer and Backend practice screens to test the real server flow.
+- Multiplayer UI and player profiles/friends. The old Backend practice testing
+  screen is removed; regression tests retain the underlying development APIs.
+- Editable display name/bio, safe uploaded/default avatars, authenticated player
+  pages and a personal friends list with session-heartbeat online status.
 - Local Docker configuration, API health checks and automated tests.
 
 The flow is: **draw → submit → validate and save → score after closure → save and
@@ -63,3 +66,21 @@ review remain evaluation acceptance tasks. Presence
 currently targets one API instance.
 The frontend still includes the original browser-only creator and solo tools.
 No evaluation module points are claimed by this contribution summary.
+
+## Player-management increment
+
+Profiles add optional bio/avatar fields, a directed Friend relation and session
+heartbeat timestamps through an additive migration. Sharp decodes bounded raster
+images and persists only re-encoded WebP bytes in PostgreSQL. Profile views exclude
+email and authentication data; only the current account can edit its fields.
+See [the profile contract](player-profiles.md) for the module candidate and manual
+acceptance checklist. This increment targets two points, not a validated award.
+
+## Basic room chat increment
+
+Added persisted, room-authorized chat during play, delivered through existing
+WSS snapshots with a latest-50 reconnect window. Sender identity is server-owned;
+500-character validation and transactional per-player/per-room rate limiting
+protect the boundary. Profile links and the existing friends list complete the
+user-interaction module candidate, subject to evaluator acceptance. There is no
+advanced-chat claim. See [the chat contract](room-chat.md).
