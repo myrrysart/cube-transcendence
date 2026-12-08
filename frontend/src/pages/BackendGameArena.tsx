@@ -562,6 +562,21 @@ export default function BackendGameArena({
             >
               {submitting ? 'Submitting...' : submitted ? 'Submitted' : 'Judge drawing'}
             </button>
+
+            {room.members.length === 1 && publication?.status === 'complete' && (
+              <button
+                style={{ ...buttonStyle, marginLeft: 'auto' }}
+                disabled={actionLoading}
+                onClick={() =>
+                  void runAction(async () => {
+                    await onReadyChange(true);
+                    await onStart();
+                  })
+                }
+              >
+                {actionLoading ? 'Retrying...' : 'Retry'}
+              </button>
+            )}
           </div>
 
           {submitted && (
