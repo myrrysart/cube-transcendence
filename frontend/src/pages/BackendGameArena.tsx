@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTheme } from '../theme/ThemeContext';
 import type { PointerEvent } from 'react';
 import {
   api,
@@ -17,6 +18,12 @@ interface BackendGameArenaProps {
 
 const CANVAS_WIDTH = 900;
 const CANVAS_HEIGHT = 500;
+
+function getThemePrimaryColor(): string {
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue('--primary')
+    .trim() || '#ff3cac';
+}
 
 function getPoint(event: PointerEvent<HTMLCanvasElement>): ApiPoint {
   const rect = event.currentTarget.getBoundingClientRect();
@@ -40,7 +47,7 @@ function drawStroke(
   if (stroke.points.length === 0) return;
 
   context.beginPath();
-  context.strokeStyle = '#ff3cac';
+  context.strokeStyle = getThemePrimaryColor();
   context.lineWidth = 5;
   context.lineCap = 'round';
   context.lineJoin = 'round';
@@ -80,6 +87,7 @@ export default function BackendGameArena({
   onStart,
   onLeave,
 }: BackendGameArenaProps) {
+  const { theme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const strokesRef = useRef<ApiStroke[]>([]);
   const activeStrokeRef = useRef<ApiPoint[] | null>(null);
@@ -178,7 +186,7 @@ export default function BackendGameArena({
 
     context.clearRect(0, 0, canvas.width, canvas.height);
     strokes.forEach((stroke) => drawStroke(context, stroke));
-  }, [strokes]);
+  }, [strokes, theme]);
 
   function startDrawing(event: PointerEvent<HTMLCanvasElement>): void {
     if (!roundActive || submitted || submitting) return;
@@ -209,7 +217,7 @@ export default function BackendGameArena({
 
     if (context) {
       context.beginPath();
-      context.strokeStyle = '#ff3cac';
+      context.strokeStyle = getThemePrimaryColor();
       context.lineWidth = 5;
       context.lineCap = 'round';
       context.lineJoin = 'round';
@@ -316,9 +324,9 @@ export default function BackendGameArena({
   const buttonStyle = {
     padding: '10px 18px',
     borderRadius: '8px',
-    border: '1px solid #ff3cac',
-    background: '#ff3cac',
-    color: '#fff',
+    border: '1px solid var(--primary)',
+    background: 'var(--primary)',
+    color: 'var(--primary-foreground)',
     fontWeight: 700,
     cursor: 'pointer',
   } as const;
@@ -326,8 +334,8 @@ export default function BackendGameArena({
   const secondaryButtonStyle = {
     ...buttonStyle,
     background: 'transparent',
-    borderColor: '#555',
-    color: '#ddd',
+    borderColor: 'var(--border)',
+    color: 'var(--foreground)',
   } as const;
 
   return (
@@ -336,9 +344,9 @@ export default function BackendGameArena({
         width: '100%',
         padding: '20px',
         borderRadius: '14px',
-        background: '#171326',
-        color: '#fff',
-        border: '1px solid #3a294c',
+        background: 'var(--surface)',
+        color: 'var(--foreground)',
+        border: '1px solid var(--border)',
       }}
     >
       <header
@@ -352,10 +360,10 @@ export default function BackendGameArena({
         }}
       >
         <div>
-          <h2 style={{ margin: 0, color: '#ff3cac' }}>
+          <h2 style={{ margin: 0, color: 'var(--primary)' }}>
             CUBE CHALLENGE
           </h2>
-          <small style={{ color: '#aaa' }}>
+          <small style={{ color: 'var(--muted)' }}>
             Room: {room.roomId}
           </small>
         </div>
@@ -381,7 +389,7 @@ export default function BackendGameArena({
               padding: '10px',
               marginBottom: '6px',
               borderRadius: '7px',
-              background: '#241d36',
+              background: 'var(--surface-raised)',
             }}
           >
             <span>
@@ -391,7 +399,7 @@ export default function BackendGameArena({
             </span>
 
             <span style={{ display: 'flex', gap: '12px' }}>
-              <span style={{ color: member.connected ? '#5ee6c1' : '#999' }}>
+              <span style={{ color: member.connected ? '#5ee6c1' : 'var(--muted)' }}>
                 {member.connected ? 'Connected' : 'Offline'}
               </span>
               <span style={{ color: member.ready ? '#5ee6c1' : '#ffb86c' }}>
@@ -403,9 +411,9 @@ export default function BackendGameArena({
       </div>
 
       {!prompt && (
-        <div style={{ padding: '20px', background: '#241d36', borderRadius: '10px' }}>
+        <div style={{ padding: '20px', background: 'var(--surface-raised)', borderRadius: '10px' }}>
           <h3>Waiting for the next round</h3>
-          <p style={{ color: '#aaa' }}>
+          <p style={{ color: 'var(--muted)' }}>
             {myMember?.ready
               ? 'You are ready. Waiting for the host to start.'
               : 'Get ready when you are ready to play.'}
@@ -436,7 +444,7 @@ export default function BackendGameArena({
           </div>
 
           {isHost && !allReady && (
-            <p style={{ color: '#aaa', fontSize: '13px' }}>
+            <p style={{ color: 'var(--muted)', fontSize: '13px' }}>
               All players must be ready before the host can start.
             </p>
           )}
@@ -457,7 +465,7 @@ export default function BackendGameArena({
           >
             <div>
               <h3 style={{ margin: 0 }}>Draw the reference</h3>
-              <small style={{ color: '#aaa' }}>
+              <small style={{ color: 'var(--muted)' }}>
                 Use your mouse or touchscreen
               </small>
             </div>
@@ -479,8 +487,8 @@ export default function BackendGameArena({
               width: '100%',
               overflow: 'hidden',
               borderRadius: '10px',
-              background: '#100d1c',
-              border: '1px solid #514166',
+              background: 'var(--background)',
+              border: '1px solid var(--border)',
               touchAction: 'none',
             }}
           >
@@ -504,7 +512,7 @@ export default function BackendGameArena({
                     )
                     .join(' ')}
                   fill="none"
-                  stroke="#d7c6ff"
+                  stroke="var(--secondary)"
                   strokeWidth="3"
                   opacity="0.8"
                 />
@@ -576,15 +584,15 @@ export default function BackendGameArena({
             marginTop: '24px',
             padding: '20px',
             borderRadius: '12px',
-            background: '#241d36',
-            border: '1px solid #514166',
+            background: 'var(--surface-raised)',
+            border: '1px solid var(--border)',
           }}
         >
           <h3 style={{ color: '#5ee6c1', marginTop: 0 }}>
             Round Results
           </h3>
 
-          <p style={{ color: '#aaa', marginTop: 0 }}>
+          <p style={{ color: 'var(--muted)', marginTop: 0 }}>
             The round has finished. Here are the final scores.
           </p>
 
@@ -616,10 +624,10 @@ export default function BackendGameArena({
                   padding: '18px',
                   marginBottom: '12px',
                   borderRadius: '10px',
-                  background: isWinner ? '#302542' : '#171326',
+                  background: isWinner ? 'var(--surface-raised)' : 'var(--surface)',
                   border: isWinner
                     ? '1px solid #ffca70'
-                    : '1px solid #3a294c',
+                    : '1px solid var(--border)',
                 }}
               >
                 <div
@@ -637,7 +645,7 @@ export default function BackendGameArena({
                       {participant?.label ?? 'Player'}
                     </div>
 
-                    <small style={{ color: '#aaa' }}>
+                    <small style={{ color: 'var(--muted)' }}>
                       {player.rank === 1
                         ? '1st place'
                         : player.rank === 2
@@ -656,7 +664,7 @@ export default function BackendGameArena({
                     >
                       {player.score.toFixed(1)}
                     </div>
-                    <small style={{ color: '#aaa' }}>/ 100 points</small>
+                    <small style={{ color: 'var(--muted)' }}>/ 100 points</small>
                   </div>
                 </div>
 
@@ -669,24 +677,24 @@ export default function BackendGameArena({
                   }}
                 >
                   <div>
-                    <small style={{ color: '#aaa' }}>Drawing accuracy</small>
+                    <small style={{ color: 'var(--muted)' }}>Drawing accuracy</small>
                     <div style={{ fontSize: '18px', fontWeight: 700 }}>
                       {accuracy.toFixed(1)}%
                     </div>
-                    <small style={{ color: '#888' }}>
+                    <small style={{ color: 'var(--muted)' }}>
                       {correctPoints}/{totalPoints} correct points
                     </small>
                   </div>
 
                   <div>
-                    <small style={{ color: '#aaa' }}>Time taken</small>
+                    <small style={{ color: 'var(--muted)' }}>Time taken</small>
                     <div style={{ fontSize: '18px', fontWeight: 700 }}>
                       {(player.elapsedMs / 1000).toFixed(1)}s
                     </div>
                   </div>
 
                   <div>
-                    <small style={{ color: '#aaa' }}>Targets completed</small>
+                    <small style={{ color: 'var(--muted)' }}>Targets completed</small>
                     <div style={{ fontSize: '18px', fontWeight: 700 }}>
                       {player.feedback.targets.filter(
                         (target) => target.meetsThreshold
@@ -710,7 +718,7 @@ export default function BackendGameArena({
                           display: 'flex',
                           justifyContent: 'space-between',
                           fontSize: '12px',
-                          color: '#ccc',
+                          color: 'var(--foreground)',
                           marginBottom: '5px',
                         }}
                       >
@@ -723,7 +731,7 @@ export default function BackendGameArena({
                       <div
                         style={{
                           height: '7px',
-                          background: '#100d1c',
+                          background: 'var(--background)',
                           borderRadius: '10px',
                           overflow: 'hidden',
                         }}

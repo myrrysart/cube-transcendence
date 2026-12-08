@@ -54,7 +54,7 @@ export default function GlobalChat() {
   };
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 h-full w-full overflow-hidden bg-slate-950 rounded-lg p-3 border border-slate-800">
+    <div className="flex flex-col flex-1 min-h-0 h-full w-full overflow-hidden bg-background rounded-lg p-3 border border-border">
       {/* SCROLLABLE MESSAGES */}
       <div
         ref={messagesContainerRef}
@@ -64,12 +64,12 @@ export default function GlobalChat() {
           <p key={msg.id} className="break-words">
             <span
               className={`font-bold ${
-                msg.isSystem ? 'text-emerald-500' : 'text-slate-400'
+                msg.isSystem ? 'text-secondary' : 'text-muted'
               }`}
             >
               {msg.sender}:
             </span>{' '}
-            <span className="text-slate-200">{msg.text}</span>
+            <span className="text-foreground">{msg.text}</span>
           </p>
         ))}
       </div>
@@ -84,7 +84,7 @@ export default function GlobalChat() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Broadcast..."
-          className="w-full min-w-0 p-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-emerald-500 transition-colors"
+          className="w-full min-w-0 p-2 bg-surface border border-border rounded-lg text-foreground text-xs focus:outline-none focus:border-primary transition-colors"
         />
 
         <Button

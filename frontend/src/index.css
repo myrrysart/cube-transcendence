@@ -2,48 +2,84 @@
 
 @import "tailwindcss";
 
-@theme {
+@theme inline {
   --font-sans: "Rajdhani", sans-serif;
   --font-display: "Orbitron", sans-serif;
 
-  --color-slate-950: #10091f;
-  --color-slate-900: #190f2b;
-  --color-slate-800: #2b1940;
-  --color-slate-700: #49305e;
-  --color-slate-600: #70517f;
-  --color-slate-500: #a18aa9;
-  --color-slate-400: #c4b2cb;
-  --color-slate-300: #e0d2e8;
-  --color-slate-200: #f0e6f5;
-
-  --color-emerald-950: #350d2b;
-  --color-emerald-900: #50103b;
-  --color-emerald-800: #701447;
-  --color-emerald-700: #a51b60;
-  --color-emerald-600: #db247e;
-  --color-emerald-500: #ff2d95;
-  --color-emerald-400: #ff55ad;
-  --color-emerald-300: #ff8bc7;
-
-  --color-orange-950: #350d2b;
-  --color-orange-900: #50103b;
-  --color-orange-800: #701447;
-  --color-orange-700: #a51b60;
-  --color-orange-600: #db247e;
-  --color-orange-500: #ff2d95;
-  --color-orange-400: #ff55ad;
-  --color-orange-300: #ff8bc7;
-
-  --color-cyan-500: #00badb;
-  --color-cyan-400: #20ddf5;
-  --color-cyan-300: #80efff;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
 }
 
-:root {
+:root,
+[data-theme="gta"] {
   color-scheme: dark;
-  font-family: "Rajdhani", sans-serif;
-  background: #10091f;
-  color: #f8efff;
+
+  --background: #10091f;
+  --surface: #190f2b;
+  --surface-raised: #2b1940;
+  --foreground: #f8efff;
+  --muted: #a18aa9;
+  --border: #49305e;
+  --primary: #ff2d95;
+  --primary-foreground: #ffffff;
+  --secondary: #20ddf5;
+  --accent: #ff55ad;
+
+  --page-background:
+    radial-gradient(ellipse at 85% 0%, rgba(255, 45, 149, 0.10), transparent 38%),
+    radial-gradient(ellipse at 5% 100%, rgba(32, 221, 245, 0.07), transparent 35%),
+    var(--background);
+
+  --selection: rgba(255, 45, 149, 0.4);
+  --scrollbar-thumb: #70416e;
+}
+
+[data-theme="default"] {
+  color-scheme: light;
+
+  --background: #f4f6fb;
+  --surface: #ffffff;
+  --surface-raised: #e9edf5;
+  --foreground: #172033;
+  --muted: #64748b;
+  --border: #d7deea;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #0891b2;
+  --accent: #4f46e5;
+
+  --page-background: var(--background);
+
+  --selection: rgba(37, 99, 235, 0.2);
+  --scrollbar-thumb: #94a3b8;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #111318;
+  --surface: #1b1e26;
+  --surface-raised: #272b36;
+  --foreground: #f1f5f9;
+  --muted: #9ca3af;
+  --border: #373d49;
+  --primary: #8b5cf6;
+  --primary-foreground: #ffffff;
+  --secondary: #06b6d4;
+  --accent: #a78bfa;
+
+  --page-background: var(--background);
+
+  --selection: rgba(139, 92, 246, 0.3);
+  --scrollbar-thumb: #555b6b;
 }
 
 html,
@@ -55,19 +91,17 @@ body,
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 85% 0%, rgba(255, 45, 149, 0.10), transparent 38%),
-    radial-gradient(ellipse at 5% 100%, rgba(32, 221, 245, 0.07), transparent 35%),
-    #10091f;
-  color: #f8efff;
-  font-family: "Rajdhani", sans-serif;
+  background: var(--page-background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
   font-size: 16px;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 h1,
 h2,
 h3 {
-  font-family: "Orbitron", sans-serif;
+  font-family: var(--font-display);
   letter-spacing: 0.025em;
 }
 
@@ -75,17 +109,17 @@ button,
 input,
 textarea,
 select {
-  font-family: "Rajdhani", sans-serif;
+  font-family: var(--font-sans);
 }
 
 ::selection {
-  background: rgba(255, 45, 149, 0.4);
-  color: white;
+  background: var(--selection);
+  color: var(--foreground);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #70416e #190f2b;
+  scrollbar-color: var(--scrollbar-thumb) var(--surface);
 }
 
 *::-webkit-scrollbar {
@@ -94,14 +128,14 @@ select {
 }
 
 *::-webkit-scrollbar-track {
-  background: #190f2b;
+  background: var(--surface);
 }
 
 *::-webkit-scrollbar-thumb {
-  background: #70416e;
+  background: var(--scrollbar-thumb);
   border-radius: 10px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: #ff2d95;
+  background: var(--primary);
 }

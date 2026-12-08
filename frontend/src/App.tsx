@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Avatar } from './components/ui/Avatar';
 import { Tooltip } from './components/ui/Tooltip';
-import { Box, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Box, ChevronLeft, ChevronRight, LogOut, UserRound } from 'lucide-react';
 import { api } from './services/api';
+import { ThemeSelector } from './theme/ThemeSelector';
 
 import Home from './pages/Home';
 import LoginScreen from './pages/LoginScreen';
@@ -47,6 +48,7 @@ export default function App() {
 
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoForward, setCanGoForward] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   useEffect(() => {
     const restoreSession = async () => {
@@ -159,7 +161,20 @@ export default function App() {
   const handleOwnProfile = () => {
     if (!currentUser) return;
 
+    setIsUserMenuOpen(false);
     navigate('profile', currentUser.id);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await api.logout();
+      setIsUserMenuOpen(false);
+      setSoloGameRoom(null);
+      setRetryChallenge(null);
+      setCurrentUser(null);
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
   };
 
   const handlePlayerProfile = (userId: string) => {
@@ -207,12 +222,12 @@ export default function App() {
 
   if (isCheckingSession) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white">
-        <div className="h-12 w-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mb-4">
-          <Box size={26} className="text-emerald-400" />
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center">
+        <div className="h-12 w-12 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center mb-4">
+          <Box size={26} className="text-primary" />
         </div>
 
-        <p className="text-xs text-emerald-400 font-mono tracking-widest">
+        <p className="text-xs text-primary font-mono tracking-widest">
           RESTORING SESSION...
         </p>
       </div>
@@ -228,9 +243,9 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen w-full flex flex-col overflow-hidden bg-slate-950 text-white">
+    <div className="h-screen w-full flex flex-col overflow-hidden bg-background text-foreground">
       {/* HEADER */}
-      <header className="h-16 shrink-0 border-b border-slate-800 bg-slate-950/95">
+      <header className="h-16 shrink-0 border-b border-border bg-background">
         <div className="h-full max-w-[1600px] mx-auto px-4 md:px-6 flex items-center justify-between">
           {/* LOGO */}
           <button
@@ -238,16 +253,16 @@ export default function App() {
             onClick={handleDashboard}
             className="flex items-center gap-3 group"
           >
-            <div className="h-9 w-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center group-hover:bg-emerald-500/20 transition-colors">
-              <Box size={21} className="text-emerald-400" />
+            <div className="h-9 w-9 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+              <Box size={21} className="text-primary" />
             </div>
 
             <div className="text-left">
-              <h1 className="text-lg font-black tracking-tight text-white">
-                Cube<span className="text-emerald-400">.Arena</span>
+              <h1 className="text-lg font-black tracking-tight text-foreground">
+                Cube<span className="text-primary">.Arena</span>
               </h1>
 
-              <p className="text-[9px] text-slate-500 font-mono uppercase tracking-widest">
+              <p className="text-[9px] text-muted font-mono uppercase tracking-widest">
                 Challenge Platform
               </p>
             </div>
@@ -262,7 +277,7 @@ export default function App() {
                   type="button"
                   onClick={handleBack}
                   disabled={!canGoBack}
-                  className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="h-8 w-8 rounded-lg flex items-center justify-center text-muted hover:text-foreground hover:bg-surface-raised disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft size={18} />
                 </button>
@@ -273,51 +288,66 @@ export default function App() {
                   type="button"
                   onClick={handleForward}
                   disabled={!canGoForward}
-                  className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="h-8 w-8 rounded-lg flex items-center justify-center text-muted hover:text-foreground hover:bg-surface-raised disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   <ChevronRight size={18} />
                 </button>
               </Tooltip>
             </div>
 
-            {/* GO ONLINE / GO OFFLINE */}
-            <button
-              type="button"
-              onClick={() => setIsOnline((previous) => !previous)}
-              className={`inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold whitespace-nowrap transition-all ${
-                isOnline
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
-                  : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
-              }`}
-            >
-              <span
-                className={`h-2 w-2 shrink-0 rounded-full ${
-                  isOnline
-                    ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]'
-                    : 'bg-slate-500'
-                }`}
-              />
+            <ThemeSelector />
 
-              {isOnline ? 'Go offline' : 'Go online'}
-            </button>
+            {/* USER INFO + PROFILE AVATAR */}
+            <div className="flex items-center gap-3">
+              <div className="hidden sm:block text-right">
+                <p className="text-sm font-semibold text-foreground">
+                  {currentUser.name}
+                </p>
+              </div>
 
-            {/* PROFILE AVATAR */}
-            <Tooltip text="My Profile">
-              <button
-                type="button"
-                onClick={handleOwnProfile}
-                className={`shrink-0 rounded-full p-0.5 transition-all ${
-                  activeTab === 'profile'
-                    ? 'ring-2 ring-emerald-400'
-                    : 'hover:ring-2 hover:ring-emerald-500/50'
-                }`}
-              >
-                <Avatar
-                  fallback={currentUser.name.substring(0, 2).toUpperCase()}
-                  size="md"
-                />
-              </button>
-            </Tooltip>
+              <div className="relative">
+                <Tooltip text="Account menu">
+                  <button
+                    type="button"
+                    aria-label="Open account menu"
+                    aria-expanded={isUserMenuOpen}
+                    onClick={() => setIsUserMenuOpen((open) => !open)}
+                    className={`shrink-0 rounded-full p-0.5 transition-all ${
+                      activeTab === 'profile'
+                        ? 'ring-2 ring-primary'
+                        : 'hover:ring-2 hover:ring-primary/50'
+                    }`}
+                  >
+                    <Avatar
+                      fallback={currentUser.name.substring(0, 2).toUpperCase()}
+                      size="md"
+                    />
+                  </button>
+                </Tooltip>
+
+                {isUserMenuOpen && (
+                  <div className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-border bg-surface p-2 shadow-xl">
+                    <button
+                      type="button"
+                      onClick={handleOwnProfile}
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-surface-raised"
+                    >
+                      <UserRound size={16} />
+                      My Profile
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleLogout()}
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-500 hover:bg-red-500/10"
+                    >
+                      <LogOut size={16} />
+                      Log Out
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </header>
@@ -328,6 +358,10 @@ export default function App() {
           <Home
             currentUserId={currentUser.id}
             currentUserName={currentUser.name}
+            isOnline={isOnline}
+            onToggleOnline={() =>
+              setIsOnline((previous) => !previous)
+            }
             onNavigateProfile={handlePlayerProfile}
             friendStatuses={friendStatuses}
             retryChallenge={retryChallenge}
@@ -365,8 +399,8 @@ export default function App() {
       </main>
 
       {/* FOOTER */}
-      <footer className="h-8 shrink-0 border-t border-slate-800/70 flex items-center justify-center px-4">
-        <p className="text-[9px] text-slate-600 font-mono tracking-wider">
+      <footer className="h-8 shrink-0 border-t border-border flex items-center justify-center px-4">
+        <p className="text-[9px] text-muted font-mono tracking-wider">
           CUBE.ARENA © 2026 · BUILT FOR CHALLENGERS
         </p>
       </footer>

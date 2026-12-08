@@ -16,17 +16,17 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyle =
-    'inline-flex items-center justify-center rounded-md font-semibold tracking-wide transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-offset-2 focus:ring-offset-slate-950 disabled:opacity-50 disabled:pointer-events-none';
+    'inline-flex items-center justify-center rounded-md font-semibold tracking-wide transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background disabled:opacity-50 disabled:pointer-events-none';
 
   const variants = {
     primary:
-      'bg-pink-600 text-white shadow-[0_0_15px_rgba(255,45,149,0.2)] hover:bg-pink-500 hover:shadow-[0_0_22px_rgba(255,45,149,0.4)]',
+      'bg-primary text-primary-foreground hover:bg-accent',
     secondary:
-      'bg-slate-800/80 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/10 hover:border-cyan-400',
+      'bg-surface-raised text-foreground border border-border hover:border-primary hover:bg-surface',
     danger:
-      'bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/30',
+      'bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/30',
     ghost:
-      'text-slate-300 hover:text-pink-300 hover:bg-pink-500/10',
+      'text-muted hover:text-primary hover:bg-primary/10',
   };
 
   const sizes = {
