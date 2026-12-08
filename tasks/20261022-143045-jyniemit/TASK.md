@@ -1,7 +1,7 @@
 # Create anki how-to guide
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 100
-- TAGS: onboarding
+- TAGS: onboarding work owner-jyniemit
 
 No description.

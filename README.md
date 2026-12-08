@@ -1,60 +1,149 @@
-*This project has been created as part of the 42 curriculum by achowdhu, [login2], [login3], [login4].*[cite: 31]
+# Project Transcendence — Cube Challenge Multiplayer
 
-# ft_transcendence
+<!-- DOC_META: status=draft version=1 -->
+<!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, deployment, or documentation locations. -->
 
-## 1. Description
-A real-time multiplayer web application featuring an authoritative game engine, live chat, and a custom design system.[cite: 31]
+*This project has been created as part of the 42 curriculum by jyniemit.*
 
-## 2. Instructions
-**Prerequisites:** Docker, Node.js (for local development).[cite: 31]
-**Setup:** Copy `.env.example` to `.env` in both `/frontend` and `/backend`.[cite: 31]
-**Run:** Execute `docker compose up --build` at the repository root to deploy the containerized application via a single command.[cite: 12, 31]
+> **Repository baseline:** the architecture and development database are set up;
+> the application itself has not yet been implemented. Do not claim unfinished
+> modules in an evaluation.
 
-## 3. Resources
-* [React Documentation](https://react.dev/)
-* [NestJS / Go Documentation]
-* **AI Usage:** AI was utilized as an interactive tutor for Docker configuration debugging and to scaffold boilerplate Tailwind CSS components.[cite: 31]
+## Goal
 
-## 4. Team Information
-* **achowdhu:** Technical Lead / Developer[cite: 32]
-* **[login2]:** Product Owner / Developer[cite: 32]
-* **[login3]:** Project Manager / Developer[cite: 32]
-* **[login4]:** Developer[cite: 32]
-*See [docs/TEAM.md](./docs/TEAM.md) for a full breakdown of responsibilities and task ownership.*[cite: 32]
+Cube Challenge Multiplayer is a perspective-drawing game. A player sees one
+face of a cube and freehand-draws the remaining structure. They can practise
+alone or compete in a synchronized room of **1–4 players**. In a multiplayer
+round, everyone receives the same challenge at the same server-controlled time,
+draws on a private canvas, and receives an authoritative ranked result when the
+round ends.
 
-## 5. Project Management
-We utilize GitHub Issues for our backlog and conduct bi-weekly syncs over Discord.[cite: 32]
+The game deliberately does not use a shared live canvas: simultaneous players
+compete on equivalent private attempts, preventing copying while keeping the
+game state small and reliable.
 
-## 6. Technical Stack
-* **Frontend:** React, TypeScript, Vite, Tailwind CSS v4.[cite: 32]
-* **Backend:** [NestJS / Go], TypeScript/Golang.[cite: 32]
-* **Database & ORM:** PostgreSQL accessed via Prisma/GORM.[cite: 32]
-*See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for rationale and major library details.*[cite: 32]
+## Stack
 
-## 7. Database Schema
-The schema consists of a `User` model with salted credentials, self-referential relations for friends, and game statistic tracking.[cite: 32]
-*See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the detailed entity-relationship diagram and key fields.*[cite: 32]
+| Layer | Selected technology | Reason |
+| --- | --- | --- |
+| Frontend | React, TypeScript, Tailwind CSS | Qualifying frontend framework and browser drawing UI. |
+| Backend | NestJS, TypeScript | Validation, authentication, room lifecycle, and WebSocket boundaries. |
+| Data | PostgreSQL + Prisma | Clear relations, migrations, and concurrent persistence. |
+| Game engine | TypeScript | Rules, challenge generation, stroke evaluation, and scoring; compiled to JavaScript for browser and server execution. |
+| Deployment | Docker Compose, then Caddy HTTPS | Reproducible containers and HTTPS/WSS. |
 
-## 8. Features List
-* Real-time authoritative Pong gameplay.[cite: 32]
-* Secure user authentication and profile management.[cite: 32]
-* Live WebSocket chat and user status tracking.[cite: 32]
+See [`srcs/md/project_overview.md`](srcs/md/project_overview.md) and
+[`srcs/md/game-engine-api.md`](srcs/md/game-engine-api.md) for accepted
+decisions and protocol boundaries.
 
-## 9. Modules
-1. **Web:** Frontend + backend frameworks (2 pts)[cite: 16, 32]
-2. **Web:** Real-time features (2 pts)[cite: 16, 32]
-3. **Web:** User interaction (2 pts)[cite: 16, 32]
-4. **Web:** ORM (1 pt)[cite: 16, 32]
-5. **Web:** Design system (1 pt)[cite: 16, 32]
-6. **Gaming:** Web-based game (2 pts)[cite: 20, 32]
-7. **Gaming:** Remote players (2 pts)[cite: 20, 32]
-8. **Gaming:** Tournament system (1 pt)[cite: 21, 32]
-9. **User Mgmt:** Standard user management (2 pts)[cite: 18, 32]
-10. **User Mgmt:** Game statistics (1 pt)[cite: 18, 32]
-*See [docs/MODULES.md](./docs/MODULES.md) for complete point calculations, implementation methods, and custom module justifications.*[cite: 32]
+## Architecture documentation
 
-## 10. Individual Contributions
-* **achowdhu:** Established the React/Vite frontend architecture, configured Tailwind CSS, built the HTML5 Canvas game rendering engine, and containerized the application.[cite: 32, 33]
-* **[login2]:** [Detailed contribution, including challenges and solutions][cite: 33]
-* **[login3]:** [Detailed contribution, including challenges and solutions][cite: 33]
-* **[login4]:** [Detailed contribution, including challenges and solutions][cite: 33]
+- [`srcs/md/project_overview.md`](srcs/md/project_overview.md): product scope,
+  architecture diagram, game flow, and first vertical slice.
+- [`srcs/md/game-engine-api.md`](srcs/md/game-engine-api.md):
+  accepted game engine contract and protocol boundaries.
+
+## Getting started
+
+### Prerequisites
+
+- Docker Engine with the Compose plugin;
+- Git;
+- later: Node.js and any implementation toolchains, with versions set by their
+  owning tasks.
+<!-- DOC_TODO: README_TOOLCHAIN_VERSIONS — set Node.js and implementation-toolchain versions when their owning tasks are accepted. -->
+
+### Development database
+
+```console
+cp .env.example .env
+docker compose --env-file .env -f setup/compose.yaml up -d
+docker compose --env-file .env -f setup/compose.yaml ps
+```
+
+This starts **only PostgreSQL**. It is not a completed application deployment.
+Never commit `.env`; use `.env.example` as the safe template.
+
+## Team and project management
+
+<!-- HUMAN_CHECK: README_TEAM — replace every placeholder before evaluation. -->
+<!-- DOC_TODO: README_TEAM — replace placeholder members, logins, roles, and responsibilities with the actual team roster before evaluation. -->
+
+| Member | 42 login | Role(s) | Responsibility |
+| --- | --- | --- | --- |
+| <name> | <42-login> | Product Owner | Vision, priorities, backlog validation. |
+| <name> | <42-login> | Project Manager / Scrum Master | Meetings, risks, communication. |
+| <name> | <42-login> | Technical Lead / Architect | Architecture, reviews, quality. |
+| <name> | <42-login> | Developer | Implementation, tests, review, documentation. |
+
+<!-- HUMAN_CHECK: README_PROJECT_PROCESS — document the actual team process. -->
+<!-- DOC_TODO: README_PROJECT_PROCESS — choose and record cadence, communication channel, and review process after the team agrees them. -->
+Tasks are managed with [tatr](https://github.com/tsoding/tatr) in `tasks/`.
+Record the team’s meeting cadence, communication channel, and review process
+here once selected.
+
+## Planned data model
+
+No Prisma schema exists yet. The first schema proposal must document keys,
+constraints, and migrations for at least:
+<!-- DOC_TODO: README_SCHEMA_PROPOSAL — finalize and promote the Prisma schema specification, including keys, constraints, and migrations, before implementation. -->
+
+```text
+User ──< Session
+User ──< RoomParticipant >── Room ──< Round
+Round ──< Submission ──> User
+Round ──> Challenge
+```
+
+`RoomParticipant` records membership and connection state. Each `Submission`
+contains one player's frozen freehand attempt and its server-calculated result;
+a unique constraint must allow at most one accepted final submission per player
+per round.
+
+The database owner must promote the finalized schema specification to
+`srcs/md/` before implementing its Prisma migration.
+
+## Planned gameplay
+
+- Solo practice: complete one cube, submit, and review score and perspective
+  guides.
+- Multiplayer: create or join a room of 1–4 players; the server synchronizes
+  the round timer and assigns the same challenge to every player.
+- Freehand drawing: draw only the missing cube edges with pointer, mouse, or
+  stylus input.
+- Result: after the round closes, server-side evaluation produces a ranked
+  result with every final drawing and its point feedback visible to the room.
+
+The first scope excludes a general art workspace, shared live strokes, chat,
+matchmaking, rankings across matches, and extra game modes.
+
+## Features and module claims
+
+<!-- HUMAN_CHECK: README_MODULES — verify each claim against the official rubric. -->
+Contributors and module points will be listed only after they are implemented,
+tested, and demonstrable; the current total is **0 points**.
+
+## Legal pages
+
+Working drafts are in [`docs/privacy-policy.md`](docs/privacy-policy.md) and
+[`docs/terms-of-service.md`](docs/terms-of-service.md). Before deployment,
+complete their placeholders and expose both as accessible frontend pages.
+<!-- DOC_TODO: README_LEGAL_DRAFTS — complete legal placeholders and expose reviewed pages before deployment. -->
+
+## Resources and AI use
+
+- Official course subject and evaluation sheet (authoritative);
+- Cube Challenge by daromeon, as gameplay inspiration only;
+- NestJS, Prisma, React, Tailwind CSS, PostgreSQL, Docker, Caddy, and browser
+  Canvas, Pointer Events, and Keyboard Events documentation as implementation
+  begins.
+
+AI assistance has been used for planning and this repository baseline. Every
+team member remains responsible for reading, understanding, testing, and
+explaining their own contributions.
+
+## Contribution rules
+
+Keep planning material in `.scratch/` and promote reviewed decisions to
+`srcs/md/`. Commit focused, attributable changes; never commit secrets,
+generated dependencies, or unreviewed AI output.
