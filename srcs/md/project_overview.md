@@ -139,7 +139,9 @@ the winner.
   their Markdown title, body, and metadata for standups, blockers, decisions,
   and workflow without moving or renaming Tatr HUID directories.
 - `dev-tools/`: shared repository verification tools such as
-  `dev-tools/doc-check.sh`.
+  `dev-tools/doc-check.sh`. The [standalone harness](contract-harness.md) checks
+  staged file revisions and contract references through `.githooks/pre-commit`.
+  Git retains the file and contract history; AI tooling is optional.
 - `setup/` and `build/`: Docker/Podman configuration.
 
 ## Implementation checkpoint — November 17, 2026
