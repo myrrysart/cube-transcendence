@@ -1,9 +1,9 @@
 # Terms of Service
 
-<!-- DOC_META: status=review version=2 -->
+<!-- DOC_META: status=review version=4 -->
 <!-- DOC_SYNC: Review after changes to gameplay, account handling, hosting or moderation capabilities. -->
 <!-- HUMAN_CHECK: TERMS_EFFECTIVE_DATE — verify this local-demo terms date before evaluation. -->
-Effective date: 24 November 2026.
+Effective date: 7 December 2026.
 
 These terms cover the local/school-network version of Cube Challenge Multiplayer,
 a 42 educational perspective-drawing game operated by the project team on the
@@ -15,8 +15,22 @@ creating an account or submitting a drawing.
 Use an account you control, keep its password private and sign out on shared
 computers. Do not impersonate others, harass players, submit unlawful material,
 attack the service, bypass access controls or interfere with other players.
-Follow the school's network and acceptable-use rules. Do not upload sensitive
+Follow the school's network and acceptable-use rules. Display names, bios and avatars are visible to signed-in registered players who
+know your player ID. Add/remove friends through your personal list; adding someone
+does not create a mutual friendship or require their acceptance. Online status is
+approximate. Avatar uploads must be non-animated PNG, JPEG or WebP of at most
+256 KiB and four million pixels. Do not upload sensitive
 personal information or use a password you use elsewhere.
+
+## Room chat
+
+Registered room members may send plain-text messages before, during and after a
+round. Messages must be 1–500 characters and are limited to one per second per
+player in each room. Do not harass others, share sensitive information or use
+chat to coordinate cheating. Messages are visible to current members, including
+new joiners. The latest 50 appear after reconnect; stored messages remain until
+the operator removes the data. There is no message edit/delete or block/report
+interface; contact the team to report misuse. Leaving/signing out removes access.
 
 ## Playing and scoring
 
@@ -34,7 +48,9 @@ or score-editing feature is provided.
 
 ## Drawings and visibility
 
-You retain your rights in drawings you submit. You permit the project to store,
+You retain your rights in drawings, chat messages, bios and avatars you submit. You permit the
+project to store and deliver room messages to authorized members, display your profile information to authenticated players
+and to resize/re-encode avatars to operate the service. You permit the project to store,
 evaluate and display those drawings to the round's participants as needed to run
 the game. Submitted drawings stay private while the round is active; final drawings,
 feedback, scores and rankings are published to authorized participants afterward.

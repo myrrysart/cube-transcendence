@@ -1,6 +1,6 @@
 # Game engine API boundary
 
-<!-- DOC_META: status=ready version=3 -->
+<!-- DOC_META: status=ready version=4 -->
 <!-- DOC_SYNC: Review after changes to game rules, challenge geometry, submission protocol, scoring, ranking, or result visibility. -->
 
 ## Purpose and ownership
@@ -230,7 +230,8 @@ No live stroke data is sent during an active round.
 
 The local single-participant backend implements the version 2 payload boundary,
 persists the first accepted submission, and evaluates closed rounds through a
-separate PostgreSQL job worker. Backend practice retrieves persisted results by HTTP polling. Multiplayer
+separate PostgreSQL job worker. Developer practice endpoints support HTTP result retrieval. The Backend practice
+testing UI has been removed. Multiplayer
 publishes changed authenticated room snapshots over WebSocket, including the
 committed result after closure. Reconnect recovers the same result; the round ID
 is its stable identity, so repeated delivery is not a second official result. The [backend contribution summary](backend-contribution.md) describes ownership
@@ -246,3 +247,10 @@ engine payloads. Both use the browser's origin; local-network hosts must include
 their chosen browser URL in APP_ORIGIN. See [startup instructions](../../README.md)
 for local CA export/trust and HTTPS/WSS setup. Caddy terminates browser TLS;
 internal proxy transport and engine payloads remain unchanged.
+
+## Room chat separation
+
+Room snapshots now also carry a bounded messages array for basic chat. Chat is
+persisted separately from round/submission/result data and never enters engine
+inputs, scores, ranks or private drawing payloads. Its rules and access boundary
+are documented in [room chat](room-chat.md). The engine contract remains version 2.

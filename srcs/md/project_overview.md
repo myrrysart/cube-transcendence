@@ -1,6 +1,6 @@
 # Project Transcendence — Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=4 -->
+<!-- DOC_META: status=review version=5 -->
 <!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, protocols, deployment, or directory ownership. -->
 
 ## 1. Project vision
@@ -53,7 +53,7 @@ Game rules and network message types must remain independent of the browser UI,
 database, and NestJS framework so the server can validate every submission.
 
 The product deliberately excludes infinite-canvas coordinates, paint tools,
-colour mixing, screenshots, kitbashing, live shared strokes, chat, and general
+colour mixing, screenshots, kitbashing, live shared strokes, private messaging, and general
 asset management.
 
 ```mermaid
@@ -146,10 +146,9 @@ the winner.
 
 ## Implementation checkpoint — November 17, 2026
 
-The local creator and solo tools remain available. A separate Backend practice
-screen exercises a persisted single-participant round: development session,
-filtered prompt, frozen submission, PostgreSQL job, worker evaluation, and
-HTTP-polled result. The Prisma migrations and account/room flow are implemented. See
+The local creator and solo tools remain available. The Backend practice testing
+screen has been removed from product navigation; persisted practice APIs remain
+for developer regression tests. The Prisma migrations and account/room flow are implemented. See
 [the backend contribution](backend-contribution.md) and
 [operations](../../setup/README.md) for setup and responsibilities.
 
@@ -183,4 +182,9 @@ Markdown documents; their operator review remains open.
 4. Persist final submissions and publish the ranked results.
 5. Test the complete flow on separate machines before optional features.
 
-No optional mode or social feature starts until this loop works end to end.
+Player profiles and personal friends are the authorized user-management increment
+around this loop. Basic persisted room chat is now authorized and described in
+[the chat contract](room-chat.md); private messages, advanced chat, general
+uploads and extra game modes remain out of scope.
+See [player profiles](player-profiles.md) for access, avatar validation, presence
+and acceptance. Existing separate-machine gameplay acceptance remains open.
