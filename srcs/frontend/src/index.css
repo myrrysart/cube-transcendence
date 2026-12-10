@@ -52,3 +52,464 @@
 .chat-message time { font-size: 11px; color: #64716d; }
 .chat-message p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; line-height: 1.5; }
 @media (max-width: 1000px) { .game-chat-layout { grid-template-columns: 1fr; } }
+
+
+/* Multiplayer Home dashboard: lobby and game on the left, activity and chat on the right. */
+.multiplayer-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, .9fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.multiplayer-dashboard > section {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.multiplayer-dashboard > .multiplayer-activity {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.multiplayer-game-chat {
+  display: contents;
+}
+
+.multiplayer-game-chat > div:first-child {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.multiplayer-game-chat > .room-chat,
+.multiplayer-game-chat > .multiplayer-chat-placeholder {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.multiplayer-chat-placeholder {
+  min-height: 180px;
+}
+
+.multiplayer-activity {
+  padding: 18px;
+}
+
+.multiplayer-activity-heading,
+.multiplayer-friends-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.multiplayer-activity-heading {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.multiplayer-activity-heading h2,
+.multiplayer-friends-heading h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.multiplayer-activity-heading > span,
+.multiplayer-friends-heading > span,
+.multiplayer-activity-note {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.multiplayer-activity-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 20px;
+}
+
+.multiplayer-activity-stats > div {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-raised);
+}
+
+.multiplayer-activity-stats span,
+.multiplayer-activity-stats strong {
+  display: block;
+}
+
+.multiplayer-activity-stats span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.multiplayer-activity-stats strong {
+  margin-top: 5px;
+  color: var(--foreground);
+  font-size: 22px;
+}
+
+.multiplayer-friends-heading {
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--border);
+}
+
+.multiplayer-friend-list {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.multiplayer-friend-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.multiplayer-friend-list img {
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-raised);
+}
+
+.multiplayer-friend-list button {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.multiplayer-friend-list button:hover {
+  color: var(--secondary);
+}
+
+.multiplayer-friend-list li > span {
+  flex: 0 0 auto;
+  font-size: 10px;
+}
+
+.multiplayer-friend-list .is-online {
+  color: var(--success-color);
+}
+
+.multiplayer-friend-list .is-offline {
+  color: var(--muted);
+}
+
+.multiplayer-activity-note {
+  margin: 12px 0 0;
+}
+
+@media (max-width: 850px) {
+  .multiplayer-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .multiplayer-dashboard > section,
+  .multiplayer-dashboard > .multiplayer-activity,
+  .multiplayer-game-chat > div:first-child,
+  .multiplayer-game-chat > .room-chat,
+  .multiplayer-game-chat > .multiplayer-chat-placeholder {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+/* CubeArena profile restoration */
+
+/* CubeArena profile restoration */
+.profile-area {
+  max-width: 1180px;
+  margin: 28px auto 48px;
+}
+.profile-toolbar {
+  justify-content: flex-start;
+  border: 0;
+  padding: 0;
+  margin-bottom: 16px;
+}
+.profile-main-card,
+.profile-friends-card {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 42%),
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--secondary) 8%, transparent), transparent 40%),
+    var(--surface);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--background) 55%, transparent);
+  padding: 24px;
+}
+.profile-hero {
+  position: relative;
+  gap: 22px;
+  padding: 10px 4px 22px;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.profile-hero > div:last-child {
+  min-width: 0;
+}
+.profile-hero h2 {
+  margin: 0 0 8px;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+.profile-hero .player-avatar {
+  width: 104px;
+  height: 104px;
+  border: 2px solid var(--primary);
+  background: var(--background);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 10%, transparent),
+    0 0 28px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+.profile-presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 700 11px var(--font-sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.profile-presence > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+.profile-presence.is-online { color: var(--secondary); }
+.profile-presence.is-offline { color: var(--muted); }
+.profile-hero .helper {
+  margin: 7px 0 0;
+}
+.profile-player-id {
+  margin: 16px 0 20px;
+  color: var(--muted);
+  font: 10px/1.6 ui-monospace, monospace;
+  letter-spacing: .04em;
+}
+.profile-player-id span {
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+}
+.profile-bio {
+  margin: 18px 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.profile-main-card .creator-field {
+  color: var(--muted);
+}
+.profile-main-card .creator-field input,
+.profile-main-card .creator-field textarea,
+.profile-friends-card .creator-field input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  padding: 10px 12px;
+  font: 13px var(--font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.profile-main-card .creator-field input:focus,
+.profile-main-card .creator-field textarea:focus,
+.profile-friends-card .creator-field input:focus {
+  outline: 2px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  border-color: var(--primary);
+}
+.profile-avatar-settings {
+  border-color: color-mix(in srgb, var(--secondary) 24%, var(--border));
+}
+.profile-avatar-settings h3,
+.profile-section-heading {
+  color: var(--primary);
+  font: 700 12px var(--font-display);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.profile-friends-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.profile-friends-card .helper {
+  margin-bottom: 8px;
+}
+.profile-friends-card .friend-list {
+  max-height: 340px;
+  overflow-y: auto;
+}
+.profile-friends-card .friend-list li {
+  border-color: color-mix(in srgb, var(--primary) 14%, var(--border));
+}
+.profile-friends-card .friend-avatar {
+  border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+  background: var(--surface-raised);
+}
+.profile-friends-card .profile-link {
+  color: var(--foreground);
+  font-weight: 700;
+}
+.profile-friends-card .friend-status {
+  color: var(--muted);
+  font-size: 11px;
+}
+.profile-friends-card .secondary {
+  border-radius: 7px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  padding: 6px 10px;
+}
+.profile-friends-card .profile-form {
+  border-top: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  padding-top: 16px;
+}
+@media (max-width: 760px) {
+  .profile-area {
+    margin: 18px 0 32px;
+  }
+  .profile-main-card,
+  .profile-friends-card {
+    padding: 18px;
+  }
+  .profile-hero {
+    align-items: flex-start;
+  }
+  .profile-hero .player-avatar {
+    width: 84px;
+    height: 84px;
+  }
+}
+
+
+/* CubeArena login screen — scoped to authentication only. */
+.login-screen {
+  isolation: isolate;
+  min-height: calc(100vh - 116px);
+  background:
+    radial-gradient(ellipse at 50% 12%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 48%),
+    radial-gradient(ellipse at 8% 90%, color-mix(in srgb, var(--secondary) 9%, transparent), transparent 38%),
+    var(--background);
+}
+.login-content {
+  max-width: 440px;
+}
+.login-emblem {
+  position: relative;
+  border-color: color-mix(in srgb, var(--primary) 65%, var(--secondary));
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--primary) 28%, var(--surface)),
+    color-mix(in srgb, var(--secondary) 22%, var(--surface)));
+  box-shadow:
+    0 0 22px color-mix(in srgb, var(--primary) 24%, transparent),
+    0 0 55px color-mix(in srgb, var(--secondary) 12%, transparent);
+}
+.login-emblem > div {
+  border-color: color-mix(in srgb, var(--secondary) 35%, var(--border));
+}
+.login-emblem svg {
+  color: var(--secondary);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--secondary) 35%, transparent));
+}
+.login-title {
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  text-shadow: 0 0 24px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.login-tagline {
+  letter-spacing: .28em;
+}
+.login-card {
+  border-color: color-mix(in srgb, var(--primary) 32%, var(--border));
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow:
+    0 18px 55px rgba(0, 0, 0, .28),
+    inset 0 1px 0 color-mix(in srgb, white 5%, transparent),
+    0 0 34px color-mix(in srgb, var(--primary) 7%, transparent);
+  backdrop-filter: blur(18px);
+}
+.login-eyebrow {
+  letter-spacing: .22em;
+}
+.login-heading {
+  font-family: var(--font-display);
+}
+.login-description {
+  max-width: 34em;
+}
+.login-form label {
+  line-height: 1.4;
+}
+.login-input {
+  min-height: 46px;
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--background) 88%, var(--surface));
+}
+.login-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
+}
+.login-submit {
+  min-height: 48px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+.login-switch {
+  min-height: 44px;
+  border-color: color-mix(in srgb, var(--secondary) 25%, var(--border));
+}
+.login-switch:hover {
+  border-color: var(--primary);
+}
+.login-divider span {
+  background: var(--surface);
+}
+.login-footnote {
+  letter-spacing: .2em;
+}
+@media (max-width: 480px) {
+  .login-screen {
+    min-height: calc(100vh - 100px);
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+  .login-card {
+    padding: 22px 18px;
+  }
+  .login-title {
+    font-size: 1.8rem;
+  }
+}
