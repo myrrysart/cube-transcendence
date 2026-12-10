@@ -1,6 +1,6 @@
 # Project Transcendence — Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=2 -->
+<!-- DOC_META: status=review version=5 -->
 <!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, protocols, deployment, or directory ownership. -->
 
 ## 1. Project vision
@@ -53,7 +53,7 @@ Game rules and network message types must remain independent of the browser UI,
 database, and NestJS framework so the server can validate every submission.
 
 The product deliberately excludes infinite-canvas coordinates, paint tools,
-colour mixing, screenshots, kitbashing, live shared strokes, chat, and general
+colour mixing, screenshots, kitbashing, live shared strokes, private messaging, and general
 asset management.
 
 ```mermaid
@@ -70,7 +70,7 @@ flowchart LR
     end
 
     subgraph Edge["Deployment edge"]
-        Caddy["Caddy\nHTTPS / WSS"]
+        Caddy["Caddy\nlocal HTTPS / WSS"]
     end
 
     subgraph Server["NestJS backend (srcs/backend)"]
@@ -139,8 +139,39 @@ the winner.
   their Markdown title, body, and metadata for standups, blockers, decisions,
   and workflow without moving or renaming Tatr HUID directories.
 - `dev-tools/`: shared repository verification tools such as
-  `dev-tools/doc-check.sh`.
+  `dev-tools/doc-check.sh`. The [standalone harness](contract-harness.md) checks
+  staged file revisions and contract references through `.githooks/pre-commit`.
+  Git retains the file and contract history; AI tooling is optional.
 - `setup/` and `build/`: Docker/Podman configuration.
+
+## Implementation checkpoint — November 17, 2026
+
+The local creator and solo tools remain available. The Backend practice testing
+screen has been removed from product navigation; persisted practice APIs remain
+for developer regression tests. The Prisma migrations and account/room flow are implemented. See
+[the backend contribution](backend-contribution.md) and
+[operations](../../setup/README.md) for setup and responsibilities.
+
+A Multiplayer screen now supports email/password registration, login/logout,
+rooms for 1–4 players, ready state, host-controlled start, synchronized prompts,
+and authenticated WebSocket snapshots/results with reconnect recovery. Accounts
+and room data are covered by a second additive migration. The current game uses
+one seeded challenge. The base setup/compose.yaml now starts the built frontend,
+Caddy, API, scoring worker and PostgreSQL with one command, applying migrations
+and seed before the API starts. Only the frontend port is published; API/database
+ports are internal unless the optional host-development override is used.
+
+The default browser address is https://localhost:8443. A host can explicitly bind
+the frontend to its LAN interface and allow the actual browser origin through
+.env. Peers use that one host and database. Public internet hosting is deferred. Caddy now issues local certificates from a
+persistent internal CA and terminates HTTPS/WSS. Every player device must trust
+that CA. SITE_HOST selects the certificate address; APP_ORIGIN matches the HTTPS
+browser address. API/database transport stays inside the Docker network. The
+default API runs in production mode with Secure cookies and guests disabled.
+The global footer exposes /privacy and /terms, rendered from the repository legal
+Markdown documents; their operator review remains open.
+<!-- DOC_TODO: OVERVIEW_LOCAL_TLS — verify trusted HTTPS/WSS on every school evaluation device before claiming secure-connection compliance. -->
+<!-- DOC_TODO: OVERVIEW_RELEASE_VERIFICATION — complete manual browser and separate-machine tests, evaluation-module review, legal policy review and local TLS acceptance before claiming a finished deliverable. -->
 
 ## 5. First vertical slice
 
@@ -151,4 +182,9 @@ the winner.
 4. Persist final submissions and publish the ranked results.
 5. Test the complete flow on separate machines before optional features.
 
-No optional mode or social feature starts until this loop works end to end.
+Player profiles and personal friends are the authorized user-management increment
+around this loop. Basic persisted room chat is now authorized and described in
+[the chat contract](room-chat.md); private messages, advanced chat, general
+uploads and extra game modes remain out of scope.
+See [player profiles](player-profiles.md) for access, avatar validation, presence
+and acceptance. Existing separate-machine gameplay acceptance remains open.

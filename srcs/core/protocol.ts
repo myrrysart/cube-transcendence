@@ -9,8 +9,19 @@ export type Publication = { readonly status: 'pending' } | {
   readonly status: 'complete'; readonly challenge: Challenge; readonly result: GameResult;
   readonly participants: readonly { readonly participantId: string; readonly userId: string; readonly label: string; readonly timedOut: boolean }[];
 };
+export type ChatMessage = {
+  readonly id: string; readonly authorId: string; readonly label: string;
+  readonly text: string; readonly createdAt: string;
+};
 export type RoomView = {
+  readonly messages: readonly ChatMessage[];
   readonly roomId: string; readonly hostId: string;
   readonly members: readonly { readonly userId: string; readonly label: string; readonly ready: boolean; readonly connected: boolean }[];
   readonly prompt: RoundPrompt | null; readonly publication: Publication | null;
+};
+
+export type PlayerProfile = {
+  readonly id: string; readonly label: string; readonly bio: string;
+  readonly avatarUrl: string; readonly joinedAt: string;
+  readonly online: boolean; readonly isFriend: boolean;
 };

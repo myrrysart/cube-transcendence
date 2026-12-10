@@ -34,6 +34,16 @@ export class Sessions {
     return session.userId;
   }
 
+  async touch(cookie: string | undefined, userId: string): Promise<boolean> {
+    const token = cookieToken(cookie);
+    if (!token) return false;
+    const changed = await this.db.session.updateMany({
+      where: { tokenHash: digest(token), userId, kind: 'account', expiresAt: { gt: new Date() } },
+      data: { lastSeenAt: new Date() },
+    });
+    return changed.count === 1;
+  }
+
   async revoke(cookie: string | undefined): Promise<void> {
     const token = cookieToken(cookie);
     if (token) await this.db.session.deleteMany({ where: { tokenHash: digest(token) } });
