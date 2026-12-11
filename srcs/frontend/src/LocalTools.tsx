@@ -19,10 +19,10 @@ const DEFAULT_SAVED: SavedChallenge = {
     camera: { orbitDegrees: { yaw: 35, pitch: 18 }, distance: 4, fieldOfViewDegrees: 48, projection: 'perspective' },
     referenceFaceId: 'x:1',
     roles: { 'x:0:0': 'target', 'x:0:1': 'target', 'x:1:0': 'reference', 'x:1:1': 'reference', 'y:0:0': 'target', 'y:0:1': 'reference', 'y:1:0': 'hidden', 'y:1:1': 'hidden', 'z:0:0': 'target', 'z:0:1': 'reference', 'z:1:0': 'hidden', 'z:1:1': 'hidden' },
-    hitTolerance: 0.035,
+    hitTolerance: 0.005,
   },
   challenge: {
-    challengeVersion: 2, challengeId: 'practice-cube-01', projection: 'perspective', referenceFaceId: 'x:1', hitTolerance: 0.035, completionThreshold: 0.8,
+    challengeVersion: 2, challengeId: 'practice-cube-01', projection: 'perspective', referenceFaceId: 'x:1', hitTolerance: 0.005, completionThreshold: 0.8,
     edges: [
       { id: 'reference-top', role: 'reference', points: [{ x: 0.28, y: 0.28 }, { x: 0.62, y: 0.28 }] },
       { id: 'reference-right', role: 'reference', points: [{ x: 0.62, y: 0.28 }, { x: 0.62, y: 0.62 }] },
@@ -61,7 +61,7 @@ const CREATOR_START: CreatorDraft = {
   camera: { orbitDegrees: { yaw: 35, pitch: 18 }, distance: 4, fieldOfViewDegrees: 75, projection: 'perspective' },
   referenceFaceId: 'x:1',
   roles: DEFAULT_ROLES,
-  hitTolerance: 0.035,
+  hitTolerance: 0.005,
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);

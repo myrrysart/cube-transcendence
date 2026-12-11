@@ -25,7 +25,7 @@ setup/compose.yaml	1	1c5d00f86925fc07a5b5828c5cbcfcb290139ef6	srcs/md/project_ov
 setup/frontend.Dockerfile	1	61330ee054c502f5ed37bb15426c6bb4c9dcda3f	srcs/md/project_overview.md@6
 srcs/backend/package-lock.json	2	50c9991eb838239dbc091c8f903576e6864693ee	srcs/md/project_overview.md@6
 srcs/backend/package.json	2	7057bb482019b0511f875e8b53727f8ae11c1ffb	srcs/md/project_overview.md@6
-srcs/backend/prisma/approved-challenges.json	1	26959e101c1ddcbd38bc6690d4e20f6e29a3db9c	srcs/md/project_overview.md@6,srcs/md/game-engine-api.md@5
+srcs/backend/prisma/approved-challenges.json	2	f7f26f59fc828e73317ff38ca3eb280820abe420	srcs/md/project_overview.md@6,srcs/md/game-engine-api.md@5
 srcs/backend/prisma/migrations/202611160001_initial/migration.sql	1	b254275ca0393be86203b3f3ca60da90d681d214	srcs/md/project_overview.md@6
 srcs/backend/prisma/migrations/202611170001_accounts_rooms/migration.sql	1	546b4a13b9f892148746f5149e4c7e8d52ecf89a	srcs/md/project_overview.md@6
 srcs/backend/prisma/migrations/202612070001_player_profiles/migration.sql	1	c8354a0ceca4583ce6a64907d63aa1a210bf1c9d	srcs/md/player-profiles.md@2,srcs/md/project_overview.md@6
@@ -51,7 +51,7 @@ srcs/backend/src/seed.ts	2	85072cdba42197eb79c87a63e6f13604e1fb4280	srcs/md/proj
 srcs/backend/src/sessions.ts	2	0b405981a33339bbd96e450c792f4eed6dd08176	srcs/md/project_overview.md@6,srcs/md/player-profiles.md@2
 srcs/backend/src/worker.ts	1	871bdfc1cdc37ca8904f9f6efe4c569e72813184	srcs/md/project_overview.md@6,srcs/md/game-engine-api.md@5
 srcs/backend/test/auth.test.ts	1	d5a74914dd0b37202cc906be807130755cc00398	srcs/md/project_overview.md@6
-srcs/backend/test/catalog.test.ts	1	de3e23119dfa2e007641f684dd913fb86a979039	srcs/md/project_overview.md@6,srcs/md/game-engine-api.md@5
+srcs/backend/test/catalog.test.ts	2	c371dbcc84da2476edbb6a9e9cb8bb8496722a51	srcs/md/project_overview.md@6,srcs/md/game-engine-api.md@5
 srcs/backend/test/chat.integration.ts	1	5d286422b15b165d94da5abed262b8bac76ded19	srcs/md/room-chat.md@1,srcs/md/project_overview.md@6
 srcs/backend/test/drawing.test.ts	1	99be6c5d126fc788f1afc8efd02f7097c2500502	srcs/md/project_overview.md@6,srcs/md/game-engine-api.md@5
 srcs/backend/test/multiplayer.integration.ts	2	28820c1a472cec056ffbc1a4bdddd83c04fbe464	srcs/md/project_overview.md@6,srcs/md/game-engine-api.md@5
@@ -73,7 +73,7 @@ srcs/frontend/src/App.tsx	3	4f05b4ebf9bb91f91754f5b667268da8f3a5d83f	srcs/md/pro
 srcs/frontend/src/BackendGameArena.tsx	1	1ff389a35470853f1ead98924b2665e025c58d0c	srcs/md/project_overview.md@6,srcs/md/game-engine-api.md@5
 srcs/frontend/src/Home.tsx	1	815133de38222615b6c88f9db7f2fc774a8dcdd4	srcs/md/project_overview.md@6,srcs/md/game-engine-api.md@5,srcs/md/player-profiles.md@2,srcs/md/room-chat.md@1
 srcs/frontend/src/LegalPage.tsx	1	305d74cdff94573f20684934b29ce7188b2959e0	srcs/md/project_overview.md@6
-srcs/frontend/src/LocalTools.tsx	1	2191be0f68abd914f7d0d45eb5d19db2ffd9bec6	srcs/md/project_overview.md@6,srcs/md/game-engine-api.md@5
+srcs/frontend/src/LocalTools.tsx	2	de50939d7cc1d12f0cea06392bcb97fa3806b896	srcs/md/project_overview.md@6,srcs/md/game-engine-api.md@5
 srcs/frontend/src/LoginScreen.tsx	1	8bc21f15ec0ae5a1ca087e1c7bcb368b870c3191	srcs/md/project_overview.md@6
 srcs/frontend/src/ProfilePage.tsx	1	e3fa1945a7664c6463d5df864dc9466b21d5b15c	srcs/md/player-profiles.md@2,srcs/md/project_overview.md@6
 srcs/frontend/src/RoomChatPanel.tsx	1	afbe8780af73c377d4fa29bf6c1f1c697a2e909f	srcs/md/room-chat.md@1,srcs/md/project_overview.md@6

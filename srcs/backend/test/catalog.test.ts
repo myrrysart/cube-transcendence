@@ -11,6 +11,7 @@ test('approved-challenges.json parses into all 20 style/projection collections',
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   assert.equal(parsed.data.length, 735);
+  assert.equal(parsed.data.every(entry => entry.geometry.hitTolerance === 0.005), true);
   const pairs = new Set(parsed.data.map(entry => `${entry.style}:${entry.projection}`));
   for (const style of CHALLENGE_STYLES) {
     for (const projection of CHALLENGE_PROJECTIONS) {
