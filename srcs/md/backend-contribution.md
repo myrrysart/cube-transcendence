@@ -1,6 +1,6 @@
 # Backend and infrastructure contribution
 
-<!-- DOC_META: status=review version=5 -->
+<!-- DOC_META: status=review version=6 -->
 <!-- DOC_SYNC: Review after changes to backend, database, room protocol or local startup. -->
 
 I added the backend and database flow around the existing drawing engine.
@@ -70,7 +70,7 @@ with a Caddy HTTPS/WSS frontend, persisted local CA and Secure session cookies.
 Legal footer pages describe actual local data handling. Device trust and policy
 review remain evaluation acceptance tasks. Presence
 currently targets one API instance.
-The frontend still includes the original browser-only creator and solo tools.
+The browser-only solo and creator dev tools have been removed from the containerized frontend.
 No evaluation module points are claimed by this contribution summary.
 
 ## Player-management increment

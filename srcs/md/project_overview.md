@@ -1,6 +1,6 @@
 # Project Transcendence — Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=6 -->
+<!-- DOC_META: status=review version=7 -->
 <!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, protocols, deployment, or directory ownership. -->
 
 ## 1. Project vision
@@ -146,7 +146,9 @@ the winner.
 
 ## Implementation checkpoint — November 17, 2026
 
-The local creator and solo tools remain available. The Backend practice testing
+The local browser-only creator and solo dev tools have been removed from the
+containerized product frontend (1-player rooms in Multiplayer provide solo play
+against the database catalog). The Backend practice testing
 screen has been removed from product navigation; persisted practice APIs remain
 for developer regression tests. The Prisma migrations and account/room flow are implemented. See
 [the backend contribution](backend-contribution.md) and
@@ -160,7 +162,7 @@ draw from a seeded approved challenge catalog (735 compiled Challenge v2 records
 across 10 styles and 2 projections): the room host chooses a style and projection
 filter (or `any`) between rounds, changing the selection resets ready states, and
 each round samples without repeats in the same room until its matching pool is
-exhausted. Solo practice remains browser-local. The base setup/compose.yaml now starts the built frontend,
+exhausted. The base setup/compose.yaml now starts the built frontend,
 Caddy, API, scoring worker and PostgreSQL with one command, applying migrations
 and seed before the API starts. Only the frontend port is published; API/database
 ports are internal unless the optional host-development override is used.

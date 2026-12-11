@@ -8,10 +8,8 @@ import { ThemeSelector } from './theme/ThemeSelector';
 
 export function LoginScreen({
   onLogin,
-  onOpenLocalTools,
 }: {
   readonly onLogin: (account: Account) => void;
-  readonly onOpenLocalTools: () => void;
 }) {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
@@ -43,10 +41,7 @@ export function LoginScreen({
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center relative overflow-hidden font-sans px-4 py-10">
-      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-        <Button type="button" variant="secondary" size="sm" onClick={onOpenLocalTools}>
-          Solo &amp; Creator
-        </Button>
+      <div className="absolute top-4 right-4 z-20">
         <ThemeSelector />
       </div>
 
