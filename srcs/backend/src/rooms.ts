@@ -1,7 +1,26 @@
 import { Injectable } from '@nestjs/common';
-import type { RoomView } from '../../core/protocol';
+import { randomInt } from 'node:crypto';
+import {
+  CHALLENGE_PROJECTIONS,
+  CHALLENGE_STYLES,
+  DEFAULT_CHALLENGE_PROJECTION,
+  DEFAULT_CHALLENGE_STYLE,
+  isChallengeProjectionFilter,
+  isChallengeStyleFilter,
+  type ChallengeProjectionFilter,
+  type ChallengeStyleFilter,
+  type RoomView,
+} from '../../core/protocol';
 import { Database } from './database';
-import { CHALLENGE_ID, ROUND_DURATION_MS, Rounds, type Outcome } from './rounds';
+import { ROUND_DURATION_MS, Rounds, type Outcome } from './rounds';
+
+function toStyleFilter(value: string): ChallengeStyleFilter {
+  return isChallengeStyleFilter(value) ? value : DEFAULT_CHALLENGE_STYLE;
+}
+
+function toProjectionFilter(value: string): ChallengeProjectionFilter {
+  return isChallengeProjectionFilter(value) ? value : DEFAULT_CHALLENGE_PROJECTION;
+}
 
 @Injectable()
 export class Rooms {
@@ -41,6 +60,28 @@ export class Rooms {
     return this.view(roomId, userId);
   }
 
+  async settings(
+    roomId: string,
+    userId: string,
+    style: ChallengeStyleFilter,
+    projection: ChallengeProjectionFilter,
+  ): Promise<Outcome<RoomView>> {
+    const updated: Outcome<null> = await this.db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "Room" WHERE id = ${roomId}::uuid FOR UPDATE`;
+      const room = await tx.room.findUnique({ where: { id: roomId }, include: { members: true, activeRound: { include: { result: true } } } });
+      if (!room || !room.members.some(member => member.userId === userId)) return { ok: false, error: 'not_found' };
+      if (room.hostId !== userId) return { ok: false, error: 'not_host' };
+      if (room.activeRound && !room.activeRound.result) return { ok: false, error: 'closed' };
+      if (room.challengeStyle !== style || room.challengeProjection !== projection) {
+        await tx.room.update({ where: { id: roomId }, data: { challengeStyle: style, challengeProjection: projection } });
+        await tx.roomParticipant.updateMany({ where: { roomId }, data: { ready: false } });
+      }
+      return { ok: true, data: null };
+    });
+    if (!updated.ok) return updated;
+    return this.view(roomId, userId);
+  }
+
   async start(roomId: string, userId: string): Promise<Outcome<RoomView>> {
     const started: Outcome<null> = await this.db.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM "Room" WHERE id = ${roomId}::uuid FOR UPDATE`;
@@ -49,10 +90,24 @@ export class Rooms {
       if (room.hostId !== userId) return { ok: false, error: 'not_host' };
       if (room.activeRound && !room.activeRound.result) return { ok: false, error: 'closed' };
       if (!room.members.length || !room.members.every(member => member.ready)) return { ok: false, error: 'not_ready' };
-      if (!await tx.challenge.findUnique({ where: { id: CHALLENGE_ID } })) return { ok: false, error: 'challenge_unavailable' };
+      const styleFilter = toStyleFilter(room.challengeStyle);
+      const projectionFilter = toProjectionFilter(room.challengeProjection);
+      const candidates = await tx.challenge.findMany({
+        where: {
+          style: styleFilter === 'any' ? { in: [...CHALLENGE_STYLES] } : styleFilter,
+          projection: projectionFilter === 'any' ? { in: [...CHALLENGE_PROJECTIONS] } : projectionFilter,
+        },
+        select: { id: true },
+      });
+      if (candidates.length === 0) return { ok: false, error: 'challenge_unavailable' };
+      const played = await tx.round.findMany({ where: { roomId }, select: { challengeId: true } });
+      const playedIds = new Set(played.map(entry => entry.challengeId));
+      const unplayed = candidates.filter(candidate => !playedIds.has(candidate.id));
+      const pool = unplayed.length > 0 ? unplayed : candidates;
+      const chosen = pool[randomInt(pool.length)];
       const startsAt = new Date(Date.now() + 1500);
       const round = await tx.round.create({ data: {
-        roomId, challengeId: CHALLENGE_ID, startsAt, endsAt: new Date(startsAt.getTime() + ROUND_DURATION_MS),
+        roomId, challengeId: chosen.id, startsAt, endsAt: new Date(startsAt.getTime() + ROUND_DURATION_MS),
         participants: { create: room.members.map(member => ({ userId: member.userId })) }, job: { create: {} },
       } });
       await tx.room.update({ where: { id: roomId }, data: { activeRoundId: round.id } });
@@ -83,6 +138,8 @@ export class Rooms {
     const publication = participant && room.activeRound ? await this.rounds.result(room.activeRound.id, userId) : null;
     return { ok: true, data: {
       roomId: room.id, hostId: room.hostId,
+      challengeStyle: toStyleFilter(room.challengeStyle),
+      challengeProjection: toProjectionFilter(room.challengeProjection),
       messages: [...room.messages].reverse().map(message => ({ id: message.id, authorId: message.authorId, label: message.author.label, text: message.text, createdAt: message.createdAt.toISOString() })),
       members: room.members.map(member => ({ userId: member.userId, label: member.user.label, ready: member.ready, connected: !!member.lastSeenAt && Date.now() - member.lastSeenAt.getTime() < 30000 })),
       prompt: prompt?.ok ? prompt.data : null, publication: publication?.ok ? publication.data : null,

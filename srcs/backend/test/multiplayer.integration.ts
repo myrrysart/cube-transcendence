@@ -10,7 +10,6 @@ import type { Challenge } from '../../core/game-engine';
 import { createApplication } from '../src/main';
 import { Scoring } from '../src/scoring';
 import { Database } from '../src/database';
-import { CHALLENGE_ID } from '../src/rounds';
 
 test('accounts, four-player rooms and authenticated live result recovery', { timeout: 30000 }, async t => {
   assert.ok(process.env.DATABASE_URL);
@@ -97,6 +96,25 @@ test('accounts, four-player rooms and authenticated live result recovery', { tim
     }
   };
   await waitFor(() => feeds.every(feed => !!feed.state.last));
+  await t.test('host challenge selection validates input, broadcasts changes, resets ready state and assigns matching challenges', async () => {
+    assert.equal(room.challengeStyle, 'single-cube-opaque-none');
+    assert.equal(room.challengeProjection, 'perspective');
+    const notHost = participating.find(player => player.account.id !== room.hostId)!;
+    assert.equal((await call(`/rooms/${room.roomId}/settings`, excluded.cookie, 'POST', { style: 'row-x-opaque-none', projection: 'curvilinear_fisheye' })).status, 404);
+    assert.equal((await call(`/rooms/${room.roomId}/settings`, notHost.cookie, 'POST', { style: 'row-x-opaque-none', projection: 'curvilinear_fisheye' })).status, 403);
+    assert.equal((await call(`/rooms/${room.roomId}/settings`, players[0].cookie, 'POST', { style: 'invalid', projection: 'perspective' })).status, 400);
+    for (const player of participating) assert.equal((await call(`/rooms/${room.roomId}/ready`, player.cookie, 'POST', { ready: true })).status, 201);
+    const updated = await call(`/rooms/${room.roomId}/settings`, players[0].cookie, 'POST', {
+      style: 'row-x-opaque-none',
+      projection: 'curvilinear_fisheye',
+    });
+    assert.equal(updated.status, 201);
+    const updatedRoom = await updated.json() as RoomView;
+    assert.equal(updatedRoom.challengeStyle, 'row-x-opaque-none');
+    assert.equal(updatedRoom.challengeProjection, 'curvilinear_fisheye');
+    assert.equal(updatedRoom.members.every(member => !member.ready), true);
+    await waitFor(() => feeds.every(feed => feed.state.last?.challengeStyle === 'row-x-opaque-none' && feed.state.last?.challengeProjection === 'curvilinear_fisheye' && feed.state.last.members.every(member => !member.ready)));
+  });
   await t.test('ready/start changes reach all sockets with the same private prompt', async () => {
     for (const player of participating) assert.equal((await call(`/rooms/${room.roomId}/ready`, player.cookie, 'POST', { ready: true })).status, 201);
     const notHost = participating.find(player => player.account.id !== room.hostId)!;
@@ -104,15 +122,21 @@ test('accounts, four-player rooms and authenticated live result recovery', { tim
     const starts = await Promise.all([call(`/rooms/${room.roomId}/start`, players[0].cookie, 'POST'), call(`/rooms/${room.roomId}/start`, players[0].cookie, 'POST')]);
     assert.equal(starts.filter(response => response.status === 201).length, 1);
     assert.equal(await db.round.count({ where: { roomId: room.roomId } }), 1);
+    assert.equal((await call(`/rooms/${room.roomId}/settings`, players[0].cookie, 'POST', { style: 'any', projection: 'any' })).status, 409);
     await waitFor(() => feeds.every(feed => !!feed.state.last?.prompt));
     for (const feed of feeds) {
       assert.deepEqual(feed.state.last!.prompt, feeds[0].state.last!.prompt);
-      assert.deepEqual(Object.keys(feed.state.last!.prompt!).sort(), ['endsAt', 'referenceEdges', 'roundId', 'startsAt']);
+      assert.deepEqual(Object.keys(feed.state.last!.prompt!).sort(), ['endsAt', 'projection', 'referenceEdges', 'roundId', 'startsAt', 'style']);
+      assert.equal(feed.state.last!.prompt!.style, 'row-x-opaque-none');
+      assert.equal(feed.state.last!.prompt!.projection, 'curvilinear_fisheye');
       assert.equal(feed.state.last!.publication?.status, 'pending');
     }
   });
   const prompt = feeds[0].state.last!.prompt!;
-  const geometry = (await db.challenge.findUniqueOrThrow({ where: { id: CHALLENGE_ID } })).geometry as unknown as Challenge;
+  const firstRound = await db.round.findUniqueOrThrow({ where: { id: prompt.roundId }, include: { challenge: true } });
+  assert.equal(firstRound.challenge.style, 'row-x-opaque-none');
+  assert.equal(firstRound.challenge.projection, 'curvilinear_fisheye');
+  const geometry = firstRound.challenge.geometry as unknown as Challenge;
   const drawing = { inputVersion: 1, strokes: geometry.edges.filter(edge => edge.role === 'target').map(edge => ({ points: edge.points })) };
   await t.test('disconnect/reconnect retains the round, private accepted drawing and common official ranking', async () => {
     await setTimeout(Math.max(0, Date.parse(prompt.startsAt) - Date.now()) + 10);
@@ -134,6 +158,26 @@ test('accounts, four-player rooms and authenticated live result recovery', { tim
     assert.equal(publication.result.players[0].score, 100);
     assert.equal(publication.participants.filter(p => p.timedOut).length, 3);
     for (const feed of feeds) assert.deepEqual(feed.state.last!.publication, publication);
+  });
+  await t.test('subsequent rounds avoid repeats in the same room and support any-filter selection', async () => {
+    for (const player of participating) assert.equal((await call(`/rooms/${room.roomId}/ready`, player.cookie, 'POST', { ready: true })).status, 201);
+    const second = await call(`/rooms/${room.roomId}/start`, players[0].cookie, 'POST');
+    assert.equal(second.status, 201);
+    const secondView = await second.json() as RoomView;
+    assert.ok(secondView.prompt);
+    const secondRound = await db.round.findUniqueOrThrow({ where: { id: secondView.prompt.roundId }, include: { challenge: true } });
+    assert.equal(secondRound.challenge.style, 'row-x-opaque-none');
+    assert.equal(secondRound.challenge.projection, 'curvilinear_fisheye');
+    assert.notEqual(secondRound.challengeId, firstRound.challengeId);
+    await db.round.update({ where: { id: secondRound.id }, data: { startsAt: new Date(Date.now() - 1000), endsAt: new Date(Date.now() - 1) } });
+    await new Scoring(app.get(Database)).processOne();
+    assert.equal((await call(`/rooms/${room.roomId}/settings`, players[0].cookie, 'POST', { style: 'any', projection: 'perspective' })).status, 201);
+    for (const player of participating) assert.equal((await call(`/rooms/${room.roomId}/ready`, player.cookie, 'POST', { ready: true })).status, 201);
+    const third = await call(`/rooms/${room.roomId}/start`, players[0].cookie, 'POST');
+    assert.equal(third.status, 201);
+    const thirdView = await third.json() as RoomView;
+    assert.ok(thirdView.prompt);
+    assert.equal(thirdView.prompt.projection, 'perspective');
   });
   await t.test('nonmember WebSockets and expired/logout sessions are rejected', async () => {
     const rejected = new WebSocket(`${base.replace('http:', 'ws:')}/api/events?roomId=${room.roomId}`, { headers: { Cookie: excluded.cookie, Origin: origin } });

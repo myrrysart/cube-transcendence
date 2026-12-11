@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "../core/game-engine/index.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "../core/game-engine/index.ts", "../core/protocol.ts"]
 }

@@ -1,6 +1,6 @@
 # Project Transcendence — Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=5 -->
+<!-- DOC_META: status=review version=6 -->
 <!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, protocols, deployment, or directory ownership. -->
 
 ## 1. Project vision
@@ -155,8 +155,12 @@ for developer regression tests. The Prisma migrations and account/room flow are 
 A Multiplayer screen now supports email/password registration, login/logout,
 rooms for 1–4 players, ready state, host-controlled start, synchronized prompts,
 and authenticated WebSocket snapshots/results with reconnect recovery. Accounts
-and room data are covered by a second additive migration. The current game uses
-one seeded challenge. The base setup/compose.yaml now starts the built frontend,
+and room data are covered by a second additive migration. Multiplayer rooms now
+draw from a seeded approved challenge catalog (735 compiled Challenge v2 records
+across 10 styles and 2 projections): the room host chooses a style and projection
+filter (or `any`) between rounds, changing the selection resets ready states, and
+each round samples without repeats in the same room until its matching pool is
+exhausted. Solo practice remains browser-local. The base setup/compose.yaml now starts the built frontend,
 Caddy, API, scoring worker and PostgreSQL with one command, applying migrations
 and seed before the API starts. Only the frontend port is published; API/database
 ports are internal unless the optional host-development override is used.

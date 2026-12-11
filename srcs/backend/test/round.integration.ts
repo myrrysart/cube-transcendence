@@ -8,7 +8,7 @@ import { createApplication } from '../src/main';
 import { Database } from '../src/database';
 import { Sessions } from '../src/sessions';
 import { Scoring } from '../src/scoring';
-import { CHALLENGE_ID, type RoundPrompt } from '../src/rounds';
+import type { RoundPrompt } from '../src/rounds';
 import type { Challenge, GameResult } from '../../core/game-engine';
 
 test('persisted round boundaries, concurrency, recovery and restart', async t => {
@@ -54,16 +54,24 @@ test('persisted round boundaries, concurrency, recovery and restart', async t =>
   const cookie = await guest();
   const other = await guest();
   const prompt = await create(cookie);
-  const storedChallenge = await db.challenge.findUniqueOrThrow({ where: { id: CHALLENGE_ID } });
-  const geometry = storedChallenge.geometry as unknown as Challenge;
-  const drawing = { inputVersion: 1, strokes: geometry.edges.filter(edge => edge.role === 'target').map(edge => ({ points: edge.points })) };
+  const storedRound = await db.round.findUniqueOrThrow({ where: { id: prompt.roundId }, include: { challenge: true } });
+  const geometry = storedRound.challenge.geometry as unknown as Challenge;
+  const roundCoord = (value: number) => Math.round(value * 1e6) / 1e6;
+  const drawing = {
+    inputVersion: 1,
+    strokes: geometry.edges
+      .filter(edge => edge.role === 'target')
+      .map(edge => ({ points: edge.points.map(point => ({ x: roundCoord(point.x), y: roundCoord(point.y) })) })),
+  };
 
   await t.test('requires identity, enforces ownership and hides scoring geometry', async () => {
     assert.equal((await call('/rounds', '', 'POST')).status, 401);
     assert.equal((await call(`/rounds/${prompt.roundId}`, other)).status, 404);
     assert.equal((await call(`/rounds/${prompt.roundId}/result`, other)).status, 404);
     assert.equal((await call('/rounds/not-a-uuid', cookie)).status, 400);
-    assert.deepEqual(Object.keys(prompt).sort(), ['endsAt', 'referenceEdges', 'roundId', 'startsAt']);
+    assert.deepEqual(Object.keys(prompt).sort(), ['endsAt', 'projection', 'referenceEdges', 'roundId', 'startsAt', 'style']);
+    assert.equal(prompt.style, storedRound.challenge.style);
+    assert.equal(prompt.projection, storedRound.challenge.projection);
     assert.ok(prompt.referenceEdges.length > 0);
     assert.deepEqual(Object.keys(prompt.referenceEdges[0]), ['points']);
     assert.deepEqual(await (await call(`/rounds/${prompt.roundId}/result`, cookie)).json(), { status: 'pending' });
@@ -143,6 +151,6 @@ test('persisted round boundaries, concurrency, recovery and restart', async t =>
     process.env.NODE_ENV = 'test';
   });
 
-  const challenge = await db.challenge.findUniqueOrThrow({ where: { id: CHALLENGE_ID } });
-  assert.equal((challenge.geometry as unknown as Challenge).challengeVersion, 2);
+  assert.equal(await db.challenge.count(), 735);
+  assert.equal(geometry.challengeVersion, 2);
 });

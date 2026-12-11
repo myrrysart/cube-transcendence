@@ -1,6 +1,6 @@
 # Game engine API boundary
 
-<!-- DOC_META: status=ready version=4 -->
+<!-- DOC_META: status=ready version=5 -->
 <!-- DOC_SYNC: Review after changes to game rules, challenge geometry, submission protocol, scoring, ranking, or result visibility. -->
 
 ## Purpose and ownership
@@ -41,15 +41,36 @@ challenge:
 
 ```ts
 type PromptEdge = { points: readonly Point[] };
-type RoundPrompt = { roundId: string; startsAt: string; endsAt: string; referenceEdges: readonly PromptEdge[] };
+type ChallengeStyle =
+  | "single-cube-opaque-none"
+  | "single-cube-opaque-x"
+  | "single-cube-opaque-plus"
+  | "single-cube-transparent-none"
+  | "row-x-opaque-none"
+  | "row-y-opaque-none"
+  | "row-z-opaque-none"
+  | "stack-four-opaque-none"
+  | "stack-missing-corner-opaque-none"
+  | "subdivided-cube-opaque-none";
+type ChallengeProjection = "perspective" | "curvilinear_fisheye";
+type RoundPrompt = {
+  roundId: string;
+  startsAt: string;
+  endsAt: string;
+  style: ChallengeStyle;
+  projection: ChallengeProjection;
+  referenceEdges: readonly PromptEdge[];
+};
 ```
 
-The active-round payload contains only the visible reference-edge geometry and
-the timer needed to render the drawing surface. It must not contain target or
-hidden edges, target or scoring edge IDs, `hitTolerance`, `completionThreshold`,
-the full `Challenge`, the `CreatorDraft`, a score, or a rank. The backend keeps
-that data and sends challenge geometry and feedback only in the published
-result after the round closes.
+The active-round payload contains only the visible reference-edge geometry,
+non-secret challenge-type metadata (`style` and `projection`) needed to tell
+players what shape and projection to draw, and the timer needed to render the
+drawing surface. It must not contain target or
+hidden edges, target or scoring edge IDs, `challengeId`, `hitTolerance`,
+`completionThreshold`, the full `Challenge`, the `CreatorDraft`, a score, or a
+rank. The backend keeps that data and sends challenge geometry and feedback only
+in the published result after the round closes.
 
 ## Frontend-to-backend submission
 

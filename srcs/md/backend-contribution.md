@@ -1,6 +1,6 @@
 # Backend and infrastructure contribution
 
-<!-- DOC_META: status=review version=4 -->
+<!-- DOC_META: status=review version=5 -->
 <!-- DOC_SYNC: Review after changes to backend, database, room protocol or local startup. -->
 
 I added the backend and database flow around the existing drawing engine.
@@ -45,8 +45,14 @@ docker compose --env-file .env -f setup/compose.yaml up -d --build --wait
 Trust the exported local CA as described in the root README, then open https://localhost:8443 and select Multiplayer. The root README explains
 how to bind one host to the school LAN and configure allowed browser origins. Use separate browser profiles
 or normal/private contexts for independent accounts. Create a room, share its ID,
-mark players ready, then let the host start. The demonstration uses one seeded
-challenge and a 15-second drawing interval.
+mark players ready, then let the host start. Multiplayer rounds draw from the
+seeded approved challenge catalog (`srcs/backend/prisma/approved-challenges.json`,
+735 compiled Challenge v2 records across 10 styles × 2 projections) using a
+15-second drawing interval. The host configures the room's challenge style and
+projection filter (`POST /api/rooms/:id/settings`, defaulting to opaque single
+cube in perspective), which broadcasts to all room members and resets ready
+states; rounds sample uniformly without repeating challenges already played in
+the same room until the matching pool is exhausted.
 
 ## Verification and remaining work
 

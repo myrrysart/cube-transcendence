@@ -1,11 +1,33 @@
 import { Body, Controller, Get, HttpException, Param, ParseUUIDPipe, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import {
+  isChallengeProjectionFilter,
+  isChallengeStyleFilter,
+  type ChallengeProjectionFilter,
+  type ChallengeStyleFilter,
+} from '../../core/protocol';
 import { Database } from './database';
 import { validateDrawing } from './drawing';
 import { Rounds, type Outcome } from './rounds';
 import { Sessions } from './sessions';
 import { Auth, validateCredentials } from './auth';
 import { Rooms } from './rooms';
+
+export function validateRoomSettings(body: unknown):
+  | { readonly ok: true; readonly data: { readonly style: ChallengeStyleFilter; readonly projection: ChallengeProjectionFilter } }
+  | { readonly ok: false; readonly error: string } {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    return { ok: false, error: 'Expected style and projection challenge settings.' };
+  }
+  const keys = Object.keys(body);
+  if (keys.length !== 2 || !('style' in body) || !('projection' in body)) {
+    return { ok: false, error: 'Expected only style and projection challenge settings.' };
+  }
+  if (!isChallengeStyleFilter(body.style) || !isChallengeProjectionFilter(body.projection)) {
+    return { ok: false, error: 'Select a supported challenge style and projection.' };
+  }
+  return { ok: true, data: { style: body.style, projection: body.projection } };
+}
 
 function response<T>(outcome: Outcome<T>): T {
   if (outcome.ok) return outcome.data;
@@ -94,6 +116,12 @@ export class HttpController {
       throw new HttpException({ error: 'Expected only ready: boolean.' }, 400);
     }
     return response(await this.rooms.ready(id, await this.user(req), body.ready));
+  }
+
+  @Post('rooms/:id/settings') async roomSettings(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request, @Body() body: unknown) {
+    const parsed = validateRoomSettings(body);
+    if (!parsed.ok) throw new HttpException({ error: parsed.error }, 400);
+    return response(await this.rooms.settings(id, await this.user(req), parsed.data.style, parsed.data.projection));
   }
 
   @Post('rooms/:id/start') async startRoom(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {

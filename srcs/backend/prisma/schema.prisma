@@ -37,9 +37,14 @@ model Session {
 }
 
 model Challenge {
-  id       String  @id
-  geometry Json    @db.JsonB
-  rounds   Round[]
+  id           String  @id
+  collectionId String?
+  style        String?
+  projection   String?
+  geometry     Json    @db.JsonB
+  rounds       Round[]
+
+  @@index([style, projection])
 }
 
 model Round {
@@ -105,15 +110,17 @@ enum SessionKind {
 }
 
 model Room {
-  id            String            @id @default(uuid()) @db.Uuid
-  hostId        String            @db.Uuid
-  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
-  activeRoundId String?           @unique @db.Uuid
-  host          User              @relation("RoomHost", fields: [hostId], references: [id], onDelete: Restrict)
-  messages      RoomMessage[]
-  members       RoomParticipant[]
-  rounds        Round[]           @relation("RoomRounds")
-  activeRound   Round?            @relation("ActiveRound", fields: [activeRoundId], references: [id], onDelete: SetNull)
+  id                  String            @id @default(uuid()) @db.Uuid
+  hostId              String            @db.Uuid
+  createdAt           DateTime          @default(now()) @db.Timestamptz(3)
+  activeRoundId       String?           @unique @db.Uuid
+  challengeStyle      String            @default("single-cube-opaque-none")
+  challengeProjection String            @default("perspective")
+  host                User              @relation("RoomHost", fields: [hostId], references: [id], onDelete: Restrict)
+  messages            RoomMessage[]
+  members             RoomParticipant[]
+  rounds              Round[]           @relation("RoomRounds")
+  activeRound         Round?            @relation("ActiveRound", fields: [activeRoundId], references: [id], onDelete: SetNull)
 }
 
 model RoomParticipant {
