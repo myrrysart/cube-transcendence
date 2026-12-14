@@ -192,16 +192,15 @@ export type MultiplayerAccountActions = {
 }
 
 export function Multiplayer({
-  onBack,
   onAccountChange,
   onAccountActionsChange,
 }: {
-  onBack: () => void
   onAccountChange?: (account?: Account) => void
   onAccountActionsChange?: (actions?: MultiplayerAccountActions) => void
 }) {
   const [account, setAccount] = useState<Account>()
   const [profileId, setProfileId] = useState<string>()
+  const [gameView, setGameView] = useState(false)
   const [checked, setChecked] = useState(false)
   const [signup, setSignup] = useState(false)
   const [email, setEmail] = useState('')
@@ -210,11 +209,16 @@ export function Multiplayer({
   const [roomId, setRoomId] = useState<string | null>(() => localStorage.getItem(roomKey))
   const [room, setRoom] = useState<RoomView>()
   const [joinId, setJoinId] = useState('')
+  const [roomIdCopied, setRoomIdCopied] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [connection, setConnection] = useState('Disconnected')
   const [friends, setFriends] = useState<readonly Profile[]>([])
   const [friendsError, setFriendsError] = useState('')
+  const [activePlayers, setActivePlayers] = useState<readonly Profile[]>([])
+  const [activePlayersError, setActivePlayersError] = useState('')
+  const [activePlayersLoading, setActivePlayersLoading] = useState(false)
+  const [activePlayersRefresh, setActivePlayersRefresh] = useState(0)
 
   useEffect(() => {
     void api<Account>('/auth/me').then(reply => {
@@ -315,6 +319,44 @@ export function Multiplayer({
   }, [account?.id])
 
   useEffect(() => {
+    if (!account) {
+      setActivePlayers([])
+      setActivePlayersError('')
+      setActivePlayersLoading(false)
+      return
+    }
+
+    let stopped = false
+    setActivePlayersLoading(true)
+    setActivePlayersError('')
+
+    void api<FriendsReply>('/players/online')
+      .then(reply => {
+        if (stopped) return
+        if (reply.ok) {
+          setActivePlayers(reply.data.players)
+          setActivePlayersError('')
+        } else {
+          setActivePlayers([])
+          setActivePlayersError(reply.error)
+        }
+      })
+      .catch(() => {
+        if (!stopped) {
+          setActivePlayers([])
+          setActivePlayersError('Could not load active players.')
+        }
+      })
+      .finally(() => {
+        if (!stopped) setActivePlayersLoading(false)
+      })
+
+    return () => {
+      stopped = true
+    }
+  }, [account?.id, activePlayersRefresh])
+
+  useEffect(() => {
     if (!account) return
     const touch = () => {
       void api('/profile/presence', 'POST')
@@ -413,6 +455,10 @@ export function Multiplayer({
   const me = room?.members.find(member => member.userId === account?.id)
   const activeRound = !!room?.prompt && room.publication?.status !== 'complete'
 
+  useEffect(() => {
+    if (room?.prompt) setGameView(true)
+  }, [room?.prompt?.roundId])
+
   if (!checked) {
     return (
       <main className="grid min-h-screen place-items-center bg-background text-foreground">
@@ -449,27 +495,6 @@ export function Multiplayer({
   return (
     <main className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-border pb-5">
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-secondary">
-              Multiplayer · 1–4 players
-            </p>
-            <h1 className="text-2xl font-bold sm:text-3xl">
-              Draw together. Compare afterward.
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm text-muted">
-              Everyone receives the same prompt and server timer. Your strokes
-              stay private until scoring.
-            </p>
-          </div>
-          <button
-            className="rounded-md border border-border bg-surface-raised px-4 py-2 text-sm font-bold transition hover:border-primary hover:text-primary"
-            onClick={onBack}
-          >
-            Back to local tools
-          </button>
-        </header>
-
         {error && (
           <section className="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-4">
             <p role="alert" className="text-sm text-red-400">
@@ -488,173 +513,248 @@ export function Multiplayer({
             onUpdated={person =>
               setAccount({ id: person.id, label: person.label })
             }
+            onFriendsChanged={setFriends}
           />
         )}
 
-        <div hidden={!!profileId} className="multiplayer-dashboard">
-          <section className="rounded-xl border border-primary/20 bg-surface/80 p-5 shadow-lg backdrop-blur-sm">
-            {!roomId ? (
-              <>
+        {!profileId && gameView && room?.prompt ? (
+          <section className="multiplayer-game-view" aria-label="Active challenge">
+            <div className="multiplayer-game-view-header">
+              <button type="button" onClick={() => setGameView(false)}>
+                ← Back to Lobby
+              </button>
+              <span>Cube.Arena · Multiplayer Challenge</span>
+            </div>
+            <RoundBoard
+              key={room.prompt.roundId}
+              prompt={room.prompt}
+              publication={room.publication}
+              userId={account.id}
+            />
+          </section>
+        ) : (
+          <div hidden={!!profileId} className="multiplayer-dashboard">
+          <div className="multiplayer-main-column">
+            <section className="multiplayer-lobby-panel">
+              <div className="multiplayer-lobby-heading">
+                <div>
+                  <p className="multiplayer-eyebrow">Cube.Arena · Challenge Platform</p>
+                  <h1>Multiplayer Lobby</h1>
+                  <p>Welcome, {account?.label ?? "player"}. Create a lobby or join a friend.</p>
+                </div>
                 <button
-                  className="rounded-md bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition hover:bg-accent disabled:opacity-50"
-                  disabled={busy}
-                  onClick={() => {
-                    void act('/rooms')
-                  }}
+                  type="button"
+                  className="multiplayer-go-online"
+                  onClick={() => { void api('/profile/presence', 'POST') }}
                 >
-                  Create room
+                  <span aria-hidden="true" />
+                  Go Online
                 </button>
-                <form
-                  className="mt-5 flex flex-wrap items-end gap-3 border-t border-border pt-5"
-                  onSubmit={event => {
-                    event.preventDefault()
-                    if (
-                      !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(
-                        joinId.trim(),
-                      )
-                    ) {
-                      setError('Enter a complete room ID.')
-                      return
-                    }
-                    void act(`/rooms/${joinId.trim()}/join`)
-                  }}
-                >
-                  <label className="grid min-w-0 flex-1 gap-2 text-xs font-bold uppercase tracking-wider text-muted">
-                    Room ID
-                    <input
-                      required
-                      aria-label="Room ID"
-                      value={joinId}
-                      onChange={event => setJoinId(event.target.value)}
-                      className="h-11 min-w-0 rounded-md border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-                    />
-                  </label>
-                  <button
-                    className="rounded-md border border-border bg-surface-raised px-5 py-3 text-sm font-bold transition hover:border-primary disabled:opacity-50"
-                    disabled={busy}
-                  >
-                    Join room
-                  </button>
-                </form>
-              </>
-            ) : (
-              <>
-                <p className="break-all text-sm">
-                  Room ID: <strong>{roomId}</strong>
-                </p>
-                <p className="mt-2 text-sm text-muted">
-                  {connection} · Share this ID with up to three other players.
-                </p>
-                <ul className="mt-4 grid gap-2">
-                  {room?.members.map(member => (
-                    <li
-                      key={member.userId}
-                      className="flex flex-wrap items-center gap-2 border-b border-border/70 py-2 text-sm"
+              </div>
+
+              {!roomId ? (
+                <>
+                <div className="multiplayer-lobby-actions">
+                  <section className="multiplayer-action-card create-lobby-card">
+                    <h2>Create a lobby</h2>
+                    <p>Start a new room and share its ID with another player.</p>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void act('/rooms')}
                     >
-                      <button
-                        className="font-bold text-secondary underline-offset-4 hover:underline"
-                        onClick={() => setProfileId(member.userId)}
-                      >
-                        {member.label}
+                      {busy ? 'Creating...' : 'Create Lobby'}
+                    </button>
+                  </section>
+
+                  <section className="multiplayer-action-card join-lobby-card">
+                    <h2>Join a lobby</h2>
+                    <p>Enter the room ID shared by the host.</p>
+                    <form
+                      onSubmit={event => {
+                        event.preventDefault()
+                        if (
+                          !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(joinId.trim())
+                        ) {
+                          setError('Enter a complete room ID.')
+                          return
+                        }
+                        void act(`/rooms/${joinId.trim()}/join`)
+                      }}
+                    >
+                      <input
+                        required
+                        aria-label="Room ID"
+                        value={joinId}
+                        onChange={event => setJoinId(event.target.value)}
+                        placeholder="Paste room UUID..."
+                      />
+                      <button type="submit" disabled={busy || !joinId.trim()}>
+                        {busy ? 'Joining...' : 'Join Lobby'}
                       </button>
-                      {member.userId === account.id ? ' (you)' : ''}
-                      {member.userId === room.hostId ? ' · host' : ''}
-                      <span className="text-muted">
-                        · {member.connected ? 'online' : 'offline'} ·{' '}
-                        {member.ready ? 'ready' : 'not ready'}
+                    </form>
+                  </section>
+                </div>
+
+                <section className="multiplayer-action-card available-rooms-card">
+                  <h2>Available Rooms</h2>
+                  <p>Find a room and see whether it is waiting for players or already in progress.</p>
+                  <div className="available-rooms-empty">
+                    <span>No rooms to display yet.</span>
+                    <span>Available rooms will appear here.</span>
+                  </div>
+                </section>
+                </>
+              ) : (
+                <div className="multiplayer-active-room">
+                  <div className="multiplayer-room-id">
+                    <span>ROOM ID</span>
+                    <div className="multiplayer-room-id-value">
+                      <strong>{roomId}</strong>
+                      <button
+                        type="button"
+                        className="multiplayer-copy-room-id"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(roomId)
+                            setRoomIdCopied(true)
+                            window.setTimeout(() => setRoomIdCopied(false), 1800)
+                          } catch {
+                            setError('Could not copy the room ID. Please select and copy it manually.')
+                          }
+                        }}
+                      >
+                        {roomIdCopied ? 'Copied!' : 'Copy ID'}
+                      </button>
+                    </div>
+                    <span>{connection} · Share this ID with up to three other players.</span>
+                  </div>
+                  <ul>
+                    {room?.members.map(member => (
+                      <li key={member.userId}>
+                        <button type="button" onClick={() => setProfileId(member.userId)}>
+                          {member.label}
+                        </button>
+                        {member.userId === account.id ? ' (you)' : ''}
+                        {member.userId === room.hostId ? ' · host' : ''}
+                        <span>
+                          · {member.connected ? 'online' : 'offline'} · {member.ready ? 'ready' : 'not ready'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="multiplayer-room-actions">
+                    <button
+                      type="button"
+                      disabled={busy || activeRound || !room}
+                      onClick={() => void act(`/rooms/${roomId}/ready`, { ready: !me?.ready })}
+                    >
+                      {me?.ready ? 'Not ready' : 'Ready'}
+                    </button>
+                    {room?.hostId === account.id && (
+                      <button
+                        type="button"
+                        disabled={busy || activeRound || !room.members.every(member => member.ready)}
+                        onClick={() => void act(`/rooms/${roomId}/start`)}
+                      >
+                        Start round
+                      </button>
+                    )}
+                    <button type="button" onClick={() => void leave()}>
+                      Leave room
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {error && <p className="multiplayer-inline-error" role="alert">{error}</p>}
+            </section>
+
+            <section className="multiplayer-game-panel" aria-label="Game arena">
+              <div className="multiplayer-game-placeholder">
+                <div className="multiplayer-game-glow multiplayer-game-glow-one" />
+                <div className="multiplayer-game-glow multiplayer-game-glow-two" />
+                <div className="multiplayer-game-placeholder-content">
+                  <div className="multiplayer-game-mark">✦</div>
+                  <h2>Your Game Space</h2>
+                  <p>Create a lobby or join another player's room to start a multiplayer challenge.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside className="multiplayer-sidebar" aria-label="Player activity and chat">
+            <section className="card multiplayer-activity" aria-label="Player activity">
+              <div className="multiplayer-activity-heading">
+                <h2>Player Activity</h2>
+                <span>YOUR NETWORK</span>
+              </div>
+              <div className="multiplayer-activity-stats">
+                <div>
+                  <span>Active Players</span>
+                  <strong aria-label={activePlayersError ? 'Unavailable' : 'Active players'}>
+                    {activePlayersError || activePlayersLoading ? '—' : activePlayers.length}
+                  </strong>
+                </div>
+                <div>
+                  <span>Friends Online</span>
+                  <strong>{friends.filter(person => person.online).length}</strong>
+                </div>
+              </div>
+              <div className="multiplayer-online-heading">
+                <h3>Active Players</h3>
+                <button
+                  type="button"
+                  onClick={() => setActivePlayersRefresh(value => value + 1)}
+                  disabled={activePlayersLoading}
+                >
+                  {activePlayersLoading ? 'Loading…' : 'Refresh'}
+                </button>
+              </div>
+              {activePlayersError ? (
+                <p className="multiplayer-online-state" role="status">
+                  Online player directory unavailable: {activePlayersError}
+                </p>
+              ) : activePlayersLoading ? (
+                <p className="multiplayer-online-state" role="status">Loading active players…</p>
+              ) : activePlayers.length > 0 ? (
+                <ul className="multiplayer-friend-list multiplayer-online-list">
+                  {activePlayers.map(person => (
+                    <li key={person.id}>
+                      <img src={person.avatarUrl} alt="" width={34} height={34} />
+                      <button type="button" onClick={() => setProfileId(person.id)}>
+                        {person.label}
+                      </button>
+                      <span className="is-online">Online</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="multiplayer-online-state">No other players are online right now.</p>
+              )}
+              <div className="multiplayer-friends-heading">
+                <h3>Friends Online</h3>
+                <span>{friends.length} total</span>
+              </div>
+              {friendsError && <p className="helper" role="status">{friendsError}</p>}
+              {friends.length > 0 ? (
+                <ul className="multiplayer-friend-list">
+                  {friends.map(person => (
+                    <li key={person.id}>
+                      <img src={person.avatarUrl} alt="" width={34} height={34} />
+                      <button type="button" onClick={() => setProfileId(person.id)}>{person.label}</button>
+                      <span className={person.online ? 'is-online' : 'is-offline'}>
+                        {person.online ? 'Online' : 'Offline'}
                       </span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-5 flex flex-wrap gap-3 border-t border-border pt-5">
-                  <button
-                    className="rounded-md border border-border bg-surface-raised px-4 py-2 text-sm font-bold transition hover:border-primary disabled:opacity-50"
-                    disabled={busy || activeRound || !room}
-                    onClick={() => {
-                      void act(`/rooms/${roomId}/ready`, {
-                        ready: !me?.ready,
-                      })
-                    }}
-                  >
-                    {me?.ready ? 'Not ready' : 'Ready'}
-                  </button>
-                  {room?.hostId === account.id && (
-                    <button
-                      className="rounded-md bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition hover:bg-accent disabled:opacity-50"
-                      disabled={
-                        busy ||
-                        activeRound ||
-                        !room.members.every(member => member.ready)
-                      }
-                      onClick={() => {
-                        void act(`/rooms/${roomId}/start`)
-                      }}
-                    >
-                      Start round
-                    </button>
-                  )}
-                  <button
-                    className="text-sm font-bold text-muted hover:text-primary"
-                    onClick={() => {
-                      void leave()
-                    }}
-                  >
-                    Leave room
-                  </button>
-                </div>
-              </>
-            )}
-          </section>
-
-          <aside className="card multiplayer-activity" aria-label="Player activity">
-            <div className="multiplayer-activity-heading">
-              <h2>Player Activity</h2>
-              <span>YOUR NETWORK</span>
-            </div>
-            <div className="multiplayer-activity-stats">
-              <div>
-                <span>Active Players</span>
-                <strong aria-label="Unavailable">—</strong>
-              </div>
-              <div>
-                <span>Friends Online</span>
-                <strong>{friends.filter(person => person.online).length}</strong>
-              </div>
-            </div>
-            <div className="multiplayer-friends-heading">
-              <h3>Friends Online</h3>
-              <span>{friends.length} total</span>
-            </div>
-            {friendsError && <p className="helper" role="status">{friendsError}</p>}
-            {friends.length > 0 ? (
-              <ul className="multiplayer-friend-list">
-                {friends.map(person => (
-                  <li key={person.id}>
-                    <img src={person.avatarUrl} alt="" width={34} height={34} />
-                    <button type="button" onClick={() => setProfileId(person.id)}>{person.label}</button>
-                    <span className={person.online ? 'is-online' : 'is-offline'}>
-                      {person.online ? 'Online' : 'Offline'}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              !friendsError && <p className="helper">No friends yet. Open a room member's profile to connect.</p>
-            )}
-            <p className="multiplayer-activity-note">Friend status refreshes every 15 seconds.</p>
-          </aside>
-
-          <div className="multiplayer-game-chat">
-            <div>
-              {room?.prompt && (
-                <RoundBoard
-                  key={room.prompt.roundId}
-                  prompt={room.prompt}
-                  publication={room.publication}
-                  userId={account.id}
-                />
+              ) : (
+                !friendsError && <p className="helper">No friends yet. Open a room member's profile to connect.</p>
               )}
-            </div>
+              <p className="multiplayer-activity-note">Friend status refreshes every 15 seconds.</p>
+            </section>
+
             {room ? (
               <RoomChat
                 key={room.roomId}
@@ -664,16 +764,19 @@ export function Multiplayer({
                 onProfile={setProfileId}
               />
             ) : (
-              <aside className="card multiplayer-chat-placeholder">
-                <h2>Room chat</h2>
+              <section className="card multiplayer-chat-placeholder">
+                <div className="multiplayer-chat-heading">
+                  <h2>Room Chat</h2>
+                  <span>ROOM MESSAGES</span>
+                </div>
                 <p className="helper">
-                  Create or join a room to chat with its members. Messages are
-                  shared with room participants.
+                  Create or join a room to chat with its members. Messages are shared with room participants.
                 </p>
-              </aside>
+              </section>
             )}
-          </div>
+          </aside>
         </div>
+        )}
       </div>
     </main>
   )

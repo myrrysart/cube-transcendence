@@ -199,7 +199,7 @@ export function App() {
   const targets = result?.feedback.targets ?? []
   const multiplayerSession = (
     <div hidden={screen !== 'home'}>
-      <Multiplayer onBack={() => setScreen('practice')} onAccountChange={setAccount} onAccountActionsChange={setAccountActions} />
+      <Multiplayer onAccountChange={setAccount} onAccountActionsChange={setAccountActions} />
     </div>
   )
   if (screen === 'home') return <><ModeNavigation

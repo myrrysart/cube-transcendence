@@ -25,24 +25,11 @@ export function ModeNavigation({
 
   return (
     <header className="app-header">
-      <a className="app-brand" href="/" aria-label="Cube Arena home">
+      <a className="app-brand" href="/" aria-label="Cube Arena home" onClick={(event) => { event.preventDefault(); onNavigate("home") }}>
         <span className="app-brand-mark">C</span>
         <span>CUBE<span className="app-brand-accent">.ARENA</span></span>
       </a>
 
-      <nav className="mode-nav" aria-label="Main navigation">
-        {modes.map(mode => (
-          <button
-            key={mode.id}
-            type="button"
-            className={`mode-link${screen === mode.id ? ' active' : ''}`}
-            aria-current={screen === mode.id ? 'page' : undefined}
-            onClick={() => onNavigate(mode.id)}
-          >
-            {mode.label}
-          </button>
-        ))}
-      </nav>
 
       <div className="app-header-actions">
         <ThemeSelector />
@@ -57,7 +44,7 @@ export function ModeNavigation({
             <div className="account-menu-panel">
               <p className="account-menu-name">{account.label}</p>
               <button type="button" onClick={onProfile}>My Profile</button>
-              <button type="button" className="account-signout" onClick={onSignOut}>Sign Out</button>
+              <button type="button" className="account-signout" onClick={onSignOut}>Log Out</button>
             </div>
           </details>
         )}

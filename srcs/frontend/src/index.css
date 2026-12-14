@@ -513,3 +513,844 @@
     font-size: 1.8rem;
   }
 }
+
+/* Restored original Cube.Arena multiplayer home layout */
+.multiplayer-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 0.9fr);
+  gap: 14px;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 620px;
+}
+
+.multiplayer-main-column,
+.multiplayer-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.multiplayer-main-column {
+  grid-column: 1;
+}
+
+.multiplayer-sidebar {
+  grid-column: 2;
+}
+
+.multiplayer-lobby-panel,
+.multiplayer-activity,
+.multiplayer-chat-placeholder {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: 0 10px 28px #0003;
+  backdrop-filter: blur(12px);
+}
+
+.multiplayer-lobby-panel {
+  flex: 0 0 auto;
+  padding: 18px;
+}
+
+.multiplayer-lobby-heading {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.multiplayer-eyebrow {
+  margin: 0 0 5px;
+  color: var(--secondary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.multiplayer-lobby-heading h1 {
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-display), sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+
+.multiplayer-lobby-heading p:last-child {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.multiplayer-lobby-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.multiplayer-action-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+}
+
+.multiplayer-action-card h2 {
+  margin: 0 0 6px;
+  color: var(--foreground);
+  font-family: var(--font-display), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.multiplayer-action-card p {
+  min-height: 34px;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.multiplayer-action-card button,
+.multiplayer-room-actions button {
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid var(--primary);
+  border-radius: 7px;
+  background: var(--primary);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  transition: filter .18s ease, transform .18s ease;
+}
+
+.multiplayer-action-card button:hover,
+.multiplayer-room-actions button:hover {
+  filter: brightness(1.13);
+}
+
+.multiplayer-action-card button:disabled,
+.multiplayer-room-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.multiplayer-action-card > button,
+.multiplayer-action-card form button {
+  width: 100%;
+}
+
+.multiplayer-action-card form {
+  display: grid;
+  gap: 8px;
+}
+
+.multiplayer-action-card input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--foreground);
+  font: 12px var(--font-sans), sans-serif;
+}
+
+.multiplayer-action-card input::placeholder {
+  color: var(--muted);
+}
+
+.multiplayer-action-card input:focus {
+  outline: 2px solid color-mix(in srgb, var(--secondary) 45%, transparent);
+  border-color: var(--secondary);
+}
+
+.create-lobby-card {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+}
+
+.join-lobby-card {
+  border-color: color-mix(in srgb, var(--secondary) 30%, var(--border));
+}
+
+.join-lobby-card button {
+  border-color: var(--secondary);
+  background: var(--secondary);
+  color: #10091f;
+}
+
+.multiplayer-active-room {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+}
+
+.multiplayer-room-id {
+  display: grid;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+
+.multiplayer-room-id > span:first-child {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.multiplayer-room-id strong {
+  color: var(--secondary);
+  font: 12px ui-monospace, monospace;
+}
+
+.multiplayer-room-id > span:last-child {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.multiplayer-active-room ul {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  list-style: none;
+}
+
+.multiplayer-active-room li {
+  color: var(--foreground);
+  font-size: 11px;
+}
+
+.multiplayer-active-room li button {
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.multiplayer-active-room li span {
+  color: var(--muted);
+}
+
+.multiplayer-room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.multiplayer-room-actions button:last-child {
+  border-color: var(--border);
+  background: var(--surface-raised);
+  color: var(--muted);
+}
+
+.multiplayer-inline-error {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border: 1px solid #ef444455;
+  border-radius: 7px;
+  background: #ef444415;
+  color: #fca5a5;
+  font-size: 11px;
+}
+
+.multiplayer-game-panel {
+  flex: 1 1 300px;
+  min-width: 0;
+  min-height: 300px;
+  overflow: hidden;
+}
+
+.multiplayer-game-placeholder {
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  min-height: 320px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 24px;
+  border: 1px dashed color-mix(in srgb, var(--primary) 45%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  text-align: center;
+}
+
+.multiplayer-game-glow {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  filter: blur(75px);
+  pointer-events: none;
+}
+
+.multiplayer-game-glow-one {
+  top: -110px;
+  right: -70px;
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.multiplayer-game-glow-two {
+  bottom: -130px;
+  left: -80px;
+  background: color-mix(in srgb, var(--secondary) 20%, transparent);
+}
+
+.multiplayer-game-placeholder-content {
+  position: relative;
+  z-index: 1;
+  max-width: 380px;
+}
+
+.multiplayer-game-mark {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 15px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border));
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  color: var(--primary);
+  font-size: 27px;
+}
+
+.multiplayer-game-placeholder h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-display), sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.multiplayer-game-placeholder p {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.multiplayer-activity {
+  flex: 0 0 auto;
+  padding: 16px;
+}
+
+.multiplayer-activity-heading,
+.multiplayer-friends-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.multiplayer-activity-heading {
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.multiplayer-activity-heading h2,
+.multiplayer-friends-heading h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-display), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.multiplayer-activity-heading > span,
+.multiplayer-friends-heading > span,
+.multiplayer-activity-note {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.multiplayer-activity-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 17px;
+}
+
+.multiplayer-activity-stats > div {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+
+.multiplayer-activity-stats span,
+.multiplayer-activity-stats strong {
+  display: block;
+}
+
+.multiplayer-activity-stats span {
+  color: var(--muted);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.multiplayer-activity-stats strong {
+  margin-top: 4px;
+  color: var(--foreground);
+  font-size: 21px;
+}
+
+.multiplayer-friends-heading {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.multiplayer-friend-list {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.multiplayer-friend-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.multiplayer-friend-list img {
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-raised);
+}
+
+.multiplayer-friend-list button {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.multiplayer-friend-list button:hover {
+  color: var(--secondary);
+}
+
+.multiplayer-friend-list li > span {
+  flex: 0 0 auto;
+  font-size: 9px;
+}
+
+.multiplayer-friend-list .is-online {
+  color: var(--success-color, #34d399);
+}
+
+.multiplayer-friend-list .is-offline {
+  color: var(--muted);
+}
+
+.multiplayer-activity-note {
+  margin: 10px 0 0;
+}
+
+.multiplayer-chat-placeholder {
+  flex: 1 1 240px;
+  min-height: 240px;
+  padding: 15px;
+}
+
+.multiplayer-chat-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.multiplayer-chat-heading h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-display), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.multiplayer-chat-heading span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.multiplayer-chat-placeholder .helper {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.multiplayer-sidebar > .room-chat {
+  flex: 1 1 280px;
+  min-height: 280px;
+  min-width: 0;
+}
+
+@media (max-width: 850px) {
+  .multiplayer-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .multiplayer-main-column,
+  .multiplayer-sidebar {
+    grid-column: 1;
+  }
+
+  .multiplayer-game-panel {
+    min-height: 300px;
+  }
+
+  .multiplayer-sidebar > .room-chat,
+  .multiplayer-chat-placeholder {
+    min-height: 240px;
+  }
+}
+
+@media (max-width: 560px) {
+  .multiplayer-lobby-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .multiplayer-action-card p {
+    min-height: 0;
+  }
+}
+
+/* Fix game-space sizing and prevent parent-grid clipping */
+.multiplayer-dashboard {
+  grid-template-rows: minmax(0, auto);
+  min-height: 0;
+  align-items: start;
+}
+
+.multiplayer-main-column {
+  min-height: 0;
+  height: auto;
+}
+
+.multiplayer-game-panel {
+  flex: 0 0 auto;
+  min-height: 420px;
+  height: auto;
+  overflow: visible;
+}
+
+.multiplayer-game-panel > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.multiplayer-game-panel .round-board,
+.multiplayer-game-panel [class*="round-board"] {
+  max-width: 100%;
+  overflow: visible;
+}
+
+.multiplayer-game-placeholder {
+  min-height: 420px;
+  height: 100%;
+}
+
+@media (max-width: 850px) {
+  .multiplayer-game-panel,
+  .multiplayer-game-placeholder {
+    min-height: 360px;
+  }
+}
+
+
+/* Multiplayer lobby heading and presence action. */
+.multiplayer-lobby-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.multiplayer-go-online {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid rgba(32, 221, 245, .5);
+  border-radius: 7px;
+  background: rgba(32, 221, 245, .09);
+  color: var(--secondary);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+
+.multiplayer-go-online:hover {
+  background: rgba(32, 221, 245, .16);
+  box-shadow: 0 0 15px rgba(32, 221, 245, .16);
+}
+
+.multiplayer-go-online > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #35e69a;
+  box-shadow: 0 0 9px rgba(53, 230, 154, .7);
+}
+
+@media (max-width: 560px) {
+  .multiplayer-lobby-heading {
+    align-items: flex-start;
+  }
+
+  .multiplayer-go-online {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+}
+
+/* Hide the dashboard completely while the profile view is open. */
+.multiplayer-dashboard[hidden] {
+  display: none !important;
+}
+
+/* Room ID copy control */
+.multiplayer-room-id-value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.multiplayer-room-id-value strong {
+  overflow-wrap: anywhere;
+}
+
+.multiplayer-copy-room-id {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border: 1px solid var(--secondary);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--secondary) 10%, transparent);
+  color: var(--secondary);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+
+.multiplayer-copy-room-id:hover {
+  background: color-mix(in srgb, var(--secondary) 20%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--secondary) 22%, transparent);
+}
+
+.multiplayer-copy-room-id:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Active player directory */
+.multiplayer-online-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.multiplayer-online-heading h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-display), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.multiplayer-online-heading button {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 9px;
+  background: var(--surface-raised);
+  color: var(--secondary);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.multiplayer-online-heading button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.multiplayer-online-state {
+  margin: 10px 0 14px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.multiplayer-online-list {
+  margin-bottom: 16px;
+}
+
+
+/* Player statistics overview */
+.profile-stats {
+  margin: 22px 0 26px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--secondary) 24%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-raised) 72%, var(--background));
+}
+.profile-stats-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.profile-stats-heading h3 {
+  margin: 0;
+  color: var(--foreground);
+  font: 700 12px var(--font-display);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.profile-stats-heading > span,
+.profile-stats-note {
+  color: var(--muted);
+  font-size: 11px;
+}
+.profile-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.profile-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.profile-stat-card > span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.profile-stat-card strong {
+  color: var(--secondary);
+  font: 800 26px var(--font-display);
+}
+.profile-stat-card small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.profile-stats-note {
+  margin: 12px 0 0;
+}
+@media (max-width: 760px) {
+  .profile-stats { padding: 14px; }
+  .profile-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Available rooms */
+.available-rooms-card {
+  grid-column: 1 / -1;
+  border-color: color-mix(in srgb, var(--secondary) 24%, var(--border));
+}
+
+.available-rooms-card p {
+  min-height: 0;
+}
+
+.available-rooms-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 76px;
+  padding: 16px;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  text-align: center;
+}
+
+.available-rooms-empty span:first-child {
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.available-rooms-empty span:last-child {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Multiplayer final results */
+.results-showcase { margin-top: 22px; }
+.results-heading { margin-bottom: 16px; }
+.results-kicker { color: #84918b; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.results-heading h3, .results-comparison-heading h3 { margin: 5px 0; color: var(--foreground, #263e3d); font-size: 20px; }
+.results-heading p { margin: 0; color: var(--muted, #718079); font-size: 11px; }
+.result-player-cards { display: grid; gap: 10px; }
+.result-player-card { padding: 14px; border: 1px solid color-mix(in srgb, var(--player-color) 45%, var(--border, #d8ddd5)); border-left: 4px solid var(--player-color); border-radius: 10px; background: color-mix(in srgb, var(--player-color) 6%, var(--surface, #fbfaf6)); transition: opacity .18s, transform .18s, box-shadow .18s; }
+.result-player-card.is-highlighted { transform: translateY(-2px); box-shadow: 0 8px 24px color-mix(in srgb, var(--player-color) 18%, transparent); }
+.result-player-top { display: flex; align-items: center; gap: 10px; }
+.result-player-rank { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; background: color-mix(in srgb, var(--player-color) 20%, transparent); color: var(--player-color); font-size: 12px; font-weight: 900; }
+.result-player-name { flex: 1; min-width: 0; color: var(--foreground, #263e3d); font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
+.result-player-score { color: var(--player-color); font-size: 23px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.result-timeout { display: block; margin: 5px 0; color: #d97706; font-size: 10px; }
+.result-coverage-list { display: grid; gap: 9px; margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--border, #d8ddd5); }
+.result-coverage-row { display: grid; grid-template-columns: 58px minmax(40px, 1fr) 42px; align-items: center; gap: 9px; }
+.result-edge-name { color: var(--muted, #718079); font: 10px ui-monospace, monospace; }
+.result-coverage-track { height: 7px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--foreground, #263e3d) 10%, transparent); }
+.result-coverage-track span { display: block; height: 100%; border-radius: inherit; background: var(--player-color); }
+.result-coverage-row strong { color: var(--foreground, #263e3d); font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+.results-comparison-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 24px; }
+.reference-accuracy { padding: 6px 9px; border: 1px solid #64748b66; border-radius: 99px; background: #64748b14; color: #64748b; font-size: 9px; font-weight: 800; }
+.results-comparison-canvas { display: block; width: 100%; max-width: 440px; aspect-ratio: 1; margin: 14px auto; border: 1px solid var(--border, #d8ddd5); border-radius: 12px; background: #f7faf8; }
+.results-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 16px; margin: 12px 0; }
+.results-legend span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted, #718079); font-size: 10px; }
+.results-legend i { display: inline-block; width: 16px; height: 4px; border-radius: 99px; }
+.results-legend .reference-legend { height: 0; border-top: 2px dashed #64748b; border-radius: 0; }

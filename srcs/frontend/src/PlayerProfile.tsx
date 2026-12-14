@@ -3,10 +3,11 @@ import type { Account, PlayerProfile as Profile } from '../../core/protocol'
 import { api } from './api'
 
 type Friends = { readonly players: readonly Profile[] }
-export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated }: {
+export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, onFriendsChanged }: {
   readonly account: Account; readonly playerId: string;
   readonly onOpen: (id: string) => void; readonly onClose: () => void;
   readonly onUpdated: (profile: Profile) => void;
+  readonly onFriendsChanged?: (players: readonly Profile[]) => void;
 }) {
   const [profile, setProfile] = useState<Profile>()
   const [friends, setFriends] = useState<readonly Profile[]>([])
@@ -67,6 +68,7 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated }:
     setBusy(false)
     if (!reply.ok) { setError(reply.error); return }
     setFriends(reply.data.players)
+    onFriendsChanged?.(reply.data.players)
     if (profile?.id === id) setProfile({ ...profile, isFriend: method === 'PUT' })
     setMessage(method === 'PUT' ? 'Friend added to your list.' : 'Friend removed from your list.')
   }
@@ -84,6 +86,35 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated }:
               {profile.online ? 'Online' : 'Offline'}
             </p><p className="helper">Joined {new Date(profile.joinedAt).toLocaleDateString()}</p></div></header>
           <p className="player-id profile-player-id">Player ID: <span>{profile.id}</span></p>
+          {own && <section className="profile-stats" aria-label="Player statistics">
+            <div className="profile-stats-heading">
+              <h3>Performance Overview</h3>
+              <span>Lifetime statistics</span>
+            </div>
+            <div className="profile-stats-grid">
+              <article className="profile-stat-card">
+                <span>Challenges Played</span>
+                <strong>—</strong>
+                <small>Completed rounds</small>
+              </article>
+              <article className="profile-stat-card">
+                <span>Multiplayer Wins</span>
+                <strong>—</strong>
+                <small>Competitive victories</small>
+              </article>
+              <article className="profile-stat-card">
+                <span>Average Score</span>
+                <strong>—</strong>
+                <small>Out of 100</small>
+              </article>
+              <article className="profile-stat-card">
+                <span>Best Score</span>
+                <strong>—</strong>
+                <small>Personal record</small>
+              </article>
+            </div>
+            <p className="profile-stats-note">Statistics will appear when match records are available.</p>
+          </section>}
           {own ? <>
             <form className="profile-form" onSubmit={event => { void edit(event) }}>
               <label className="creator-field">Display name<input required minLength={2} maxLength={32} value={label} onChange={event => setLabel(event.target.value)} /></label>
