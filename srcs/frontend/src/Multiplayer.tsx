@@ -221,10 +221,7 @@ export function Multiplayer({
   const [activePlayersRefresh, setActivePlayersRefresh] = useState(0)
 
   useEffect(() => {
-    void api<Account>('/auth/me').then(reply => {
-      if (reply.ok) setAccount(reply.data)
-      setChecked(true)
-    })
+    setChecked(true)
   }, [])
 
   useEffect(() => {
