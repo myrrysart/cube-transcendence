@@ -50,7 +50,7 @@ export class HttpController {
 
   @Post('auth/signup') async signup(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const input = validateCredentials(body, true);
-    if (!input) throw new HttpException({ error: 'Use a valid email, a 15–128 character password and a 2–32 character display name.' }, 400);
+    if (!input) throw new HttpException({ error: 'Use a valid email, an 8–128 character password and a 2–32 character display name.' }, 400);
     const created = await this.auth.signup(input);
     if (!created.ok) throw new HttpException({ error: created.error === 'busy' ? 'Please wait before trying again.' : 'Unable to create account with those details.' }, created.error === 'busy' ? 429 : 409);
     await this.sessions.revoke(req.headers.cookie);
@@ -83,6 +83,33 @@ export class HttpController {
 
   @Get('rooms/:id') async roomView(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {
     return response(await this.rooms.view(id, await this.user(req)));
+  }
+
+  @Post('rooms/:id/invite') async invite(
+    @Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request, @Body() body: unknown,
+) {
+    if (typeof body !== 'object' || body === null || Array.isArray(body) ||
+        Object.keys(body).length !== 1 || !('userId' in body) ||
+        typeof body.userId !== 'string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.userId)) {
+      throw new HttpException({ error: 'Expected a valid userId.' }, 400);
+    }
+    return response(await this.rooms.invite(id, await this.user(req), body.userId));
+  }
+
+  @Post('room-invitations/:id/accept') async acceptInvitation(
+    @Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request,
+) {
+    return response(await this.rooms.acceptInvitation(id, await this.user(req)));
+  }
+
+  @Post('room-invitations/:id/decline') async declineInvitation(
+    @Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request,
+) {
+    if (!(await this.rooms.declineInvitation(id, await this.user(req)))) {
+      throw new HttpException({ error: 'Invitation not found.' }, 404);
+    }
+    return { declined: true };
   }
 
   @Post('rooms/:id/join') async join(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {

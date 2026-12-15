@@ -1,7 +1,14 @@
+import { useEffect, useRef } from 'react'
 import { ThemeSelector } from './theme/ThemeSelector'
 import type { Account } from '../../core/protocol'
 
 export type AppScreen = 'home' | 'practice' | 'creator' | 'protocol'
+
+function avatarInitials(label: string): string {
+  const parts = label.trim().split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+  return (parts[0] ?? '??').slice(0, 2).toUpperCase().padEnd(2, '?')
+}
 
 export function ModeNavigation({
   screen,
@@ -16,6 +23,26 @@ export function ModeNavigation({
   onProfile?: () => void
   onSignOut?: () => void
 }) {
+  const accountMenuRef = useRef<HTMLDetailsElement>(null)
+
+  useEffect(() => {
+    const closeOnOutside = (event: PointerEvent) => {
+      const menu = accountMenuRef.current
+      if (menu && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.removeAttribute('open')
+      }
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') accountMenuRef.current?.removeAttribute('open')
+    }
+    document.addEventListener('pointerdown', closeOnOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [])
+
   const modes: { id: AppScreen; label: string }[] = [
     { id: 'home', label: 'Home' },
     { id: 'practice', label: 'Solo practice' },
@@ -34,10 +61,10 @@ export function ModeNavigation({
       <div className="app-header-actions">
         <ThemeSelector />
         {account && (
-          <details className="account-menu">
+          <details className="account-menu" ref={accountMenuRef}>
             <summary aria-label={`Account menu for ${account.label}`}>
               <span className="account-avatar" aria-hidden="true">
-                {account.label.slice(0, 2).toUpperCase()}
+                {account.avatarUrl && account.avatarUrl !== '/default-avatar.svg' ? <img src={account.avatarUrl} alt="" /> : avatarInitials(account.label)}
               </span>
               <span className="account-menu-label">{account.label}</span>
             </summary>

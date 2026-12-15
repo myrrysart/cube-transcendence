@@ -676,9 +676,9 @@ select {
   width: 44px;
   height: 44px;
   padding: 2px;
-  border: 1px solid rgba(32, 221, 245, .45);
+  border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--border));
   border-radius: 50%;
-  background: rgba(32, 221, 245, .09);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface-raised));
   cursor: pointer;
   list-style: none;
 }
@@ -690,7 +690,7 @@ select {
 .account-menu > summary:hover,
 .account-menu[open] > summary {
   border-color: var(--primary);
-  box-shadow: 0 0 16px rgba(255, 45, 149, .24);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 28%, transparent);
 }
 
 .account-avatar {
@@ -699,12 +699,14 @@ select {
   width: 36px;
   height: 36px;
   overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--primary) 65%, var(--border));
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary), #762d9b);
-  color: #fff;
+  background: color-mix(in srgb, var(--primary) 20%, var(--surface-raised));
+  color: var(--foreground);
   font-family: var(--font-display), sans-serif;
   font-size: 12px;
   font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .account-menu-label {

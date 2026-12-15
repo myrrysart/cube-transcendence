@@ -63,7 +63,7 @@ test('persisted round boundaries, concurrency, recovery and restart', async t =>
     assert.equal((await call(`/rounds/${prompt.roundId}`, other)).status, 404);
     assert.equal((await call(`/rounds/${prompt.roundId}/result`, other)).status, 404);
     assert.equal((await call('/rounds/not-a-uuid', cookie)).status, 400);
-    assert.deepEqual(Object.keys(prompt).sort(), ['endsAt', 'referenceEdges', 'roundId', 'startsAt']);
+    assert.deepEqual(Object.keys(prompt).sort(), ['cubeEdges', 'endsAt', 'referenceEdges', 'roundId', 'startsAt']);
     assert.ok(prompt.referenceEdges.length > 0);
     assert.deepEqual(Object.keys(prompt.referenceEdges[0]), ['points']);
     assert.deepEqual(await (await call(`/rounds/${prompt.roundId}/result`, cookie)).json(), { status: 'pending' });

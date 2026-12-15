@@ -42,7 +42,7 @@ export function RoomChat({ roomId, messages, connected, onProfile }: {
           void send()
         }
       }} aria-describedby="chat-help" /></label>
-      <p className="helper" id="chat-help">{text.length}/500 · {connected ? 'Enter to send · Shift + Enter for a new line.' : 'Reconnecting… Your draft is kept.'}</p>
+      <p className="helper chat-help" id="chat-help">{text.length}/500 · {connected ? 'Enter to send · Shift + Enter for a new line.' : 'Reconnecting… Your draft is kept.'}</p>
       <button className="primary" disabled={busy || !connected || !text.trim()}>{busy ? 'Sending…' : 'Send message'}</button>
     </form>
     {error && <p className="import-error" role="alert">{error}</p>}

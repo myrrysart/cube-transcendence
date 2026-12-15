@@ -64,6 +64,6 @@ export class Rounds {
 
   private prompt(round: { id: string; startsAt: Date; endsAt: Date }, challenge: Challenge): RoundPrompt {
     return { roundId: round.id, startsAt: round.startsAt.toISOString(), endsAt: round.endsAt.toISOString(),
-      referenceEdges: challenge.edges.filter(edge => edge.role === 'reference').map(edge => ({ points: edge.points })) };
+      cubeEdges: challenge.edges, referenceEdges: challenge.edges.filter(edge => edge.role === 'reference').map(({ points }) => ({ points })) };
   }
 }

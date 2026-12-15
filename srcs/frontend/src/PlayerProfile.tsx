@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Account, PlayerProfile as Profile } from '../../core/protocol'
+import type { Account, PlayerProfile as Profile, PlayerStats } from '../../core/protocol'
 import { api } from './api'
 
 type Friends = { readonly players: readonly Profile[] }
@@ -10,18 +10,19 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
   readonly onFriendsChanged?: (players: readonly Profile[]) => void;
 }) {
   const [profile, setProfile] = useState<Profile>()
+  const [stats, setStats] = useState<PlayerStats>()
   const [friends, setFriends] = useState<readonly Profile[]>([])
   const [label, setLabel] = useState('')
   const [bio, setBio] = useState('')
-  const [lookup, setLookup] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [requestSent, setRequestSent] = useState(false)
   const own = playerId === account.id
 
   useEffect(() => {
     const state = { stopped: false }
-    setProfile(undefined); setError(''); setMessage('')
+    setProfile(undefined); setError(''); setMessage(''); setRequestSent(false)
     const load = async (initial: boolean) => {
       const [person, list] = await Promise.all([api<Profile>(`/players/${playerId}`), api<Friends>('/friends')])
       if (state.stopped) return
@@ -35,6 +36,16 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
     const timer = window.setInterval(() => { void load(false) }, 15000)
     return () => { state.stopped = true; window.clearInterval(timer) }
   }, [playerId])
+
+  useEffect(() => {
+    if (!own && !profile?.isFriend) { setStats(undefined); return }
+    let stopped = false
+    const endpoint = own ? '/profile/stats' : `/players/${playerId}/stats`
+    void api<PlayerStats>(endpoint).then(reply => {
+      if (!stopped) setStats(reply.ok ? reply.data : undefined)
+    })
+    return () => { stopped = true }
+  }, [own, playerId, profile?.isFriend])
 
   const edit = async (event: React.FormEvent) => {
     event.preventDefault(); setError(''); setMessage('')
@@ -50,7 +61,7 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
     const reply = await api<Profile>('/profile/avatar', method, body)
     setBusy(false)
     if (!reply.ok) { setError(reply.error); return }
-    setProfile(reply.data); setMessage(method === 'POST' ? 'Avatar uploaded.' : 'Default avatar restored.')
+    setProfile(reply.data); onUpdated(reply.data); setMessage(method === 'POST' ? 'Avatar uploaded.' : 'Default avatar restored.')
   }
   const upload = (file: File | undefined) => {
     if (!file) return
@@ -62,15 +73,23 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
     reader.onload = () => { void avatar('POST', { dataUrl: reader.result }) }
     reader.readAsDataURL(file)
   }
-  const friend = async (id: string, method: 'PUT' | 'DELETE') => {
+  const friend = async (id: string, method: 'request' | 'DELETE') => {
     setBusy(true); setError(''); setMessage('')
-    const reply = await api<Friends>(`/friends/${id}`, method)
+    if (method === 'request') {
+      const reply = await api<unknown>(`/friends/${id}/request`, 'POST')
+      setBusy(false)
+      if (!reply.ok) { setError(reply.error); return }
+      setRequestSent(true)
+      setMessage('Friend request sent. They must accept it before you become friends.')
+      return
+    }
+    const reply = await api<Friends>(`/friends/${id}`, 'DELETE')
     setBusy(false)
     if (!reply.ok) { setError(reply.error); return }
     setFriends(reply.data.players)
     onFriendsChanged?.(reply.data.players)
-    if (profile?.id === id) setProfile({ ...profile, isFriend: method === 'PUT' })
-    setMessage(method === 'PUT' ? 'Friend added to your list.' : 'Friend removed from your list.')
+    if (profile?.id === id) setProfile({ ...profile, isFriend: false })
+    setMessage('Friend removed.')
   }
 
   return <section className="profile-area" aria-label="Player profiles">
@@ -85,8 +104,7 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
               <span aria-hidden="true" />
               {profile.online ? 'Online' : 'Offline'}
             </p><p className="helper">Joined {new Date(profile.joinedAt).toLocaleDateString()}</p></div></header>
-          <p className="player-id profile-player-id">Player ID: <span>{profile.id}</span></p>
-          {own && <section className="profile-stats" aria-label="Player statistics">
+          {(own || profile.isFriend) && <section className="profile-stats" aria-label="Player statistics">
             <div className="profile-stats-heading">
               <h3>Performance Overview</h3>
               <span>Lifetime statistics</span>
@@ -94,26 +112,21 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
             <div className="profile-stats-grid">
               <article className="profile-stat-card">
                 <span>Challenges Played</span>
-                <strong>—</strong>
-                <small>Completed rounds</small>
+                <strong>{stats?.gamesPlayed ?? "—"}</strong>
               </article>
               <article className="profile-stat-card">
                 <span>Multiplayer Wins</span>
-                <strong>—</strong>
-                <small>Competitive victories</small>
+                <strong>{stats?.wins ?? "—"}</strong>
               </article>
               <article className="profile-stat-card">
                 <span>Average Score</span>
-                <strong>—</strong>
-                <small>Out of 100</small>
+                <strong>{stats ? Number(stats.averageScore.toFixed(2)) : "—"}</strong>
               </article>
               <article className="profile-stat-card">
                 <span>Best Score</span>
-                <strong>—</strong>
-                <small>Personal record</small>
-              </article>
+                <strong>{stats?.bestScore == null ? "—" : Number.isInteger(stats.bestScore) ? stats.bestScore : Number(stats.bestScore.toFixed(2))}</strong>
+                      </article>
             </div>
-            <p className="profile-stats-note">Statistics will appear when match records are available.</p>
           </section>}
           {own ? <>
             <form className="profile-form" onSubmit={event => { void edit(event) }}>
@@ -122,14 +135,14 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
               <button className="primary" disabled={busy}>Save profile</button>
             </form>
             <section className="control-group profile-avatar-settings" aria-label="Avatar settings"><h3>Avatar</h3><label className="creator-field">Upload image<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={event => { upload(event.target.files?.[0]); event.target.value = '' }} /></label><p className="helper">PNG, JPEG or WebP, up to 256 KiB and four million pixels. Images are cropped square. Animated images are not supported.</p><button className="secondary" disabled={busy || profile.avatarUrl === '/default-avatar.svg'} onClick={() => { void avatar('DELETE') }}>Use default avatar</button></section>
-          </> : <><p className="player-bio profile-bio">{profile.bio || 'This player has not added a bio.'}</p><button className="primary" disabled={busy} onClick={() => { void friend(profile.id, profile.isFriend ? 'DELETE' : 'PUT') }}>{profile.isFriend ? 'Remove friend' : 'Add friend'}</button></>}
+          </> : <><p className="player-bio profile-bio">{profile.bio || 'This player has not added a bio.'}</p><button className={profile.isFriend ? 'secondary' : 'primary'} disabled={busy || (!profile.isFriend && requestSent)} onClick={() => { void friend(profile.id, profile.isFriend ? 'DELETE' : 'request') }}>{profile.isFriend ? 'Remove friend' : requestSent ? 'Request sent' : 'Add friend'}</button></>}
           {busy && <p role="status">Saving…</p>}
         </>}
       </article>
-      <aside className="card profile-friends-card"><h2 className="profile-section-heading">Friends Network</h2><p className="helper">Your list is personal: adding a player does not add you to their list. Status refreshes every 15 seconds.</p>
+      <aside className="card profile-friends-card"><h2 className="profile-section-heading">Friends Network</h2><p className="helper">Friend requests must be accepted. Online status refreshes every 15 seconds.</p>
         <ul className="friend-list">{friends.map(person => <li key={person.id}><img className="friend-avatar" src={person.avatarUrl} alt="" width={40} height={40} /><div><button className="profile-link" onClick={() => onOpen(person.id)}>{person.label}</button><span className="friend-status">{person.online ? 'Online' : 'Offline'}</span></div><button className="secondary" disabled={busy} aria-label={`Remove ${person.label} from friends`} onClick={() => { void friend(person.id, 'DELETE') }}>Remove</button></li>)}</ul>
-        {friends.length === 0 && <p>No friends yet. Open a room member's profile or enter their player ID below.</p>}
-        <form className="profile-form" onSubmit={event => { event.preventDefault(); if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(lookup.trim())) { setError('Enter a complete player ID.'); return } onOpen(lookup.trim().toLowerCase()); setLookup('') }}><label className="creator-field">Open player by ID<input required value={lookup} onChange={event => setLookup(event.target.value)} /></label><button className="secondary">Open profile</button></form>
+        {friends.length === 0 && <p>No friends yet. Open a room member's profile and send a friend request.</p>}
+
       </aside>
     </div>
   </section>
