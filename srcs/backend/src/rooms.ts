@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { RoomView } from '../../core/protocol';
+import type { RoomSettings, RoomView, RoundDurationSeconds } from '../../core/protocol';
 import { Database } from './database';
-import { CHALLENGE_ID, ROUND_DURATION_MS, Rounds, type Outcome } from './rounds';
+import { CHALLENGE_ID, Rounds, type Outcome } from './rounds';
+
+function normalizeDuration(value: number | null): RoundDurationSeconds {
+  return value === 15 || value === 30 || value === 60 ? value : null;
+}
 
 @Injectable()
 export class Rooms {
@@ -101,6 +105,23 @@ export class Rooms {
     return this.view(roomId, userId);
   }
 
+  async updateSettings(roomId: string, userId: string, settings: RoomSettings): Promise<Outcome<RoomView>> {
+    const updated: Outcome<null> = await this.db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "Room" WHERE id = ${roomId}::uuid FOR UPDATE`;
+      const room = await tx.room.findUnique({ where: { id: roomId }, include: { members: true, activeRound: { include: { result: true } } } });
+      if (!room || !room.members.some(member => member.userId === userId)) return { ok: false, error: 'not_found' };
+      if (room.hostId !== userId) return { ok: false, error: 'not_host' };
+      if (room.activeRound && !room.activeRound.result) return { ok: false, error: 'closed' };
+      await tx.room.update({
+        where: { id: roomId },
+        data: { roundDurationSeconds: settings.durationSeconds, roundCloseRule: settings.closeRule },
+      });
+      return { ok: true, data: null };
+    });
+    if (!updated.ok) return updated;
+    return this.view(roomId, userId);
+  }
+
   async start(roomId: string, userId: string): Promise<Outcome<RoomView>> {
     const started: Outcome<null> = await this.db.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM "Room" WHERE id = ${roomId}::uuid FOR UPDATE`;
@@ -111,8 +132,10 @@ export class Rooms {
       if (!room.members.length || !room.members.every(member => member.ready)) return { ok: false, error: 'not_ready' };
       if (!await tx.challenge.findUnique({ where: { id: CHALLENGE_ID } })) return { ok: false, error: 'challenge_unavailable' };
       const startsAt = new Date(Date.now() + 1500);
+      const durationSeconds = normalizeDuration(room.roundDurationSeconds);
+      const endsAt = durationSeconds === null ? null : new Date(startsAt.getTime() + durationSeconds * 1000);
       const round = await tx.round.create({ data: {
-        roomId, challengeId: CHALLENGE_ID, startsAt, endsAt: new Date(startsAt.getTime() + ROUND_DURATION_MS),
+        roomId, challengeId: CHALLENGE_ID, startsAt, endsAt, closeRule: room.roundCloseRule,
         participants: { create: room.members.map(member => ({ userId: member.userId })) }, job: { create: {} },
       } });
       await tx.room.update({ where: { id: roomId }, data: { activeRoundId: round.id } });
@@ -143,6 +166,7 @@ export class Rooms {
     const publication = participant && room.activeRound ? await this.rounds.result(room.activeRound.id, userId) : null;
     return { ok: true, data: {
       roomId: room.id, hostId: room.hostId,
+      settings: { durationSeconds: normalizeDuration(room.roundDurationSeconds), closeRule: room.roundCloseRule },
       messages: [...room.messages].reverse().map(message => ({ id: message.id, authorId: message.authorId, label: message.author.label, text: message.text, createdAt: message.createdAt.toISOString() })),
       members: room.members.map(member => ({ userId: member.userId, label: member.user.label, ready: member.ready, connected: !!member.lastSeenAt && Date.now() - member.lastSeenAt.getTime() < 30000 })),
       prompt: prompt?.ok ? prompt.data : null, publication: publication?.ok ? publication.data : null,

@@ -1,11 +1,23 @@
 import { Body, Controller, Get, HttpException, Param, ParseUUIDPipe, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import type { RoomSettings } from '../../core/protocol';
 import { Database } from './database';
 import { validateDrawing } from './drawing';
 import { Rounds, type Outcome } from './rounds';
 import { Sessions } from './sessions';
 import { Auth, validateCredentials } from './auth';
 import { Rooms } from './rooms';
+
+function validateRoomSettings(body: unknown): RoomSettings | null {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return null;
+  const keys = Object.keys(body);
+  if (keys.length !== 2 || !('durationSeconds' in body) || !('closeRule' in body)) return null;
+  const durationSeconds = body.durationSeconds;
+  const closeRule = body.closeRule;
+  if (durationSeconds !== null && durationSeconds !== 15 && durationSeconds !== 30 && durationSeconds !== 60) return null;
+  if (closeRule !== 'last_submission' && closeRule !== 'first_submission') return null;
+  return { durationSeconds, closeRule };
+}
 
 function response<T>(outcome: Outcome<T>): T {
   if (outcome.ok) return outcome.data;
@@ -121,6 +133,12 @@ export class HttpController {
       throw new HttpException({ error: 'Expected only ready: boolean.' }, 400);
     }
     return response(await this.rooms.ready(id, await this.user(req), body.ready));
+  }
+
+  @Post('rooms/:id/settings') async updateSettings(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request, @Body() body: unknown) {
+    const settings = validateRoomSettings(body);
+    if (!settings) throw new HttpException({ error: 'Expected durationSeconds (15, 30, 60, or null) and closeRule (last_submission or first_submission).' }, 400);
+    return response(await this.rooms.updateSettings(id, await this.user(req), settings));
   }
 
   @Post('rooms/:id/start') async startRoom(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {

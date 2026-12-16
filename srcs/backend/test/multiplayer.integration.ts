@@ -107,7 +107,8 @@ test('accounts, four-player rooms and authenticated live result recovery', { tim
     await waitFor(() => feeds.every(feed => !!feed.state.last?.prompt));
     for (const feed of feeds) {
       assert.deepEqual(feed.state.last!.prompt, feeds[0].state.last!.prompt);
-      assert.deepEqual(Object.keys(feed.state.last!.prompt!).sort(), ['cubeEdges', 'endsAt', 'referenceEdges', 'roundId', 'startsAt']);
+      assert.deepEqual(Object.keys(feed.state.last!.prompt!).sort(), ['closeRule', 'cubeEdges', 'endsAt', 'referenceEdges', 'roundId', 'startsAt']);
+      assert.equal(feed.state.last!.prompt!.closeRule, 'last_submission');
       assert.equal(feed.state.last!.publication?.status, 'pending');
     }
   });
@@ -134,6 +135,34 @@ test('accounts, four-player rooms and authenticated live result recovery', { tim
     assert.equal(publication.result.players[0].score, 100);
     assert.equal(publication.participants.filter(p => p.timedOut).length, 3);
     for (const feed of feeds) assert.deepEqual(feed.state.last!.publication, publication);
+  });
+  await t.test('host can configure infinite-time and first-submission early-close rounds', async () => {
+    const notHost = participating.find(player => player.account.id !== room.hostId)!;
+    assert.equal((await call(`/rooms/${room.roomId}/settings`, notHost.cookie, 'POST', { durationSeconds: null, closeRule: 'first_submission' })).status, 403);
+    assert.equal((await call(`/rooms/${room.roomId}/settings`, players[0].cookie, 'POST', { durationSeconds: 99, closeRule: 'first_submission' })).status, 400);
+    const updated = await call(`/rooms/${room.roomId}/settings`, players[0].cookie, 'POST', { durationSeconds: null, closeRule: 'first_submission' });
+    assert.equal(updated.status, 201);
+    const updatedView = await updated.json() as RoomView;
+    assert.deepEqual(updatedView.settings, { durationSeconds: null, closeRule: 'first_submission' });
+    for (const player of participating) assert.equal((await call(`/rooms/${room.roomId}/ready`, player.cookie, 'POST', { ready: true })).status, 201);
+    const started = await call(`/rooms/${room.roomId}/start`, players[0].cookie, 'POST');
+    assert.equal(started.status, 201);
+    const startedView = await started.json() as RoomView;
+    const secondPrompt = startedView.prompt!;
+    assert.equal(secondPrompt.endsAt, null);
+    assert.equal(secondPrompt.closeRule, 'first_submission');
+    assert.equal((await call(`/rooms/${room.roomId}/settings`, players[0].cookie, 'POST', { durationSeconds: 30, closeRule: 'last_submission' })).status, 409);
+    await setTimeout(Math.max(0, Date.parse(secondPrompt.startsAt) - Date.now()) + 10);
+    const worker = new Scoring(app.get(Database));
+    assert.equal(await worker.processOne(), false);
+    assert.equal((await call(`/rounds/${secondPrompt.roundId}/submission`, participating[0].cookie, 'POST', drawing)).status, 201);
+    assert.equal((await call(`/rounds/${secondPrompt.roundId}/submission`, participating[1].cookie, 'POST', drawing)).status, 409);
+    assert.equal(await worker.processOne(), true);
+    await waitFor(() => feeds.every(feed => feed.state.last?.prompt?.roundId === secondPrompt.roundId && feed.state.last?.publication?.status === 'complete'));
+    const secondPub = feeds[0].state.last!.publication!;
+    assert.equal(secondPub.status, 'complete');
+    if (secondPub.status !== 'complete') return;
+    assert.equal(secondPub.participants.filter(p => p.timedOut).length, 3);
   });
   await t.test('nonmember WebSockets and expired/logout sessions are rejected', async () => {
     const rejected = new WebSocket(`${base.replace('http:', 'ws:')}/api/events?roomId=${room.roomId}`, { headers: { Cookie: excluded.cookie, Origin: origin } });

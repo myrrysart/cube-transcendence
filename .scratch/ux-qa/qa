@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+GOINFRE_QA="${QA_GOINFRE_DIR:-/goinfre/${USER}/transcendence-ux-qa}"
+
+export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$GOINFRE_QA/browsers}"
+export NODE_PATH="${GOINFRE_QA}/node_modules${NODE_PATH:+:$NODE_PATH}"
+export QA_ROOT="$SCRIPT_DIR"
+export QA_REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+exec bun "$SCRIPT_DIR/cli.ts" "$@"

@@ -1,6 +1,6 @@
 # Game engine API boundary
 
-<!-- DOC_META: status=ready version=4 -->
+<!-- DOC_META: status=ready version=5 -->
 <!-- DOC_SYNC: Review after changes to game rules, challenge geometry, submission protocol, scoring, ranking, or result visibility. -->
 
 ## Purpose and ownership
@@ -41,11 +41,14 @@ challenge:
 
 ```ts
 type PromptEdge = { points: readonly Point[] };
-type RoundPrompt = { roundId: string; startsAt: string; endsAt: string; referenceEdges: readonly PromptEdge[] };
+type RoundCloseRule = "last_submission" | "first_submission";
+type RoomSettings = { durationSeconds: 15 | 30 | 60 | null; closeRule: RoundCloseRule };
+type RoundPrompt = { roundId: string; startsAt: string; endsAt: string | null; closeRule: RoundCloseRule; referenceEdges: readonly PromptEdge[] };
 ```
 
-The active-round payload contains only the visible reference-edge geometry and
-the timer needed to render the drawing surface. It must not contain target or
+The active-round payload contains only the visible reference-edge geometry,
+the close rule, and the optional timer (`endsAt` is `null` for infinite-time
+rounds) needed to render the drawing surface. It must not contain target or
 hidden edges, target or scoring edge IDs, `hitTolerance`, `completionThreshold`,
 the full `Challenge`, the `CreatorDraft`, a score, or a rank. The backend keeps
 that data and sends challenge geometry and feedback only in the published
@@ -54,14 +57,24 @@ result after the round closes.
 ## Frontend-to-backend submission
 
 The frontend sends one `FinalDrawing` to `POST /rounds/:roundId/submission`
-when a player selects **Judge**. The request body contains only `FinalDrawing`.
-It must not contain user identity, challenge identity, a timestamp, score, or
-rank.
+when a player selects **Judge**, or automatically as a timed round expires so
+any strokes already on the canvas are submitted. The request body contains only
+`FinalDrawing`. It must not contain user identity, challenge identity, a
+timestamp, score, or rank.
 
 The backend derives the authenticated participant and challenge assignment,
 records the server receive time, validates the data once at this boundary, and
 freezes the first accepted drawing for that participant. A further submission
 does not replace it.
+
+A round closes as soon as any of these server-authoritative conditions is met:
+- `closeRule === "first_submission"` and the first valid submission is accepted;
+- `closeRule === "last_submission"` (default) and every round participant has
+  an accepted submission;
+- `endsAt` is non-null and the server clock reaches `endsAt`.
+
+In infinite-time rounds (`endsAt === null`), closure is driven exclusively by
+the configured `closeRule`.
 
 The backend enforces these input limits:
 
@@ -73,8 +86,9 @@ The backend enforces these input limits:
 ## Closed-round scoring job
 
 The backend records one idempotent scoring job identified by the round. It may
-create that pending job atomically with the round, but the job becomes eligible
-only at the server-controlled end time. NestJS worker
+create that pending job atomically with the round, and the job becomes eligible
+as soon as the round closes (either via early closure `closedAt` from the
+round's `closeRule` or at the server-controlled `endsAt`). NestJS worker
 processes claim pending jobs from PostgreSQL, build the closed-round engine
 input, persist the result, and publish it to the room. A retry may repeat deterministic evaluation after an interrupted attempt, but
 must not create or publish a second official result for the same round.

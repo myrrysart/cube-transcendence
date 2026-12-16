@@ -63,7 +63,8 @@ test('persisted round boundaries, concurrency, recovery and restart', async t =>
     assert.equal((await call(`/rounds/${prompt.roundId}`, other)).status, 404);
     assert.equal((await call(`/rounds/${prompt.roundId}/result`, other)).status, 404);
     assert.equal((await call('/rounds/not-a-uuid', cookie)).status, 400);
-    assert.deepEqual(Object.keys(prompt).sort(), ['cubeEdges', 'endsAt', 'referenceEdges', 'roundId', 'startsAt']);
+    assert.deepEqual(Object.keys(prompt).sort(), ['closeRule', 'cubeEdges', 'endsAt', 'referenceEdges', 'roundId', 'startsAt']);
+    assert.equal(prompt.closeRule, 'last_submission');
     assert.ok(prompt.referenceEdges.length > 0);
     assert.deepEqual(Object.keys(prompt.referenceEdges[0]), ['points']);
     assert.deepEqual(await (await call(`/rounds/${prompt.roundId}/result`, cookie)).json(), { status: 'pending' });
@@ -92,11 +93,15 @@ test('persisted round boundaries, concurrency, recovery and restart', async t =>
   await t.test('concurrent workers persist one official result only after closure', async () => {
     const database = state.app.get(Database);
     const worker = new Scoring(database);
+    const unsubmitted = await create(cookie);
+    assert.equal(await worker.processOne(), true);
+    assert.equal(await db.roundResult.count({ where: { roundId: prompt.roundId } }), 1);
+    assert.equal(await db.roundResult.count({ where: { roundId: unsubmitted.roundId } }), 0);
     assert.equal(await worker.processOne(), false);
     await setTimeout(10);
-    await db.round.update({ where: { id: prompt.roundId }, data: { endsAt: new Date(Date.now() - 1) } });
+    await db.round.update({ where: { id: unsubmitted.roundId }, data: { endsAt: new Date(Date.now() - 1) } });
     await Promise.all([worker.processOne(), new Scoring(database).processOne()]);
-    assert.equal(await db.roundResult.count({ where: { roundId: prompt.roundId } }), 1);
+    assert.equal(await db.roundResult.count({ where: { roundId: unsubmitted.roundId } }), 1);
     assert.equal((await db.scoringJob.findUniqueOrThrow({ where: { roundId: prompt.roundId } })).status, 'done');
     const publication = await (await call(`/rounds/${prompt.roundId}/result`, cookie)).json() as { status: string; result: GameResult };
     assert.equal(publication.status, 'complete');

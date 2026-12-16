@@ -1,6 +1,6 @@
 # Project Transcendence — Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=5 -->
+<!-- DOC_META: status=review version=6 -->
 <!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, protocols, deployment, or directory ownership. -->
 
 ## 1. Project vision
@@ -112,8 +112,11 @@ flowchart LR
 
 1. A player chooses solo practice or creates/joins a multiplayer room.
 2. A multiplayer room starts only with 1–4 ready participants.
-3. The server assigns every player a public round prompt and start/end
-   timestamp. It retains the full scoring challenge until result publication.
+3. The server assigns every player a public round prompt with start timestamp,
+   optional end timestamp (`15s` / `30s` / `60s` or infinite), and close rule
+   (default: close when time runs out or all participants submit; optional:
+   close on first submission). It retains the full scoring challenge until
+   result publication.
 4. Each player freehand-draws the missing edges on their own canvas.
 5. The server freezes each accepted final drawing, then evaluates every
    participant's drawing together when the round closes.

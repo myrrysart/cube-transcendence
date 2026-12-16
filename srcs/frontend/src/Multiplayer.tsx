@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Box, Sparkles, Eye, EyeOff } from 'lucide-react'
-import type { Account, RoomView, PlayerProfile as Profile } from '../../core/protocol'
+import type { Account, RoomSettings, RoomView, RoundCloseRule, RoundDurationSeconds, PlayerProfile as Profile } from '../../core/protocol'
 import { api } from './api'
 import { RoundBoard } from './RoundBoard'
 import { PlayerProfile } from './PlayerProfile'
@@ -724,6 +724,57 @@ export function Multiplayer({
                       </li>
                     ))}
                   </ul>
+                  {room && (
+                    <div className="multiplayer-room-settings" aria-label="Round settings" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', margin: '0.75rem 0', fontSize: '0.85rem' }}>
+                      {room.hostId === account.id ? (
+                        <>
+                          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                            <span>Timer</span>
+                            <select
+                              aria-label="Round timer"
+                              disabled={busy || activeRound}
+                              value={room.settings.durationSeconds === null ? 'infinite' : String(room.settings.durationSeconds)}
+                              onChange={event => {
+                                const raw = event.target.value
+                                const durationSeconds: RoundDurationSeconds = raw === 'infinite' ? null : (Number(raw) as 15 | 30 | 60)
+                                const next: RoomSettings = { durationSeconds, closeRule: room.settings.closeRule }
+                                void act(`/rooms/${roomId}/settings`, next)
+                              }}
+                              style={{ background: 'rgba(15, 23, 42, 0.85)', color: 'inherit', border: '1px solid rgba(148, 163, 184, 0.35)', borderRadius: '6px', padding: '0.3rem 0.5rem' }}
+                            >
+                              <option value="15">15s</option>
+                              <option value="30">30s</option>
+                              <option value="60">60s</option>
+                              <option value="infinite">Infinite</option>
+                            </select>
+                          </label>
+                          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                            <span>Close round on</span>
+                            <select
+                              aria-label="Round close rule"
+                              disabled={busy || activeRound}
+                              value={room.settings.closeRule}
+                              onChange={event => {
+                                const closeRule = event.target.value as RoundCloseRule
+                                const next: RoomSettings = { durationSeconds: room.settings.durationSeconds, closeRule }
+                                void act(`/rooms/${roomId}/settings`, next)
+                              }}
+                              style={{ background: 'rgba(15, 23, 42, 0.85)', color: 'inherit', border: '1px solid rgba(148, 163, 184, 0.35)', borderRadius: '6px', padding: '0.3rem 0.5rem' }}
+                            >
+                              <option value="last_submission">All submitted</option>
+                              <option value="first_submission">First submission</option>
+                            </select>
+                          </label>
+                        </>
+                      ) : (
+                        <span>
+                          Timer: <strong>{room.settings.durationSeconds === null ? 'Infinite' : `${room.settings.durationSeconds}s`}</strong>
+                          {' · '}
+                          Close on: <strong>{room.settings.closeRule === 'first_submission' ? 'First submission' : 'All submitted'}</strong>
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <div className="multiplayer-room-actions">
                     <button
                       type="button"

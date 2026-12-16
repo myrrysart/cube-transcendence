@@ -1,6 +1,6 @@
 # Backend and infrastructure contribution
 
-<!-- DOC_META: status=review version=4 -->
+<!-- DOC_META: status=review version=5 -->
 <!-- DOC_SYNC: Review after changes to backend, database, room protocol or local startup. -->
 
 I added the backend and database flow around the existing drawing engine.
@@ -14,7 +14,9 @@ saved.
   sessions use HttpOnly cookies and hashed tokens in the database.
 - PostgreSQL/Prisma tables and migrations for accounts, rooms, rounds, drawings,
   scoring jobs and results.
-- Rooms for 1–4 players, ready state, host-controlled starts and one shared timer.
+- Rooms for 1–4 players, ready state, host-controlled starts, host-configurable
+  round timer (`15s` / `30s` / `60s` / infinite) and close rule (all submitted
+  or first submission), and one shared server-authoritative clock.
 - Drawing validation and a first-submission rule: an accepted drawing cannot be
   replaced, and other drawings stay private until results.
 - A separate worker that calls the existing engine after a round closes and saves
@@ -45,8 +47,9 @@ docker compose --env-file .env -f setup/compose.yaml up -d --build --wait
 Trust the exported local CA as described in the root README, then open https://localhost:8443 and select Multiplayer. The root README explains
 how to bind one host to the school LAN and configure allowed browser origins. Use separate browser profiles
 or normal/private contexts for independent accounts. Create a room, share its ID,
-mark players ready, then let the host start. The demonstration uses one seeded
-challenge and a 15-second drawing interval.
+choose round timer and close settings as host, mark players ready, then let the
+host start. The demonstration uses one seeded challenge and defaults to a
+15-second drawing interval that closes early once every participant submits.
 
 ## Verification and remaining work
 

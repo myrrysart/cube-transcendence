@@ -18,12 +18,15 @@ postgres-data/
 .idea/
 .vscode/
 
-# AI working area: only its directory markers are shared
+# AI working area: only its directory markers and UX-QA Bug Studio are shared
 .scratch/*
 !.scratch/tmp/
 !.scratch/tmp/.gitkeep
 !.scratch/plan/
 !.scratch/plan/.gitkeep
+!.scratch/ux-qa/
+.scratch/ux-qa/runs/
+.scratch/ux-qa/exports/
 
 # Deepwork state is local and disposable
 .slim/deepwork/

@@ -13,9 +13,10 @@ export class Scoring {
     const roundId = await this.db.$transaction(async tx => {
       const candidates = await tx.$queryRaw<readonly { id: string }[]>`
         SELECT r.id FROM "Round" r JOIN "ScoringJob" j ON j."roundId" = r.id
-        WHERE r."endsAt" <= NOW() AND
+        WHERE ((r."closedAt" IS NOT NULL AND r."closedAt" <= NOW())
+            OR (r."endsAt" IS NOT NULL AND r."endsAt" <= NOW())) AND
           (j.status = 'pending' OR (j.status = 'running' AND j."leaseUntil" <= NOW()))
-        ORDER BY r."endsAt" LIMIT 1 FOR UPDATE OF r SKIP LOCKED`;
+        ORDER BY COALESCE(r."closedAt", r."endsAt") LIMIT 1 FOR UPDATE OF r SKIP LOCKED`;
       const candidate = candidates[0];
       if (!candidate) return null;
       await tx.scoringJob.update({ where: { roundId: candidate.id }, data: {
@@ -27,10 +28,11 @@ export class Scoring {
     const round = await this.db.round.findUniqueOrThrow({ where: { id: roundId }, include: {
       challenge: true, participants: { orderBy: { id: 'asc' }, include: { submission: true } },
     } });
+    const effectiveEnd = round.closedAt ?? round.endsAt ?? new Date();
     const result = evaluateGame({ inputVersion: 1, challenge: round.challenge.geometry as unknown as Challenge,
       entries: round.participants.map(p => ({ participantId: p.id,
         drawing: p.submission ? p.submission.drawing as unknown as FinalDrawing : { inputVersion: 1, strokes: [] },
-        elapsedMs: (p.submission?.receivedAt ?? round.endsAt).getTime() - round.startsAt.getTime(),
+        elapsedMs: Math.max(0, (p.submission?.receivedAt ?? effectiveEnd).getTime() - round.startsAt.getTime()),
       })) });
     await this.db.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM "Round" WHERE id = ${roundId}::uuid FOR UPDATE`;
