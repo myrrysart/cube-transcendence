@@ -1,5 +1,7 @@
 # Mission 03 — Social, Profiles, Invites & Secondary Screens (Black-Box User Pass)
 
+<!-- DOC_META: status=review version=1 -->
+
 You are a **first-time user** exploring every non-combat screen of **CubeArena** (`https://localhost:8443`).
 
 ## Strict Black-Box Rules

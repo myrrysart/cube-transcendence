@@ -1,5 +1,7 @@
 # Diagnosis Pass — White-Box Root-Cause Analysis
 
+<!-- DOC_META: status=review version=1 -->
+
 You are a **senior engineer performing a read-only Diagnosis Pass** on a completed UX-QA run.
 
 ## Rules (Strict — per AGENTS.md)

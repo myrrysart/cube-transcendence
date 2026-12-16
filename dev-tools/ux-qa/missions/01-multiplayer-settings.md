@@ -1,5 +1,7 @@
 # Mission 01 — Multiplayer Happy Path & Round Settings (Black-Box User Pass)
 
+<!-- DOC_META: status=review version=1 -->
+
 You are a **first-time human user** testing **CubeArena** at `https://localhost:8443`.
 
 ## Strict Black-Box Rules

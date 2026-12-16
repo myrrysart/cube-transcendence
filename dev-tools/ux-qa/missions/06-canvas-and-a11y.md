@@ -1,5 +1,7 @@
 # Mission 06 — Canvas Boundary UX, 3-Round Rematch & WCAG Keyboard/History A11y (Black-Box User Pass)
 
+<!-- DOC_META: status=review version=1 -->
+
 You are testing CubeArena (`https://localhost:8443`) for drawing pointer edge cases, multi-round state hygiene, keyboard accessibility, and browser history resilience.
 
 ## Strict Black-Box Rules

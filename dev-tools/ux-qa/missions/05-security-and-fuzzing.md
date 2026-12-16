@@ -1,5 +1,7 @@
 # Mission 05 — OWASP Security, Authorization & Fuzzing (Black-Box User Pass)
 
+<!-- DOC_META: status=review version=1 -->
+
 You are a **security-minded QA engineer** testing CubeArena (`https://localhost:8443`) against real-world OWASP web/WebSocket abuse cases.
 
 ## Strict Black-Box Rules

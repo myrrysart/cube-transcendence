@@ -1,5 +1,7 @@
 # Cutting-Edge Real-World AI UX Test Catalog (Omarchy / Oligarchy Style)
 
+<!-- DOC_META: status=review version=1 -->
+
 Curated real-world test suites combining **ThePrimeagen's Omarchy/Oligarchy Agentic QA loop** (black-box User Pass → fault injection → white-box Diagnosis Pass → human triage dashboard → deterministic regression promotion) with modern **multiplayer chaos engineering**, **OWASP Web/WebSocket security**, **WCAG 2.2 accessibility**, and **browser state resilience** — adapted specifically for **CubeArena (`https://localhost:8443`)** at minimal token cost.
 
 ---

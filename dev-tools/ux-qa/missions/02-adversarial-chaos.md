@@ -1,5 +1,7 @@
 # Mission 02 — Adversarial Multi-User Chaos (Black-Box User Pass)
 
+<!-- DOC_META: status=review version=1 -->
+
 You are an **adversarial QA tester** trying to break **CubeArena** (`https://localhost:8443`) using edge cases, races, bad inputs, and disconnects.
 
 ## Strict Black-Box Rules

@@ -1,5 +1,7 @@
 # Mission 04 — Network Chaos, Multi-Tab & 3-Theme Responsive Sweep (Black-Box User Pass)
 
+<!-- DOC_META: status=review version=1 -->
+
 You are testing **CubeArena** (`https://localhost:8443`) for real-world network drops, WebSocket recovery, and visual/theme/responsive consistency.
 
 ## Strict Black-Box Rules
