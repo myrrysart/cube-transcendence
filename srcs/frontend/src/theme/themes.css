@@ -756,6 +756,47 @@ select {
   color: #ff79a9;
 }
 
+.account-menu-panel .language-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  margin-top: 5px;
+  padding: 10px 2px 2px;
+  border-top: 1px solid var(--border);
+}
+
+.account-menu-panel .language-option {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--foreground);
+  text-align: center;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.account-menu-panel .language-option:hover,
+.account-menu-panel .language-option.is-active {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 16%, var(--surface-raised));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.account-menu-panel .language-option:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 3px;
+}
+
 /* Active multiplayer challenge header */
 .multiplayer-game-view {
   width: min(1440px, 100%);

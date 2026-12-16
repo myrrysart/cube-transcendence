@@ -53,11 +53,17 @@
   box-sizing: border-box;
 }
 .chat-help {
+  display: block;
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
+  box-sizing: border-box;
   margin: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  line-height: 1.3;
 }
 .chat-log { max-height: 360px; overflow-y: auto; padding: 8px; border: 1px solid #d2d8d1; background: #fffefa; }
 .chat-log:focus-visible { outline: 3px solid #e3a15d; outline-offset: 3px; }
@@ -1410,7 +1416,7 @@
 .result-player-score { color: var(--player-color); font-size: 23px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .result-timeout { display: block; margin: 5px 0; color: #d97706; font-size: 10px; }
 .result-coverage-list { display: grid; gap: 9px; margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--border, #d8ddd5); }
-.result-coverage-row { display: grid; grid-template-columns: 58px minmax(40px, 1fr) 42px; align-items: center; gap: 9px; }
+.result-coverage-row { display: grid; grid-template-columns: 90px minmax(40px, 1fr) 42px; align-items: center; gap: 9px; }
 .result-edge-name { color: var(--muted, #718079); font: 10px ui-monospace, monospace; }
 .result-coverage-track { height: 7px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--foreground, #263e3d) 10%, transparent); }
 .result-coverage-track span { display: block; height: 100%; border-radius: inherit; background: var(--player-color); }
@@ -1876,4 +1882,20 @@
   .round-timer-progress {
     transition: none;
   }
+}
+
+/* Chat card must grow with its content */
+.multiplayer-sidebar > .room-chat,
+.multiplayer-game-sidebar > .room-chat {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: min-content;
+  overflow: visible;
+}
+
+.result-edge-name {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  letter-spacing: 0.04em;
 }

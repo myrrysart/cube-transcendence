@@ -11,6 +11,7 @@ import { api } from './api'
 import { RoundBoard } from './RoundBoard'
 import { PlayerProfile } from './PlayerProfile'
 import { RoomChat } from './RoomChat'
+import { useLanguage } from './language/LanguageContext'
 
 const roomKey = 'cube-room'
 
@@ -20,13 +21,17 @@ function avatarInitials(label: string): string {
   return (parts[0] ?? '??').slice(0, 2).toUpperCase().padEnd(2, '?')
 }
 
-function challengeSettingLabel(value: string): string {
-  if (value === 'any') return 'Any'
-  return value
-    .replaceAll('_', '-')
-    .split('-')
-    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ')
+function challengeSettingLabel(
+  value: string,
+  t: (key: string) => string,
+  fallbackKey: 'anyStyle' | 'anyProjection',
+): string {
+  if (value === 'any') return t(fallbackKey)
+  const key = value.startsWith('single-') || value.startsWith('row-') ||
+    value.startsWith('stack-') || value.startsWith('subdivided-')
+    ? `style_${value.replaceAll('-', '_')}`
+    : `projection_${value.replaceAll('-', '_')}`
+  return t(key)
 }
 
 type FriendsReply = { readonly players: readonly Profile[] }
@@ -61,6 +66,7 @@ function LoginScreen({
   onSubmit: (event: React.FormEvent) => void
 }) {
   const [showPassword, setShowPassword] = useState(false)
+  const { t } = useLanguage()
 
   return (
     <main className="login-screen relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10 font-sans text-foreground">
@@ -95,7 +101,7 @@ function LoginScreen({
           </h1>
           <p className="login-tagline mt-3 flex items-center justify-center gap-2 font-display text-xs font-bold tracking-[0.24em] text-secondary">
             <Sparkles className="h-4 w-4" />
-            ENTER THE ARENA
+            {t('enterArena')}
             <Sparkles className="h-4 w-4" />
           </p>
         </div>
@@ -103,22 +109,22 @@ function LoginScreen({
         <section className="login-card rounded-xl border border-primary/20 bg-surface/90 p-6 shadow-[0_4px_25px_rgba(0,0,0,0.2)] backdrop-blur-sm sm:p-8">
           <div className="mb-6">
             <p className="login-eyebrow mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">
-              System Authentication
+              {t('systemAuthentication')}
             </p>
             <h2 className="login-heading text-xl font-bold tracking-wide text-foreground">
-              {signup ? 'Create Your Profile' : 'Welcome Back'}
+              {signup ? t('createProfile') : t('welcomeBack')}
             </h2>
             <p className="login-description mt-2 text-sm leading-relaxed text-muted">
               {signup
-                ? 'Create your account and get ready to challenge other players.'
-                : 'Sign in to enter the arena and continue your journey.'}
+                ? t('signupDescription')
+                : t('signinDescription')}
             </p>
           </div>
 
           <form onSubmit={onSubmit} className="login-form grid gap-5">
             {signup && (
               <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-muted">
-                Display Name
+                {t('displayName')}
                 <input
                   type="text"
                   autoComplete="nickname"
@@ -127,14 +133,14 @@ function LoginScreen({
                   maxLength={32}
                   value={label}
                   onChange={event => setLabel(event.target.value)}
-                  placeholder="Your arena name"
+                  placeholder={t("arenaName")}
                   className="login-input h-11 w-full rounded-md border border-border bg-background/80 px-3 text-sm font-medium normal-case tracking-normal text-foreground outline-none transition placeholder:text-muted/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
             )}
 
             <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-muted">
-              Email Address
+              {t('emailAddress')}
               <input
                 type="email"
                 autoComplete="email"
@@ -148,7 +154,7 @@ function LoginScreen({
             </label>
 
             <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-muted">
-              Password
+              {t('password')}
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -158,20 +164,20 @@ function LoginScreen({
                   maxLength={128}
                   value={password}
                   onChange={event => setPassword(event.target.value)}
-                  placeholder="8–128 characters"
+                  placeholder={t("passwordPlaceholder")}
                   className="login-input h-11 w-full rounded-md border border-border bg-background/80 px-3 pr-11 text-sm font-medium normal-case tracking-normal text-foreground outline-none transition placeholder:text-muted/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(value => !value)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t('hidePassword') : t('showPassword')}
                   className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition hover:text-primary"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
               <span className="text-[10px] font-medium normal-case tracking-normal text-muted">
-                Password must contain 8–128 characters.
+                {t('passwordRequirement')}
               </span>
             </label>
 
@@ -190,17 +196,17 @@ function LoginScreen({
               className="login-submit mt-1 inline-flex h-12 items-center justify-center rounded-md bg-primary px-6 text-sm font-bold tracking-wider text-primary-foreground shadow-[0_0_20px_rgba(255,45,149,0.16)] transition-all duration-200 hover:bg-accent hover:shadow-[0_0_26px_rgba(255,45,149,0.28)] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
             >
               {busy
-                ? 'Please wait…'
+                ? t('pleaseWait')
                 : signup
-                  ? 'Create Account'
-                  : 'Sign In'}
+                  ? t('createAccount')
+                  : t('signIn')}
             </button>
           </form>
 
           <div className="login-divider relative my-6 flex items-center">
             <div className="h-px flex-1 bg-border" />
             <span className="px-3 font-mono text-[10px] uppercase tracking-widest text-muted">
-              Or
+              {t('or')}
             </span>
             <div className="h-px flex-1 bg-border" />
           </div>
@@ -211,13 +217,13 @@ function LoginScreen({
             className="login-switch w-full rounded-md border border-border bg-surface-raised px-4 py-3 text-xs font-bold tracking-wide text-foreground transition hover:border-primary hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40"
           >
             {signup
-              ? 'Already have an account? Sign In'
-              : 'Create a New Account'}
+              ? t('existingAccount')
+              : t('newAccount')}
           </button>
         </section>
 
         <p className="login-footnote mt-6 text-center font-mono text-[10px] uppercase tracking-widest text-muted/70">
-          CubeArena · Your Arena Awaits
+          {t('arenaAwaits')}
         </p>
       </div>
     </main>
@@ -236,6 +242,7 @@ export function Multiplayer({
   onAccountChange?: (account?: Account) => void
   onAccountActionsChange?: (actions?: MultiplayerAccountActions) => void
 }) {
+  const { t } = useLanguage()
   const [account, setAccount] = useState<Account>()
   const [profileId, setProfileId] = useState<string>()
   const [gameView, setGameView] = useState(false)
@@ -565,7 +572,7 @@ export function Multiplayer({
     return (
       <main className="grid min-h-screen place-items-center bg-background text-foreground">
         <p className="font-display text-xs tracking-[0.2em] text-secondary">
-          RESTORING SESSION…
+          {t('pleaseWait')}
         </p>
       </main>
     )
@@ -620,12 +627,12 @@ export function Multiplayer({
         )}
 
         {!profileId && gameView && room?.prompt ? (
-          <section className="multiplayer-game-view" aria-label="Active challenge">
+          <section className="multiplayer-game-view" aria-label={t("activeChallenge")}>
             <div className="multiplayer-game-view-header">
               <button type="button" onClick={() => setGameView(false)}>
-                ← Back to Lobby
+                {t('backToLobby')}
               </button>
-              <span>Cube.Arena · Multiplayer Challenge</span>
+              <span>{t('multiplayerChallenge')}</span>
             </div>
             <div className="multiplayer-game-content">
               <RoundBoard
@@ -634,7 +641,7 @@ export function Multiplayer({
                 publication={room.publication}
                 userId={account.id}
               />
-              <aside className="multiplayer-game-sidebar" aria-label="Room chat">
+              <aside className="multiplayer-game-sidebar" aria-label={t("roomChat")}>
                 <RoomChat
                   key={room.roomId}
                   roomId={room.roomId}
@@ -651,9 +658,9 @@ export function Multiplayer({
             <section className="multiplayer-lobby-panel">
               <div className="multiplayer-lobby-heading">
                 <div>
-                  <p className="multiplayer-eyebrow">Cube.Arena · Challenge Platform</p>
-                  <h1>Multiplayer Lobby</h1>
-                  <p>Welcome, {account?.label ?? "player"}. Create a lobby or join a friend.</p>
+                  <p className="multiplayer-eyebrow">{t('challengePlatform')}</p>
+                  <h1>{t('multiplayerLobby')}</h1>
+                  <p>{t('welcomePlayer').replace('{player}', account?.label ?? t('playerFallback'))}</p>
                 </div>
               </div>
 
@@ -661,27 +668,27 @@ export function Multiplayer({
                 <>
                 <div className="multiplayer-lobby-actions">
                   <section className="multiplayer-action-card create-lobby-card">
-                    <h2>Create a lobby</h2>
-                    <p>Start a new room and share its ID with another player.</p>
+                    <h2>{t('createLobby')}</h2>
+                    <p>{t('createLobbyDescription')}</p>
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => void act('/rooms')}
                     >
-                      {busy ? 'Creating...' : 'Create Lobby'}
+                      {busy ? t('creating') : t('createLobby')}
                     </button>
                   </section>
 
                   <section className="multiplayer-action-card join-lobby-card">
-                    <h2>Join a lobby</h2>
-                    <p>Enter the room ID shared by the host.</p>
+                    <h2>{t('joinLobby')}</h2>
+                    <p>{t('joinLobbyDescription')}</p>
                     <form
                       onSubmit={event => {
                         event.preventDefault()
                         if (
                           !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(joinId.trim())
                         ) {
-                          setError('Enter a complete room ID.')
+                          setError(t('enterCompleteRoomId'))
                           return
                         }
                         void act(`/rooms/${joinId.trim()}/join`)
@@ -689,13 +696,13 @@ export function Multiplayer({
                     >
                       <input
                         required
-                        aria-label="Room ID"
+                        aria-label={t("roomId")}
                         value={joinId}
                         onChange={event => setJoinId(event.target.value)}
-                        placeholder="Paste room UUID..."
+                        placeholder={t("pasteRoomId")}
                       />
                       <button type="submit" disabled={busy || !joinId.trim()}>
-                        {busy ? 'Joining...' : 'Join Lobby'}
+                        {busy ? t('joining') : t('joinLobby')}
                       </button>
                     </form>
                   </section>
@@ -704,7 +711,7 @@ export function Multiplayer({
               ) : (
                 <div className="multiplayer-active-room">
                   <div className="multiplayer-room-id">
-                    <span>ROOM ID</span>
+                    <span>{t('roomId').toUpperCase()}</span>
                     <div className="multiplayer-room-id-value">
                       <strong>{roomId}</strong>
                       <button
@@ -716,14 +723,14 @@ export function Multiplayer({
                             setRoomIdCopied(true)
                             window.setTimeout(() => setRoomIdCopied(false), 1800)
                           } catch {
-                            setError('Could not copy the room ID. Please select and copy it manually.')
+                            setError(t('copyRoomIdError'))
                           }
                         }}
                       >
-                        {roomIdCopied ? 'Copied!' : 'Copy ID'}
+                        {roomIdCopied ? t('roomIdCopied') : t('copyId')}
                       </button>
                     </div>
-                    <span>{connection} · Share this ID with up to three other players.</span>
+                    <span>{t(connection === 'Connected' ? 'connectionConnected' : connection === 'Connecting…' ? 'connectionConnecting' : connection === 'Reconnecting…' ? 'connectionReconnecting' : 'connectionDisconnected')} · {t('shareRoomId')}</span>
                   </div>
                   <ul>
                     {room?.members.map(member => (
@@ -731,10 +738,10 @@ export function Multiplayer({
                         <button type="button" onClick={() => setProfileId(member.userId)}>
                           {member.label}
                         </button>
-                        {member.userId === account.id ? ' (you)' : ''}
-                        {member.userId === room.hostId ? ' · host' : ''}
+                        {member.userId === account.id ? ' (' + t('you') + ')' : ''}
+                        {member.userId === room.hostId ? ' · ' + t('host') : ''}
                         <span>
-                          · {member.connected ? 'online' : 'offline'} · {member.ready ? 'ready' : 'not ready'}
+                          · {member.connected ? t('online') : t('offline')} · {member.ready ? t('ready').toLowerCase() : t('notReadyStatus')}
                         </span>
                       </li>
                     ))}
@@ -742,7 +749,7 @@ export function Multiplayer({
                   {room && (
                     <div className="multiplayer-challenge-settings">
                     <div>
-                      <label htmlFor="room-challenge-style">Challenge style</label>
+                      <label htmlFor="room-challenge-style">{t("challengeStyle")}</label>
                       {room.hostId === account.id ? (
                         <select
                           id="room-challenge-style"
@@ -753,17 +760,17 @@ export function Multiplayer({
                             projection: room.challengeProjection,
                           })}
                         >
-                          <option value="any">Any style</option>
+                          <option value="any">{t("anyStyle")}</option>
                           {CHALLENGE_STYLES.map(style => (
-                            <option key={style} value={style}>{challengeSettingLabel(style)}</option>
+                            <option key={style} value={style}>{challengeSettingLabel(style, t, 'anyStyle')}</option>
                           ))}
                         </select>
                       ) : (
-                        <strong>{challengeSettingLabel(room.challengeStyle)}</strong>
+                        <strong>{challengeSettingLabel(room.challengeStyle, t, 'anyStyle')}</strong>
                       )}
                     </div>
                     <div>
-                      <label htmlFor="room-challenge-projection">Projection</label>
+                      <label htmlFor="room-challenge-projection">{t("projection")}</label>
                       {room.hostId === account.id ? (
                         <select
                           id="room-challenge-projection"
@@ -774,15 +781,15 @@ export function Multiplayer({
                             projection: event.target.value,
                           })}
                         >
-                          <option value="any">Any projection</option>
+                          <option value="any">{t("anyProjection")}</option>
                           {CHALLENGE_PROJECTIONS.map(projection => (
                             <option key={projection} value={projection}>
-                              {challengeSettingLabel(projection)}
+                              {challengeSettingLabel(projection, t, 'anyProjection')}
                             </option>
                           ))}
                         </select>
                       ) : (
-                        <strong>{challengeSettingLabel(room.challengeProjection)}</strong>
+                        <strong>{challengeSettingLabel(room.challengeProjection, t, 'anyProjection')}</strong>
                       )}
                     </div>
                     </div>
@@ -793,7 +800,7 @@ export function Multiplayer({
                       disabled={busy || activeRound || !room}
                       onClick={() => void act(`/rooms/${roomId}/ready`, { ready: !me?.ready })}
                     >
-                      {me?.ready ? 'Not ready' : 'Ready'}
+                      {me?.ready ? t('notReady') : t('ready')}
                     </button>
                     {room?.hostId === account.id && (
                       <button
@@ -801,11 +808,11 @@ export function Multiplayer({
                         disabled={busy || activeRound || !room.members.every(member => member.ready)}
                         onClick={() => void act(`/rooms/${roomId}/start`)}
                       >
-                        Start round
+                        {t('startRound')}
                       </button>
                     )}
                     <button type="button" onClick={() => void leave()}>
-                      Leave room
+                      {t('leaveRoom')}
                     </button>
                   </div>
                 </div>
@@ -814,52 +821,52 @@ export function Multiplayer({
               {error && <p className="multiplayer-inline-error" role="alert">{error}</p>}
             </section>
 
-            <section className="multiplayer-game-panel" aria-label="Game arena">
+            <section className="multiplayer-game-panel" aria-label={t("gameArena")}>
               <div className="multiplayer-game-placeholder">
                 <div className="multiplayer-game-glow multiplayer-game-glow-one" />
                 <div className="multiplayer-game-glow multiplayer-game-glow-two" />
                 <div className="multiplayer-game-placeholder-content">
                   <div className="multiplayer-game-mark">✦</div>
-                  <h2>Your Game Space</h2>
-                  <p>Create a lobby or join another player's room to start a multiplayer challenge.</p>
+                  <h2>{t('yourGameSpace')}</h2>
+                  <p>{t('gameSpaceDescription')}</p>
                 </div>
               </div>
             </section>
           </div>
 
-          <aside className="multiplayer-sidebar" aria-label="Player activity and chat">
-            <section className="card multiplayer-notifications" aria-label="Notifications">
+          <aside className="multiplayer-sidebar" aria-label={t("playerActivityChat")}>
+            <section className="card multiplayer-notifications" aria-label={t("notifications")}>
               <div className="multiplayer-friends-heading">
-                <h3>Notifications</h3>
+                <h3>{t('notifications')}</h3>
                 <span>{notifications.friendRequests.length + notifications.roomInvites.length}</span>
               </div>
               {notificationError && <p className="helper" role="status">{notificationError}</p>}
               {notifications.friendRequests.map(item => (
                 <div className="multiplayer-notification-item" key={`friend-${item.id}`}>
-                  <span><strong>{item.from.label}</strong> sent you a friend request.</span>
+                  <span><strong>{item.from.label}</strong> {t('friendRequestReceived')}</span>
                   <div className="multiplayer-notification-actions">
-                    <button type="button" disabled={busy} onClick={() => void acceptFriendRequest(item.id)}>Accept</button>
-                    <button type="button" className="secondary" disabled={busy} onClick={() => void declineFriendRequest(item.id)}>Decline</button>
+                    <button type="button" disabled={busy} onClick={() => void acceptFriendRequest(item.id)}>{t('accept')}</button>
+                    <button type="button" className="secondary" disabled={busy} onClick={() => void declineFriendRequest(item.id)}>{t('decline')}</button>
                   </div>
                 </div>
               ))}
               {notifications.roomInvites.map(item => (
                 <div className="multiplayer-notification-item" key={`room-${item.id}`}>
-                  <span><strong>{item.from.label}</strong> invited you to a lobby.</span>
+                  <span><strong>{item.from.label}</strong> {t('roomInviteReceived')}</span>
                   <div className="multiplayer-notification-actions">
-                    <button type="button" disabled={busy} onClick={() => void acceptRoomInvite(item.id)}>Join lobby</button>
-                    <button type="button" className="secondary" disabled={busy} onClick={() => void declineRoomInvite(item.id)}>Decline</button>
+                    <button type="button" disabled={busy} onClick={() => void acceptRoomInvite(item.id)}>{t('joinLobbyAction')}</button>
+                    <button type="button" className="secondary" disabled={busy} onClick={() => void declineRoomInvite(item.id)}>{t('decline')}</button>
                   </div>
                 </div>
               ))}
               {notifications.friendRequests.length === 0 && notifications.roomInvites.length === 0 &&
-                !notificationError && <p className="helper">You're all caught up.</p>}
+                !notificationError && <p className="helper">{t('allCaughtUp')}</p>}
             </section>
 
-            <section className="card multiplayer-activity" aria-label="Friends online">
+            <section className="card multiplayer-activity" aria-label={t("friendsOnline")}>
               <div className="multiplayer-friends-heading">
-                <h3>Friends Online</h3>
-                <span>{friends.filter(person => person.online).length} online</span>
+                <h3>{t('friendsOnline')}</h3>
+                <span>{friends.filter(person => person.online).length} {t('onlineStatus')}</span>
               </div>
               {friendsError && <p className="helper" role="status">{friendsError}</p>}
               {friends.filter(person => person.online).length > 0 ? (
@@ -875,13 +882,13 @@ export function Multiplayer({
                       )}
                       <button type="button" className="multiplayer-friend-name" onClick={() => setProfileId(person.id)}>{person.label}</button>
                       {roomId && !gameView
-                        ? <button type="button" className="multiplayer-invite-button" disabled={busy} onClick={() => void inviteFriend(person.id)}>Invite</button>
-                        : <span className="is-online">Online</span>}
+                        ? <button type="button" className="multiplayer-invite-button" disabled={busy} onClick={() => void inviteFriend(person.id)}>{t('invite')}</button>
+                        : <span className="is-online">{t('online')}</span>}
                     </li>
                   ))}
                 </ul>
               ) : (
-                !friendsError && <p className="helper">No friends online right now.</p>
+                !friendsError && <p className="helper">{t('noFriendsOnline')}</p>
               )}
             </section>
 
