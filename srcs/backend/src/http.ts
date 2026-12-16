@@ -5,6 +5,10 @@ import { validateDrawing } from './drawing';
 import { Rounds, type Outcome } from './rounds';
 import { Sessions } from './sessions';
 import { Auth, validateCredentials } from './auth';
+import {
+  isChallengeProjectionFilter,
+  isChallengeStyleFilter,
+} from '../../core/protocol';
 import { Rooms } from './rooms';
 
 function response<T>(outcome: Outcome<T>): T {
@@ -121,6 +125,31 @@ export class HttpController {
       throw new HttpException({ error: 'Expected only ready: boolean.' }, 400);
     }
     return response(await this.rooms.ready(id, await this.user(req), body.ready));
+  }
+
+  @Post('rooms/:id/settings') async roomSettings(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: Request,
+    @Body() body: unknown,
+  ) {
+    if (
+      typeof body !== 'object' || body === null || Array.isArray(body) ||
+      Object.keys(body).length !== 2 ||
+      !('style' in body) || !('projection' in body) ||
+      !isChallengeStyleFilter(body.style) ||
+      !isChallengeProjectionFilter(body.projection)
+    ) {
+      throw new HttpException(
+        { error: 'Expected valid style and projection filters.' },
+        400,
+      );
+    }
+    return response(await this.rooms.settings(
+      id,
+      await this.user(req),
+      body.style,
+      body.projection,
+    ));
   }
 
   @Post('rooms/:id/start') async startRoom(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {

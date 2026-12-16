@@ -1,5 +1,43 @@
 import type { Challenge, GameResult } from './game-engine';
 
+export const CHALLENGE_STYLES = [
+  'single-cube-opaque-none',
+  'single-cube-opaque-x',
+  'single-cube-opaque-plus',
+  'single-cube-transparent-none',
+  'row-x-opaque-none',
+  'row-y-opaque-none',
+  'row-z-opaque-none',
+  'stack-four-opaque-none',
+  'stack-missing-corner-opaque-none',
+  'subdivided-cube-opaque-none',
+] as const;
+
+export type ChallengeStyle = (typeof CHALLENGE_STYLES)[number];
+export type ChallengeStyleFilter = ChallengeStyle | 'any';
+export const CHALLENGE_PROJECTIONS = ['perspective', 'curvilinear_fisheye'] as const;
+export type ChallengeProjection = (typeof CHALLENGE_PROJECTIONS)[number];
+export type ChallengeProjectionFilter = ChallengeProjection | 'any';
+
+export const DEFAULT_CHALLENGE_STYLE: ChallengeStyle = 'single-cube-opaque-none';
+export const DEFAULT_CHALLENGE_PROJECTION: ChallengeProjection = 'perspective';
+
+export function isChallengeStyle(value: unknown): value is ChallengeStyle {
+  return typeof value === 'string' && (CHALLENGE_STYLES as readonly string[]).includes(value);
+}
+
+export function isChallengeStyleFilter(value: unknown): value is ChallengeStyleFilter {
+  return value === 'any' || isChallengeStyle(value);
+}
+
+export function isChallengeProjection(value: unknown): value is ChallengeProjection {
+  return typeof value === 'string' && (CHALLENGE_PROJECTIONS as readonly string[]).includes(value);
+}
+
+export function isChallengeProjectionFilter(value: unknown): value is ChallengeProjectionFilter {
+  return value === 'any' || isChallengeProjection(value);
+}
+
 export type Account = { readonly id: string; readonly label: string; readonly avatarUrl?: string };
 export type RoundPrompt = {
   readonly roundId: string; readonly startsAt: string; readonly endsAt: string;
@@ -17,6 +55,8 @@ export type ChatMessage = {
 export type RoomView = {
   readonly messages: readonly ChatMessage[];
   readonly roomId: string; readonly hostId: string;
+  readonly challengeStyle: ChallengeStyleFilter;
+  readonly challengeProjection: ChallengeProjectionFilter;
   readonly members: readonly { readonly userId: string; readonly label: string; readonly ready: boolean; readonly connected: boolean }[];
   readonly prompt: RoundPrompt | null; readonly publication: Publication | null;
 };

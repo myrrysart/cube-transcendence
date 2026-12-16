@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Box, Sparkles, Eye, EyeOff } from 'lucide-react'
-import type { Account, RoomView, PlayerProfile as Profile } from '../../core/protocol'
+import {
+  CHALLENGE_PROJECTIONS,
+  CHALLENGE_STYLES,
+  type Account,
+  type RoomView,
+  type PlayerProfile as Profile,
+} from '../../core/protocol'
 import { api } from './api'
 import { RoundBoard } from './RoundBoard'
 import { PlayerProfile } from './PlayerProfile'
@@ -12,6 +18,15 @@ function avatarInitials(label: string): string {
   const parts = label.trim().split(/\s+/).filter(Boolean)
   if (parts.length >= 2) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
   return (parts[0] ?? '??').slice(0, 2).toUpperCase().padEnd(2, '?')
+}
+
+function challengeSettingLabel(value: string): string {
+  if (value === 'any') return 'Any'
+  return value
+    .replaceAll('_', '-')
+    .split('-')
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ')
 }
 
 type FriendsReply = { readonly players: readonly Profile[] }
@@ -724,6 +739,54 @@ export function Multiplayer({
                       </li>
                     ))}
                   </ul>
+                  {room && (
+                    <div className="multiplayer-challenge-settings">
+                    <div>
+                      <label htmlFor="room-challenge-style">Challenge style</label>
+                      {room.hostId === account.id ? (
+                        <select
+                          id="room-challenge-style"
+                          value={room.challengeStyle}
+                          disabled={busy || activeRound}
+                          onChange={event => void act(`/rooms/${roomId}/settings`, {
+                            style: event.target.value,
+                            projection: room.challengeProjection,
+                          })}
+                        >
+                          <option value="any">Any style</option>
+                          {CHALLENGE_STYLES.map(style => (
+                            <option key={style} value={style}>{challengeSettingLabel(style)}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <strong>{challengeSettingLabel(room.challengeStyle)}</strong>
+                      )}
+                    </div>
+                    <div>
+                      <label htmlFor="room-challenge-projection">Projection</label>
+                      {room.hostId === account.id ? (
+                        <select
+                          id="room-challenge-projection"
+                          value={room.challengeProjection}
+                          disabled={busy || activeRound}
+                          onChange={event => void act(`/rooms/${roomId}/settings`, {
+                            style: room.challengeStyle,
+                            projection: event.target.value,
+                          })}
+                        >
+                          <option value="any">Any projection</option>
+                          {CHALLENGE_PROJECTIONS.map(projection => (
+                            <option key={projection} value={projection}>
+                              {challengeSettingLabel(projection)}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <strong>{challengeSettingLabel(room.challengeProjection)}</strong>
+                      )}
+                    </div>
+                    </div>
+                  )}
                   <div className="multiplayer-room-actions">
                     <button
                       type="button"
