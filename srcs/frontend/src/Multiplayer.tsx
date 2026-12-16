@@ -5,6 +5,8 @@ import {
   CHALLENGE_STYLES,
   type Account,
   type RoomView,
+  type RoundCloseRule,
+  type RoundDurationSeconds,
   type PlayerProfile as Profile,
 } from '../../core/protocol'
 import { api } from './api'
@@ -790,6 +792,53 @@ export function Multiplayer({
                         </select>
                       ) : (
                         <strong>{challengeSettingLabel(room.challengeProjection, t, 'anyProjection')}</strong>
+                      )}
+                    </div>
+                    <div>
+                      <label htmlFor="room-round-timer">{t("roundTimer")}</label>
+                      {room.hostId === account.id ? (
+                        <select
+                          id="room-round-timer"
+                          value={room.roundDurationSeconds === null ? 'infinite' : String(room.roundDurationSeconds)}
+                          disabled={busy || activeRound}
+                          onChange={event => {
+                            const raw = event.target.value
+                            const durationSeconds: RoundDurationSeconds = raw === 'infinite' ? null : (Number(raw) as 15 | 30 | 60)
+                            void act(`/rooms/${roomId}/settings`, {
+                              durationSeconds,
+                              closeRule: room.roundCloseRule,
+                            })
+                          }}
+                        >
+                          <option value="15">15s</option>
+                          <option value="30">30s</option>
+                          <option value="60">60s</option>
+                          <option value="infinite">{t("timerInfinite")}</option>
+                        </select>
+                      ) : (
+                        <strong>{room.roundDurationSeconds === null ? t("timerInfinite") : `${room.roundDurationSeconds}s`}</strong>
+                      )}
+                    </div>
+                    <div>
+                      <label htmlFor="room-close-rule">{t("closeRoundOn")}</label>
+                      {room.hostId === account.id ? (
+                        <select
+                          id="room-close-rule"
+                          value={room.roundCloseRule}
+                          disabled={busy || activeRound}
+                          onChange={event => {
+                            const closeRule = event.target.value as RoundCloseRule
+                            void act(`/rooms/${roomId}/settings`, {
+                              durationSeconds: room.roundDurationSeconds,
+                              closeRule,
+                            })
+                          }}
+                        >
+                          <option value="last_submission">{t("closeRuleAllSubmitted")}</option>
+                          <option value="first_submission">{t("closeRuleFirstSubmission")}</option>
+                        </select>
+                      ) : (
+                        <strong>{room.roundCloseRule === 'first_submission' ? t("closeRuleFirstSubmission") : t("closeRuleAllSubmitted")}</strong>
                       )}
                     </div>
                     </div>

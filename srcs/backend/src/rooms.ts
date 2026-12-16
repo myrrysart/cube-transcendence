@@ -7,12 +7,15 @@ import {
   DEFAULT_CHALLENGE_STYLE,
   isChallengeProjectionFilter,
   isChallengeStyleFilter,
+  isRoundDurationSeconds,
   type ChallengeProjectionFilter,
   type ChallengeStyleFilter,
+  type RoomSettingsUpdate,
   type RoomView,
+  type RoundDurationSeconds,
 } from '../../core/protocol';
 import { Database } from './database';
-import { ROUND_DURATION_MS, Rounds, type Outcome } from './rounds';
+import { Rounds, type Outcome } from './rounds';
 
 function toStyleFilter(value: string): ChallengeStyleFilter {
   return isChallengeStyleFilter(value) ? value : DEFAULT_CHALLENGE_STYLE;
@@ -20,6 +23,10 @@ function toStyleFilter(value: string): ChallengeStyleFilter {
 
 function toProjectionFilter(value: string): ChallengeProjectionFilter {
   return isChallengeProjectionFilter(value) ? value : DEFAULT_CHALLENGE_PROJECTION;
+}
+
+function toRoundDuration(value: number | null): RoundDurationSeconds {
+  return isRoundDurationSeconds(value) ? value : null;
 }
 
 @Injectable()
@@ -123,8 +130,7 @@ export class Rooms {
   async settings(
     roomId: string,
     userId: string,
-    style: ChallengeStyleFilter,
-    projection: ChallengeProjectionFilter,
+    update: RoomSettingsUpdate,
   ): Promise<Outcome<RoomView>> {
     const updated: Outcome<null> = await this.db.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM "Room" WHERE id = ${roomId}::uuid FOR UPDATE`;
@@ -138,10 +144,25 @@ export class Rooms {
       if (room.hostId !== userId) return { ok: false, error: 'not_host' };
       if (room.activeRound && !room.activeRound.result) return { ok: false, error: 'closed' };
 
-      if (room.challengeStyle !== style || room.challengeProjection !== projection) {
+      const nextStyle = update.style ?? toStyleFilter(room.challengeStyle);
+      const nextProjection = update.projection ?? toProjectionFilter(room.challengeProjection);
+      const nextDuration = update.durationSeconds !== undefined ? update.durationSeconds : toRoundDuration(room.roundDurationSeconds);
+      const nextCloseRule = update.closeRule ?? room.roundCloseRule;
+
+      if (
+        room.challengeStyle !== nextStyle ||
+        room.challengeProjection !== nextProjection ||
+        room.roundDurationSeconds !== nextDuration ||
+        room.roundCloseRule !== nextCloseRule
+      ) {
         await tx.room.update({
           where: { id: roomId },
-          data: { challengeStyle: style, challengeProjection: projection },
+          data: {
+            challengeStyle: nextStyle,
+            challengeProjection: nextProjection,
+            roundDurationSeconds: nextDuration,
+            roundCloseRule: nextCloseRule,
+          },
         });
         await tx.roomParticipant.updateMany({ where: { roomId }, data: { ready: false } });
       }
@@ -178,8 +199,10 @@ export class Rooms {
       const chosen = pool[randomInt(pool.length)];
 
       const startsAt = new Date(Date.now() + 1500);
+      const durationSeconds = toRoundDuration(room.roundDurationSeconds);
+      const endsAt = durationSeconds === null ? null : new Date(startsAt.getTime() + durationSeconds * 1000);
       const round = await tx.round.create({ data: {
-        roomId, challengeId: chosen.id, startsAt, endsAt: new Date(startsAt.getTime() + ROUND_DURATION_MS),
+        roomId, challengeId: chosen.id, startsAt, endsAt, closeRule: room.roundCloseRule,
         participants: { create: room.members.map(member => ({ userId: member.userId })) }, job: { create: {} },
       } });
       await tx.room.update({ where: { id: roomId }, data: { activeRoundId: round.id } });
@@ -212,6 +235,8 @@ export class Rooms {
       roomId: room.id, hostId: room.hostId,
       challengeStyle: toStyleFilter(room.challengeStyle),
       challengeProjection: toProjectionFilter(room.challengeProjection),
+      roundDurationSeconds: toRoundDuration(room.roundDurationSeconds),
+      roundCloseRule: room.roundCloseRule,
       messages: [...room.messages].reverse().map(message => ({ id: message.id, authorId: message.authorId, label: message.author.label, text: message.text, createdAt: message.createdAt.toISOString() })),
       members: room.members.map(member => ({ userId: member.userId, label: member.user.label, ready: member.ready, connected: !!member.lastSeenAt && Date.now() - member.lastSeenAt.getTime() < 30000 })),
       prompt: prompt?.ok ? prompt.data : null, publication: publication?.ok ? publication.data : null,

@@ -28,11 +28,13 @@ export function RoundBoard({ prompt, publication, userId }: { prompt: RoundPromp
     const timer = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(timer)
   }, [])
-  const totalSeconds = Math.max(1, Math.ceil((Date.parse(prompt.endsAt) - Date.parse(prompt.startsAt)) / 1000))
-  const seconds = Math.max(0, Math.ceil((Date.parse(prompt.endsAt) - (timerStoppedAt ?? now)) / 1000))
+  const isInfinite = prompt.endsAt === null
+  const endMs = prompt.endsAt === null ? null : Date.parse(prompt.endsAt)
+  const totalSeconds = endMs === null ? 0 : Math.max(1, Math.ceil((endMs - Date.parse(prompt.startsAt)) / 1000))
+  const seconds = endMs === null ? Number.POSITIVE_INFINITY : Math.max(0, Math.ceil((endMs - (timerStoppedAt ?? now)) / 1000))
   const started = now >= Date.parse(prompt.startsAt)
   const displaySeconds = started ? seconds : totalSeconds
-  const canDraw = started && seconds > 0 && !accepted && !busy && !finished
+  const canDraw = started && (isInfinite || seconds > 0) && !accepted && !busy && !finished
   const point = (event: React.PointerEvent<SVGSVGElement>): Point => {
     const bounds = event.currentTarget.getBoundingClientRect()
     return { x: Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width)), y: Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height)) }
@@ -76,27 +78,27 @@ export function RoundBoard({ prompt, publication, userId }: { prompt: RoundPromp
   }
 
   useEffect(() => {
-    if (started && seconds <= 2 && !autoSubmissionAttempted.current && !accepted && !busy && !finished) {
+    if (!isInfinite && started && seconds <= 2 && !autoSubmissionAttempted.current && !accepted && !busy && !finished) {
       void submit()
     }
-  }, [started, seconds, accepted, busy, finished, strokes])
+  }, [isInfinite, started, seconds, accepted, busy, finished, strokes])
   return <div className={`practice-layout${finished ? " has-final-results" : " round-in-progress"}`}>{!finished && <section className="card">
-    <div className={`round-timer${seconds <= 10 ? ' is-critical' : seconds <= 30 ? ' is-warning' : ''}`} role="timer" aria-label={`${displaySeconds} seconds remaining`}>
+    <div className={`round-timer${!isInfinite && seconds <= 10 ? ' is-critical' : !isInfinite && seconds <= 30 ? ' is-warning' : ''}`} role="timer" aria-label={isInfinite ? t('noTimeLimit') : `${displaySeconds} seconds remaining`}>
       <svg className="round-timer-ring" viewBox="0 0 100 100" aria-hidden="true">
         <circle className="round-timer-track" cx="50" cy="50" r="44" />
-        <circle className="round-timer-progress" cx="50" cy="50" r="44" strokeDasharray="276.46" strokeDashoffset={276.46 * (1 - Math.max(0, Math.min(1, (started ? seconds : totalSeconds) / totalSeconds)))} />
+        <circle className="round-timer-progress" cx="50" cy="50" r="44" strokeDasharray="276.46" strokeDashoffset={isInfinite ? 0 : 276.46 * (1 - Math.max(0, Math.min(1, (started ? seconds : totalSeconds) / totalSeconds)))} />
       </svg>
       <div className="round-timer-content">
-        <span className="round-timer-label">{!started ? t('getReady') : seconds <= 10 ? t('hurryUp') : t('timeLeft')}</span>
-        <strong>{String(Math.floor(displaySeconds / 60)).padStart(2, '0')}:{String(displaySeconds % 60).padStart(2, '0')}</strong>
-        <span className="round-timer-unit">{accepted ? t('drawingSaved') : t('remaining')}</span>
+        <span className="round-timer-label">{!started ? t('getReady') : isInfinite ? t('noLimit') : seconds <= 10 ? t('hurryUp') : t('timeLeft')}</span>
+        <strong>{isInfinite ? '∞' : `${String(Math.floor(displaySeconds / 60)).padStart(2, '0')}:${String(displaySeconds % 60).padStart(2, '0')}`}</strong>
+        <span className="round-timer-unit">{accepted ? t('drawingSaved') : isInfinite ? (prompt.closeRule === 'first_submission' ? t('firstSubmit') : t('untimed')) : t('remaining')}</span>
       </div>
     </div>
     <svg viewBox="0 0 1 1" aria-label={t("roundDrawingCanvas")} role="img" style={{ width: '100%', aspectRatio: '1', background: '#f7faf8', touchAction: 'none', cursor: canDraw ? 'crosshair' : 'default' }} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={() => { active.current = false }} onPointerCancel={() => { active.current = false }} onLostPointerCapture={() => { active.current = false }}>
       {prompt.referenceEdges.map((edge, index) => <polyline key={index} points={edge.points.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#17775c" strokeWidth=".008" />)}
       {displayed.map((stroke, i) => <g key={i}>{stroke.points.length === 1 && <circle cx={stroke.points[0].x} cy={stroke.points[0].y} r=".004" fill={player ? player.feedback.strokes[i].outcomes[0] === 'on_target' ? '#17775c' : '#d95d47' : '#253b45'} />}{stroke.points.slice(1).map((end, j) => <line key={j} x1={stroke.points[j].x} y1={stroke.points[j].y} x2={end.x} y2={end.y} stroke={player ? player.feedback.strokes[i].outcomes[j + 1] === 'on_target' ? '#17775c' : '#d95d47' : '#253b45'} strokeWidth=".005" strokeLinecap="round" />)}</g>)}
-    </svg><div className="action-row"><button className="secondary" disabled={!canDraw} onClick={() => setStrokes([])}>{t("clearDrawing")}</button><button className="primary" disabled={!canDraw} onClick={() => { void submit() }}>{t("submitFinalDrawing")}</button></div>{error && <p role="alert" className="import-error">{error}</p>}<p className="keyboard-note">{t("round")}: {prompt.roundId}</p>
-  </section>}<aside className="card result-card" aria-live="polite">{(player || seconds === 0) && <h2>{player ? `${t("yourScore")}: ${Math.round(player.score)}% · ${t("rank")} ${player.rank}` : t('waitingForScoring')}</h2>}
+    </svg><div className="action-row"><button className="secondary" disabled={!canDraw} onClick={() => setStrokes([])}>{t("clearDrawing")}</button><button className="primary" disabled={!canDraw} onClick={() => { void submit() }}>{t("submitFinalDrawing")}</button></div>{error && <p role="alert" className="import-error">{error}</p>}<p className="keyboard-note">{t("round")}: {prompt.roundId} · {t("closeRoundOn")}: {prompt.closeRule === 'first_submission' ? t("closeRuleFirstSubmission") : t("closeRuleAllSubmitted")}</p>
+  </section>}<aside className="card result-card" aria-live="polite">{(player || accepted || (!isInfinite && seconds === 0)) && <h2>{player ? `${t("yourScore")}: ${Math.round(player.score)}% · ${t("rank")} ${player.rank}` : t('waitingForScoring')}</h2>}
     {finished && <>
       <section className="results-showcase">
         <div className="results-heading">

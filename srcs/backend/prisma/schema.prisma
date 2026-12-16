@@ -58,7 +58,9 @@ model Round {
   room         Room?              @relation("RoomRounds", fields: [roomId], references: [id], onDelete: Restrict)
   activeIn     Room?              @relation("ActiveRound")
   startsAt     DateTime           @db.Timestamptz(3)
-  endsAt       DateTime           @db.Timestamptz(3)
+  endsAt       DateTime?          @db.Timestamptz(3)
+  closedAt     DateTime?          @db.Timestamptz(3)
+  closeRule    RoundCloseRule     @default(last_submission)
   challenge    Challenge          @relation(fields: [challengeId], references: [id], onDelete: Restrict)
   participants RoundParticipant[]
   job          ScoringJob?
@@ -113,13 +115,20 @@ enum SessionKind {
   account
 }
 
+enum RoundCloseRule {
+  last_submission
+  first_submission
+}
+
 model Room {
-  id                  String            @id @default(uuid()) @db.Uuid
-  hostId              String            @db.Uuid
-  createdAt           DateTime          @default(now()) @db.Timestamptz(3)
-  activeRoundId       String?           @unique @db.Uuid
-  challengeStyle      String            @default("single-cube-opaque-none")
-  challengeProjection String            @default("perspective")
+  id                   String            @id @default(uuid()) @db.Uuid
+  hostId               String            @db.Uuid
+  createdAt            DateTime          @default(now()) @db.Timestamptz(3)
+  activeRoundId        String?           @unique @db.Uuid
+  challengeStyle       String            @default("single-cube-opaque-none")
+  challengeProjection  String            @default("perspective")
+  roundDurationSeconds Int?              @default(15)
+  roundCloseRule       RoundCloseRule    @default(last_submission)
   host          User              @relation("RoomHost", fields: [hostId], references: [id], onDelete: Restrict)
   messages      RoomMessage[]
   members       RoomParticipant[]

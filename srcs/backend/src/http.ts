@@ -8,8 +8,34 @@ import { Auth, validateCredentials } from './auth';
 import {
   isChallengeProjectionFilter,
   isChallengeStyleFilter,
+  isRoundCloseRule,
+  isRoundDurationSeconds,
+  type RoomSettingsUpdate,
 } from '../../core/protocol';
 import { Rooms } from './rooms';
+
+const ROOM_SETTINGS_KEYS = new Set(['style', 'projection', 'durationSeconds', 'closeRule']);
+
+function validateRoomSettings(body: unknown): RoomSettingsUpdate | null {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return null;
+  const record = body as Record<string, unknown>;
+  const keys = Object.keys(record);
+  if (keys.length === 0 || keys.some(key => !ROOM_SETTINGS_KEYS.has(key))) return null;
+  const style = 'style' in record ? record.style : undefined;
+  if ('style' in record && !isChallengeStyleFilter(style)) return null;
+  const projection = 'projection' in record ? record.projection : undefined;
+  if ('projection' in record && !isChallengeProjectionFilter(projection)) return null;
+  const durationSeconds = 'durationSeconds' in record ? record.durationSeconds : undefined;
+  if ('durationSeconds' in record && !isRoundDurationSeconds(durationSeconds)) return null;
+  const closeRule = 'closeRule' in record ? record.closeRule : undefined;
+  if ('closeRule' in record && !isRoundCloseRule(closeRule)) return null;
+  return {
+    ...('style' in record ? { style: style as RoomSettingsUpdate['style'] } : {}),
+    ...('projection' in record ? { projection: projection as RoomSettingsUpdate['projection'] } : {}),
+    ...('durationSeconds' in record ? { durationSeconds: durationSeconds as RoomSettingsUpdate['durationSeconds'] } : {}),
+    ...('closeRule' in record ? { closeRule: closeRule as RoomSettingsUpdate['closeRule'] } : {}),
+  };
+}
 
 function response<T>(outcome: Outcome<T>): T {
   if (outcome.ok) return outcome.data;
@@ -132,24 +158,14 @@ export class HttpController {
     @Req() req: Request,
     @Body() body: unknown,
   ) {
-    if (
-      typeof body !== 'object' || body === null || Array.isArray(body) ||
-      Object.keys(body).length !== 2 ||
-      !('style' in body) || !('projection' in body) ||
-      !isChallengeStyleFilter(body.style) ||
-      !isChallengeProjectionFilter(body.projection)
-    ) {
+    const update = validateRoomSettings(body);
+    if (!update) {
       throw new HttpException(
-        { error: 'Expected valid style and projection filters.' },
+        { error: 'Expected valid room settings (style, projection, durationSeconds, or closeRule).' },
         400,
       );
     }
-    return response(await this.rooms.settings(
-      id,
-      await this.user(req),
-      body.style,
-      body.projection,
-    ));
+    return response(await this.rooms.settings(id, await this.user(req), update));
   }
 
   @Post('rooms/:id/start') async startRoom(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {

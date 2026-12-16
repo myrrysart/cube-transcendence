@@ -22,6 +22,18 @@ export type ChallengeProjectionFilter = ChallengeProjection | 'any';
 export const DEFAULT_CHALLENGE_STYLE: ChallengeStyle = 'single-cube-opaque-none';
 export const DEFAULT_CHALLENGE_PROJECTION: ChallengeProjection = 'perspective';
 
+export const ROUND_DURATION_OPTIONS = [15, 30, 60, null] as const;
+export type RoundDurationSeconds = (typeof ROUND_DURATION_OPTIONS)[number];
+export const ROUND_CLOSE_RULES = ['last_submission', 'first_submission'] as const;
+export type RoundCloseRule = (typeof ROUND_CLOSE_RULES)[number];
+
+export type RoomSettingsUpdate = {
+  readonly style?: ChallengeStyleFilter;
+  readonly projection?: ChallengeProjectionFilter;
+  readonly durationSeconds?: RoundDurationSeconds;
+  readonly closeRule?: RoundCloseRule;
+};
+
 export function isChallengeStyle(value: unknown): value is ChallengeStyle {
   return typeof value === 'string' && (CHALLENGE_STYLES as readonly string[]).includes(value);
 }
@@ -38,9 +50,18 @@ export function isChallengeProjectionFilter(value: unknown): value is ChallengeP
   return value === 'any' || isChallengeProjection(value);
 }
 
+export function isRoundDurationSeconds(value: unknown): value is RoundDurationSeconds {
+  return value === null || value === 15 || value === 30 || value === 60;
+}
+
+export function isRoundCloseRule(value: unknown): value is RoundCloseRule {
+  return typeof value === 'string' && (ROUND_CLOSE_RULES as readonly string[]).includes(value);
+}
+
 export type Account = { readonly id: string; readonly label: string; readonly avatarUrl?: string };
 export type RoundPrompt = {
-  readonly roundId: string; readonly startsAt: string; readonly endsAt: string;
+  readonly roundId: string; readonly startsAt: string; readonly endsAt: string | null;
+  readonly closeRule: RoundCloseRule;
   readonly cubeEdges: Challenge['edges'];
   readonly referenceEdges: readonly { readonly points: Challenge['edges'][number]['points'] }[];
 };
@@ -57,6 +78,8 @@ export type RoomView = {
   readonly roomId: string; readonly hostId: string;
   readonly challengeStyle: ChallengeStyleFilter;
   readonly challengeProjection: ChallengeProjectionFilter;
+  readonly roundDurationSeconds: RoundDurationSeconds;
+  readonly roundCloseRule: RoundCloseRule;
   readonly members: readonly { readonly userId: string; readonly label: string; readonly ready: boolean; readonly connected: boolean }[];
   readonly prompt: RoundPrompt | null; readonly publication: Publication | null;
 };

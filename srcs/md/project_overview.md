@@ -1,6 +1,6 @@
 # Project Transcendence — Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=6 -->
+<!-- DOC_META: status=review version=7 -->
 <!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, protocols, deployment, or directory ownership. -->
 
 ## 1. Project vision
@@ -100,7 +100,8 @@ flowchart LR
 ### Protocol boundary
 
 - **HTTP** handles authentication, room creation/joining, host-controlled
-  challenge settings (`POST /rooms/:id/settings`), and final drawing submission
+  room settings (`POST /rooms/:id/settings` for challenge style, projection,
+  round timer, and close rule), and final drawing submission
   (`POST /rounds/:roundId/submission`).
 - **WebSocket** communicates room presence, ready state, round start/end
   (`RoundPrompt`), disconnect/reconnect, and result publication. It never
@@ -112,12 +113,16 @@ flowchart LR
 ## 3. Game flow
 
 1. A player chooses solo practice or creates/joins a multiplayer room.
-2. The host can select an approved challenge style and projection, or choose
-   Any for either filter. Settings changes clear all players' ready states.
+2. The host can select an approved challenge style and projection (or Any for
+   either filter), a round timer (`15s` / `30s` / `60s` / infinite), and a
+   close rule (`last_submission` when all participants submit or time expires,
+   or `first_submission` on the first accepted submission). Settings changes
+   clear all players' ready states.
 3. A multiplayer room starts only with 1–4 ready participants.
 4. The server selects a matching challenge, preferring one not previously played
-   in that room, then assigns every player a public round prompt and start/end
-   timestamp. It retains the full scoring challenge until result publication.
+   in that room, then assigns every player a public round prompt with start
+   timestamp, optional end timestamp, and close rule. It retains the full
+   scoring challenge until result publication.
 5. Each player freehand-draws the missing edges on their own canvas.
 6. The server freezes each accepted final drawing, then evaluates every
    participant's drawing together when the round closes.
