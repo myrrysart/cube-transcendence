@@ -3,7 +3,7 @@ import type { FinalDrawing, Point, Stroke } from '../../core/game-engine'
 import type { Publication, RoundPrompt } from '../../core/protocol'
 import { api } from './api'
 import { useLanguage } from './language/LanguageContext'
-import { edgeLabelKey } from './edgeLabel'
+import { edgeLabelKey, screenEdgeLabels } from './edgeLabel'
 
 export function RoundBoard({ prompt, publication, userId }: { prompt: RoundPrompt; publication: Publication | null; userId?: string }) {
   const { t } = useLanguage()
@@ -22,6 +22,7 @@ export function RoundBoard({ prompt, publication, userId }: { prompt: RoundPromp
   const finished = publication?.status === 'complete' ? publication : undefined
   const ownId = finished?.participants.find(p => p.userId === userId)?.participantId
   const player = finished?.result.players.find(p => p.participantId === ownId) ?? (!userId ? finished?.result.players[0] : undefined)
+  const edgeNames = finished ? screenEdgeLabels(finished.challenge) : {}
   const displayed = player?.drawing.strokes ?? strokes
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 250)
@@ -126,7 +127,7 @@ export function RoundBoard({ prompt, publication, userId }: { prompt: RoundPromp
                 <div className="result-coverage-list">
                   {result.feedback.targets.map(target => (
                     <div className="result-coverage-row" key={target.edgeId}>
-                      <span className="result-edge-name">{t(edgeLabelKey(target.edgeId))}</span>
+                      <span className="result-edge-name">{edgeNames[target.edgeId] ?? t(edgeLabelKey(target.edgeId))}</span>
                       <div className="result-coverage-track">
                         <span style={{ width: `${Math.round(target.coverage * 100)}%` }} />
                       </div>
