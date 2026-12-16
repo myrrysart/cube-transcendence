@@ -1,6 +1,6 @@
 # Project Transcendence — Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=5 -->
+<!-- DOC_META: status=review version=6 -->
 <!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, protocols, deployment, or directory ownership. -->
 
 ## 1. Project vision
@@ -99,8 +99,9 @@ flowchart LR
 
 ### Protocol boundary
 
-- **HTTP** handles authentication, room creation/joining, and final drawing
-  submission (`POST /rounds/:roundId/submission`).
+- **HTTP** handles authentication, room creation/joining, host-controlled
+  challenge settings (`POST /rooms/:id/settings`), and final drawing submission
+  (`POST /rounds/:roundId/submission`).
 - **WebSocket** communicates room presence, ready state, round start/end
   (`RoundPrompt`), disconnect/reconnect, and result publication. It never
   streams live drawing strokes.
@@ -111,13 +112,16 @@ flowchart LR
 ## 3. Game flow
 
 1. A player chooses solo practice or creates/joins a multiplayer room.
-2. A multiplayer room starts only with 1–4 ready participants.
-3. The server assigns every player a public round prompt and start/end
+2. The host can select an approved challenge style and projection, or choose
+   Any for either filter. Settings changes clear all players' ready states.
+3. A multiplayer room starts only with 1–4 ready participants.
+4. The server selects a matching challenge, preferring one not previously played
+   in that room, then assigns every player a public round prompt and start/end
    timestamp. It retains the full scoring challenge until result publication.
-4. Each player freehand-draws the missing edges on their own canvas.
-5. The server freezes each accepted final drawing, then evaluates every
+5. Each player freehand-draws the missing edges on their own canvas.
+6. The server freezes each accepted final drawing, then evaluates every
    participant's drawing together when the round closes.
-6. The result view shows every final drawing, score, rank, point feedback, and
+7. The result view shows every final drawing, score, rank, point feedback, and
    correct perspective guides.
 
 The server is authoritative for capacity, room membership, timestamps,
@@ -155,8 +159,10 @@ for developer regression tests. The Prisma migrations and account/room flow are 
 A Multiplayer screen now supports email/password registration, login/logout,
 rooms for 1–4 players, ready state, host-controlled start, synchronized prompts,
 and authenticated WebSocket snapshots/results with reconnect recovery. Accounts
-and room data are covered by a second additive migration. The current game uses
-one seeded challenge. The base setup/compose.yaml now starts the built frontend,
+and room data are covered by a second additive migration. The multiplayer game uses the approved challenge catalog, seeded alongside
+the development challenge. Hosts can filter rounds by challenge style and
+projection; previously played matching challenges are avoided until the pool
+has been exhausted. The base setup/compose.yaml now starts the built frontend,
 Caddy, API, scoring worker and PostgreSQL with one command, applying migrations
 and seed before the API starts. Only the frontend port is published; API/database
 ports are internal unless the optional host-development override is used.
