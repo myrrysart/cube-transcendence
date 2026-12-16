@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ThemeSelector } from './theme/ThemeSelector'
+import { LanguageSelector } from './language/LanguageSelector'
+import { useLanguage } from './language/LanguageContext'
 import type { Account } from '../../core/protocol'
 
 export type AppScreen = 'home' | 'practice' | 'creator' | 'protocol'
@@ -23,6 +25,7 @@ export function ModeNavigation({
   onProfile?: () => void
   onSignOut?: () => void
 }) {
+  const { t } = useLanguage()
   const accountMenuRef = useRef<HTMLDetailsElement>(null)
 
   useEffect(() => {
@@ -44,10 +47,10 @@ export function ModeNavigation({
   }, [])
 
   const modes: { id: AppScreen; label: string }[] = [
-    { id: 'home', label: 'Home' },
-    { id: 'practice', label: 'Solo practice' },
-    { id: 'creator', label: 'Creator studio' },
-    { id: 'protocol', label: 'Protocol inspector' },
+    { id: 'home', label: t('navHome') },
+    { id: 'practice', label: t('navPractice') },
+    { id: 'creator', label: t('navCreator') },
+    { id: 'protocol', label: t('navProtocol') },
   ]
 
   return (
@@ -70,8 +73,9 @@ export function ModeNavigation({
             </summary>
             <div className="account-menu-panel">
               <p className="account-menu-name">{account.label}</p>
-              <button type="button" onClick={onProfile}>My Profile</button>
-              <button type="button" className="account-signout" onClick={onSignOut}>Log Out</button>
+              <button type="button" onClick={onProfile}>{t('accountProfile')}</button>
+              <button type="button" className="account-signout" onClick={onSignOut}>{t('accountLogout')}</button>
+              <LanguageSelector />
             </div>
           </details>
         )}

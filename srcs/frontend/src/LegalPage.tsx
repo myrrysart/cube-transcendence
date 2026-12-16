@@ -1,13 +1,15 @@
 import privacy from '../../../docs/privacy-policy.md?raw'
 import terms from '../../../docs/terms-of-service.md?raw'
+import { useLanguage } from './language/LanguageContext'
 
 export function LegalPage({ page }: { readonly page: 'privacy' | 'terms' }) {
+  const { t } = useLanguage()
   const content = page === 'privacy' ? privacy : terms
   const blocks = content.replace(/<!--[\s\S]*?-->/g, '').trim().split(/\n\s*\n/)
 
   return <main className="legal-page">
-    <a href="/">← Back to the game</a>
-    <article aria-label={page === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}>
+    <a href="/">← {t("backToGame")}</a>
+    <article aria-label={page === "privacy" ? t("privacyPolicy") : t("termsOfService")}>
       {blocks.map((block, index) => {
         if (block.startsWith('# ')) return <h1 key={index}>{block.slice(2)}</h1>
         if (block.startsWith('## ')) return <h2 key={index}>{block.slice(3)}</h2>
