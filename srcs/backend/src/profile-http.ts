@@ -51,15 +51,44 @@ export class ProfileController {
     res.send(Buffer.from(user.avatar));
   }
 
+  @Get('profile/stats') async stats(@Req() req: Request) {
+    return this.profiles.stats(await this.account(req));
+  }
+
+  @Get('players/:id/stats') async playerStats(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {
+    const viewer = await this.account(req);
+    if (!(await this.profiles.canViewStats(viewer, id))) {
+      throw new ForbiddenException({ error: 'Statistics are available to friends only.' });
+    }
+    return this.profiles.stats(id);
+  }
+
   @Get('friends') async friends(@Req() req: Request) {
     return { players: await this.profiles.friends(await this.account(req)) };
   }
 
-  @Put('friends/:id') async addFriend(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {
+  @Post('friends/:id/request') async requestFriend(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {
     const userId = await this.account(req);
-    if (id.toLowerCase() === userId) throw new HttpException({ error: 'You cannot add yourself.' }, 400);
-    if (!(await this.profiles.add(userId, id))) throw new HttpException({ error: 'Player not found.' }, 404);
+    const result = await this.profiles.sendFriendRequest(userId, id);
+    if (result.status === 'invalid') throw new HttpException({ error: 'You cannot add yourself.' }, 400);
+    if (result.status === 'not_found') throw new HttpException({ error: 'Player not found.' }, 404);
+    return result;
+  }
+
+  @Get('notifications') async notifications(@Req() req: Request) {
+    return this.profiles.notifications(await this.account(req));
+  }
+
+  @Post('friend-requests/:id/accept') async acceptFriendRequest(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {
+    const userId = await this.account(req);
+    if (!(await this.profiles.acceptFriendRequest(userId, id))) throw new HttpException({ error: 'Friend request not found.' }, 404);
     return { players: await this.profiles.friends(userId) };
+  }
+
+  @Post('friend-requests/:id/decline') async declineFriendRequest(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {
+    const userId = await this.account(req);
+    if (!(await this.profiles.declineFriendRequest(userId, id))) throw new HttpException({ error: 'Friend request not found.' }, 404);
+    return { declined: true };
   }
 
   @Delete('friends/:id') async removeFriend(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: Request) {

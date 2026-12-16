@@ -122,19 +122,41 @@ test('player profiles, safe avatars and session-aware friends', { timeout: 30000
     assert.equal((await call(`/players/${alice.account.id}/avatar`, bob.cookie)).status, 404);
   });
 
-  await t.test('friends add/remove is idempotent, personal and rejects self/unknown IDs', async () => {
-    assert.equal((await call(`/friends/${alice.account.id}`, alice.cookie, 'PUT')).status, 400);
-    assert.equal((await call(`/friends/${alice.account.id.toUpperCase()}`, alice.cookie, 'PUT')).status, 400);
-    assert.equal((await call(`/friends/${randomUUID()}`, alice.cookie, 'PUT')).status, 404);
-    const added = await Promise.all([call(`/friends/${bob.account.id}`, alice.cookie, 'PUT'), call(`/friends/${bob.account.id}`, alice.cookie, 'PUT')]);
-    assert.ok(added.every(reply => reply.status === 200));
-    assert.equal((await list(alice)).players.length, 1); assert.equal((await list(bob)).players.length, 0);
+  await t.test('friend requests are idempotent, mutual on acceptance and removable', async () => {
+    assert.equal((await call(`/friends/${alice.account.id}/request`, alice.cookie, 'POST')).status, 400);
+    assert.equal((await call(`/friends/${randomUUID()}/request`, alice.cookie, 'POST')).status, 404);
+    const requests = await Promise.all([
+      call(`/friends/${bob.account.id}/request`, alice.cookie, 'POST'),
+      call(`/friends/${bob.account.id}/request`, alice.cookie, 'POST'),
+    ]);
+    assert.ok(requests.every(reply => reply.status === 201));
+    assert.equal((await list(alice)).players.length, 0);
+    assert.equal((await list(bob)).players.length, 0);
+    const notifications = await (await call('/notifications', bob.cookie)).json() as { friendRequests: { id: string }[] };
+    assert.equal(notifications.friendRequests.length, 1);
+    assert.equal((await call(`/friend-requests/${notifications.friendRequests[0].id}/accept`, bob.cookie, 'POST')).status, 201);
+    assert.equal((await list(alice)).players.length, 1);
+    assert.equal((await list(bob)).players.length, 1);
     assert.equal((await view(alice, bob.account.id)).isFriend, true);
+
+    assert.equal((await call('/profile/stats', bob.cookie)).status, 200);
+    assert.equal((await call(`/players/${bob.account.id}/stats`, alice.cookie)).status, 200);
+    assert.equal((await call(`/players/${bob.account.id}/stats`, carol.cookie)).status, 403);
+    assert.equal((await call(`/players/${randomUUID()}/stats`, alice.cookie)).status, 403);
+
     await call(`/friends/${bob.account.id}`, carol.cookie, 'DELETE');
     assert.equal((await list(alice)).players.length, 1);
+    await call(`/friends/${bob.account.id}`, alice.cookie, 'DELETE');
+    await call(`/friends/${bob.account.id}`, alice.cookie, 'DELETE');
+    assert.equal((await list(alice)).players.length, 0);
+    assert.equal((await list(bob)).players.length, 0);
   });
 
   await t.test('online status follows session heartbeat, expiry and logout across devices', async () => {
+    const request = await call(`/friends/${bob.account.id}/request`, alice.cookie, 'POST');
+    assert.equal(request.status, 201);
+    const notifications = await (await call('/notifications', bob.cookie)).json() as { friendRequests: { id: string }[] };
+    assert.equal((await call(`/friend-requests/${notifications.friendRequests[0].id}/accept`, bob.cookie, 'POST')).status, 201);
     assert.equal((await list(alice)).players[0].online, false);
     assert.equal((await call('/profile/presence', bob.cookie, 'POST')).status, 201);
     assert.equal((await list(alice)).players[0].online, true);
@@ -152,7 +174,6 @@ test('player profiles, safe avatars and session-aware friends', { timeout: 30000
     await db.session.updateMany({ where: { userId: bob.account.id }, data: { lastSeenAt: new Date(), expiresAt: new Date(Date.now() - 1) } });
     assert.equal((await list(alice)).players[0].online, false);
     assert.equal((await call('/profile/presence', `cube_session=${expired}`, 'POST')).status, 401);
-    await call(`/friends/${bob.account.id}`, alice.cookie, 'DELETE');
     await call(`/friends/${bob.account.id}`, alice.cookie, 'DELETE');
     assert.equal((await list(alice)).players.length, 0);
   });

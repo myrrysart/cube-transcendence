@@ -1,0 +1,857 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root,
+[data-theme="gta"] {
+  color-scheme: dark;
+  --background: #10091f;
+  --surface: #190f2b;
+  --surface-raised: #2b1940;
+  --foreground: #f8efff;
+  --muted: #a18aa9;
+  --border: #49305e;
+  --primary: #ff2d95;
+  --primary-foreground: #ffffff;
+  --secondary: #20ddf5;
+  --accent: #ff55ad;
+  --page-background:
+    radial-gradient(ellipse at 85% 0%, rgba(255, 45, 149, .10), transparent 38%),
+    radial-gradient(ellipse at 5% 100%, rgba(32, 221, 245, .07), transparent 35%),
+    var(--background);
+  --selection: rgba(255, 45, 149, .4);
+  --scrollbar-thumb: #70416e;
+  --font-sans: "Rajdhani", sans-serif;
+  --font-display: "Orbitron", sans-serif;
+}
+
+[data-theme="default"] {
+  color-scheme: light;
+  --background: #f4f6fb;
+  --surface: #ffffff;
+  --surface-raised: #e9edf5;
+  --foreground: #172033;
+  --muted: #64748b;
+  --border: #d7deea;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #0891b2;
+  --accent: #4f46e5;
+  --page-background: var(--background);
+  --selection: rgba(37, 99, 235, .2);
+  --scrollbar-thumb: #94a3b8;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #111318;
+  --surface: #1b1e26;
+  --surface-raised: #272b36;
+  --foreground: #f1f5f9;
+  --muted: #9ca3af;
+  --border: #373d49;
+  --primary: #8b5cf6;
+  --primary-foreground: #ffffff;
+  --secondary: #06b6d4;
+  --accent: #a78bfa;
+  --page-background: var(--background);
+  --selection: rgba(139, 92, 246, .3);
+  --scrollbar-thumb: #555b6b;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--page-background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-synthesis: none;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: .025em;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--foreground);
+}
+
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--surface);
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* Shared Vice City application header */
+.app-header {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  max-width: 1500px;
+  min-height: 82px;
+  margin: 0 auto;
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  background: rgba(16, 9, 31, .88);
+  border-bottom: 1px solid rgba(255, 45, 149, .28);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .22);
+  backdrop-filter: blur(16px);
+}
+
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 11px;
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.app-brand-mark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(255, 45, 149, .22), rgba(32, 221, 245, .12));
+  color: var(--secondary);
+  font-size: 21px;
+  box-shadow: 0 0 18px rgba(255, 45, 149, .18);
+}
+
+.app-brand-accent {
+  color: var(--primary);
+}
+
+.app-header .mode-nav {
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  overflow: visible;
+}
+
+.app-header .mode-link {
+  flex: 0 0 auto;
+  padding: 10px 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.app-header .mode-link:hover {
+  color: var(--secondary);
+  border-color: rgba(32, 221, 245, .25);
+  background: rgba(32, 221, 245, .06);
+}
+
+.app-header .mode-link.active {
+  color: #fff;
+  border-color: rgba(255, 45, 149, .45);
+  background: rgba(255, 45, 149, .12);
+  box-shadow: inset 0 -2px 0 var(--primary), 0 0 16px rgba(255, 45, 149, .10);
+}
+
+.app-header-actions {
+  flex: 0 0 auto;
+}
+
+.theme-selector {
+  min-height: 38px;
+  max-width: 130px;
+  padding: 7px 30px 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.theme-selector:focus {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 2px rgba(32, 221, 245, .14);
+}
+
+@media (max-width: 900px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 13px 20px;
+  }
+
+  .app-header .mode-nav {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+
+  .app-header-actions {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 12px 14px;
+  }
+
+  .app-brand {
+    font-size: 13px;
+  }
+
+  .app-brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .app-header .mode-link {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+}
+
+/* Restore the original themed Solo Practice, Creator and Protocol surfaces.
+   These rules intentionally override legacy fixed beige/green colours while
+   preserving component layout, geometry and interaction styles. */
+:root {
+  --panel-border: color-mix(in srgb, var(--primary) 24%, var(--border));
+  --panel-shadow: 0 16px 38px color-mix(in srgb, var(--background) 55%, transparent);
+  --canvas-background: color-mix(in srgb, var(--surface-raised) 82%, var(--background));
+  --canvas-border: color-mix(in srgb, var(--secondary) 28%, var(--border));
+  --canvas-grid-color: color-mix(in srgb, var(--secondary) 12%, transparent);
+  --reference-color: var(--secondary);
+  --player-color: var(--foreground);
+  --success-color: #35d69a;
+  --error-color: #ff6b86;
+  --control-background: var(--background);
+  --control-border: color-mix(in srgb, var(--primary) 24%, var(--border));
+}
+
+:root[data-theme="default"] {
+  --success-color: #16845b;
+  --error-color: #c2413b;
+}
+
+:root[data-theme="dark"] {
+  --success-color: #34d399;
+  --error-color: #fb7185;
+}
+
+:root[data-theme] body {
+  background: var(--page-background);
+  color: var(--foreground);
+}
+
+:root[data-theme] h1,
+:root[data-theme] h2,
+:root[data-theme] h3 {
+  color: var(--foreground);
+  font-family: var(--font-display);
+  letter-spacing: .025em;
+}
+
+:root[data-theme] .mode-nav {
+  border-color: var(--border);
+}
+
+:root[data-theme] .mode-link {
+  color: var(--muted);
+}
+
+:root[data-theme] .mode-link.active {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+:root[data-theme] .eyebrow,
+:root[data-theme] .section-line,
+:root[data-theme] .protocol-meta,
+:root[data-theme] .record-badge,
+:root[data-theme] .coordinate-badge {
+  color: var(--muted);
+}
+
+:root[data-theme] .record-badge,
+:root[data-theme] .coordinate-badge {
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+
+:root[data-theme] .lede,
+:root[data-theme] .helper,
+:root[data-theme] .keyboard-note,
+:root[data-theme] .legend span,
+:root[data-theme] .result-stats span,
+:root[data-theme] .practice-footer {
+  color: var(--muted);
+}
+
+:root[data-theme] .card,
+:root[data-theme] .protocol-panel {
+  color: var(--foreground);
+}
+
+:root[data-theme] .card {
+  background: var(--surface);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--panel-shadow);
+}
+
+:root[data-theme] .drawing-surface,
+:root[data-theme] .creator-canvas {
+  background: var(--canvas-background);
+  border: 1px solid var(--canvas-border);
+}
+
+:root[data-theme] .surface-grid {
+  fill: var(--canvas-background);
+}
+
+:root[data-theme] .reference-path,
+:root[data-theme] .creator-edge.role-reference {
+  stroke: var(--reference-color);
+}
+
+:root[data-theme] .answer-guide {
+  stroke: var(--reference-color);
+}
+
+:root[data-theme] .player-stroke {
+  stroke: var(--player-color);
+}
+
+:root[data-theme] .feedback-on {
+  stroke: var(--success-color);
+}
+
+:root[data-theme] .feedback-off {
+  stroke: var(--error-color);
+}
+
+:root[data-theme] .swatch.ref {
+  border-color: var(--reference-color);
+}
+
+:root[data-theme] .swatch.ink {
+  border-color: var(--player-color);
+}
+
+:root[data-theme] .swatch.good {
+  border-color: var(--success-color);
+}
+
+:root[data-theme] .swatch.bad {
+  border-color: var(--error-color);
+}
+
+:root[data-theme] .swatch.target,
+:root[data-theme] .creator-edge.role-target {
+  border-color: var(--primary);
+  stroke: var(--primary);
+}
+
+:root[data-theme] .creator-edge.role-hidden {
+  stroke: var(--muted);
+}
+
+:root[data-theme] .creator-edge-label {
+  stroke: var(--canvas-background);
+}
+
+:root[data-theme] .creator-edge-label.role-reference {
+  fill: var(--secondary);
+}
+
+:root[data-theme] .creator-edge-label.role-target {
+  fill: var(--primary);
+}
+
+:root[data-theme] .creator-edge-label.role-hidden {
+  fill: var(--muted);
+}
+
+:root[data-theme] .creator-preview-stage.invalid-cache,
+:root[data-theme] .creator-preview-stage.invalid-cache .creator-canvas {
+  background: color-mix(in srgb, var(--error-color) 12%, var(--surface));
+  border-color: var(--error-color);
+}
+
+:root[data-theme] .creator-invalid {
+  background: color-mix(in srgb, var(--error-color) 10%, var(--surface));
+  color: var(--error-color);
+}
+
+:root[data-theme] .creator-edge.role-hidden {
+  stroke: var(--muted);
+}
+
+:root[data-theme] .creator-field,
+:root[data-theme] .import-controls label,
+:root[data-theme] .protocol-label {
+  color: var(--muted);
+}
+
+:root[data-theme] .import-controls textarea,
+:root[data-theme] .creator-field input,
+:root[data-theme] .creator-field select,
+:root[data-theme] .role-row select,
+:root[data-theme] .protocol-payload,
+:root[data-theme] .profile-form textarea {
+  border-color: var(--control-border);
+  background: var(--control-background);
+  color: var(--foreground);
+}
+
+:root[data-theme] .import-controls textarea:focus-visible,
+:root[data-theme] .protocol-payload:focus-visible {
+  outline-color: var(--secondary);
+}
+
+:root[data-theme] .primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+:root[data-theme] .primary:hover {
+  background: color-mix(in srgb, var(--primary) 82%, var(--foreground));
+}
+
+:root[data-theme] .secondary {
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--foreground);
+}
+
+:root[data-theme] .secondary:hover {
+  border-color: var(--secondary);
+  background: color-mix(in srgb, var(--surface-raised) 82%, var(--secondary));
+}
+
+:root[data-theme] .secondary:disabled,
+:root[data-theme] .primary:disabled {
+  opacity: .45;
+}
+
+:root[data-theme] .action-row,
+:root[data-theme] .score-wrap,
+:root[data-theme] .result-stats,
+:root[data-theme] .target-feedback,
+:root[data-theme] .control-group,
+:root[data-theme] .practice-footer {
+  border-color: var(--border);
+}
+
+:root[data-theme] .score-label,
+:root[data-theme] .result-stats span {
+  color: var(--muted);
+}
+
+:root[data-theme] .score-wrap strong {
+  color: var(--primary);
+  font-family: var(--font-display);
+}
+
+:root[data-theme] .result-state,
+:root[data-theme] .target-status.meets {
+  color: var(--success-color);
+}
+
+:root[data-theme] .target-feedback h3,
+:root[data-theme] .control-group h3 {
+  color: var(--secondary);
+}
+
+:root[data-theme] .target-feedback li {
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+:root[data-theme] .target-feedback li strong {
+  color: var(--foreground);
+}
+
+:root[data-theme] .target-status,
+:root[data-theme] .import-error {
+  color: var(--error-color);
+}
+
+:root[data-theme] .text-button {
+  color: var(--primary);
+}
+
+:root[data-theme] .empty-mark {
+  color: var(--secondary);
+}
+
+:root[data-theme] .status-dot {
+  background: var(--primary);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+:root[data-theme] .status-dot.ready {
+  background: var(--success-color);
+}
+
+:root[data-theme] .role-menu {
+  border-color: var(--border);
+  background: var(--surface);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--background) 65%, transparent);
+}
+
+:root[data-theme] .role-menu .role-hidden {
+  background: var(--muted);
+}
+
+:root[data-theme] .role-menu .role-reference {
+  background: var(--secondary);
+  color: var(--background);
+}
+
+:root[data-theme] .role-menu .role-target {
+  background: var(--primary);
+}
+
+:root[data-theme] .nesting-chain {
+  color: var(--secondary);
+}
+
+:root[data-theme] .nesting-chain span {
+  border-color: var(--border);
+  background: var(--surface-raised);
+  color: var(--foreground);
+}
+
+:root[data-theme] .nesting-chain b,
+:root[data-theme] .protocol-panel h2 span {
+  color: var(--primary);
+}
+
+:root[data-theme] .protocol-doc {
+  background: color-mix(in srgb, var(--success-color) 14%, var(--surface));
+  color: var(--success-color);
+}
+
+:root[data-theme] .protocol-illustrative {
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  color: var(--primary);
+}
+
+:root[data-theme] .legal-footer {
+  border-color: var(--border);
+}
+
+:root[data-theme] .legal-footer a,
+:root[data-theme] .legal-page a,
+:root[data-theme] .profile-link {
+  color: var(--secondary);
+}
+
+:root[data-theme] .legal-footer a:focus-visible,
+:root[data-theme] .legal-page a:focus-visible,
+:root[data-theme] .profile-link:focus-visible {
+  outline-color: var(--primary);
+}
+
+:root[data-theme] .chat-log {
+  border-color: var(--border);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+:root[data-theme] .chat-message {
+  border-color: var(--border);
+}
+
+:root[data-theme] .chat-message time {
+  color: var(--muted);
+}
+
+:root[data-theme] .friend-list li {
+  border-color: var(--border);
+}
+
+:root[data-theme] .player-avatar,
+:root[data-theme] .friend-avatar {
+  background: var(--surface-raised);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme] .card,
+  :root[data-theme] .drawing-surface,
+  :root[data-theme] .creator-canvas,
+  :root[data-theme] .primary,
+  :root[data-theme] .secondary {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+}
+
+
+/* Header controls: theme selector immediately left of the account avatar. */
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.account-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.account-menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--border));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface-raised));
+  cursor: pointer;
+  list-style: none;
+}
+
+.account-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-menu > summary:hover,
+.account-menu[open] > summary {
+  border-color: var(--primary);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.account-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--primary) 65%, var(--border));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 20%, var(--surface-raised));
+  color: var(--foreground);
+  font-family: var(--font-display), sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.account-menu-label {
+  display: none;
+}
+
+.account-menu-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 100;
+  display: grid;
+  gap: 6px;
+  width: 190px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  box-shadow: 0 14px 36px #0008;
+}
+
+.account-menu-name {
+  margin: 0 0 5px;
+  padding: 3px 6px 9px;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.account-menu-panel button {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-menu-panel button:hover {
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.account-menu-panel .account-signout {
+  color: #ff79a9;
+}
+
+/* Active multiplayer challenge header */
+.multiplayer-game-view {
+  width: min(1440px, 100%);
+  margin: 0 auto;
+  padding: 22px clamp(14px, 3vw, 36px) 36px;
+}
+
+.multiplayer-game-view-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 76px;
+  margin-bottom: 22px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: 12px;
+  background:
+    linear-gradient(110deg,
+      color-mix(in srgb, var(--primary) 10%, var(--surface)),
+      var(--surface) 48%,
+      color-mix(in srgb, var(--secondary) 9%, var(--surface)));
+  box-shadow:
+    0 10px 32px color-mix(in srgb, var(--background) 55%, transparent),
+    0 0 22px color-mix(in srgb, var(--primary) 9%, transparent);
+}
+
+.multiplayer-game-view-header > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.multiplayer-game-view-header > button:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--primary) 24%, transparent);
+}
+
+.multiplayer-game-view-header > button:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+.multiplayer-game-view-header > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.multiplayer-game-view-header > span::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--secondary);
+  box-shadow: 0 0 12px var(--secondary);
+  content: "";
+}
+
+@media (max-width: 560px) {
+  .multiplayer-game-view-header {
+    align-items: stretch;
+    flex-direction: column-reverse;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .multiplayer-game-view-header > span {
+    font-size: 10px;
+    text-align: left;
+  }
+
+  .multiplayer-game-view-header > button {
+    width: 100%;
+  }
+}

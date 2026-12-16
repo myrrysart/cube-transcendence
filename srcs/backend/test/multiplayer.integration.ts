@@ -107,7 +107,7 @@ test('accounts, four-player rooms and authenticated live result recovery', { tim
     await waitFor(() => feeds.every(feed => !!feed.state.last?.prompt));
     for (const feed of feeds) {
       assert.deepEqual(feed.state.last!.prompt, feeds[0].state.last!.prompt);
-      assert.deepEqual(Object.keys(feed.state.last!.prompt!).sort(), ['endsAt', 'referenceEdges', 'roundId', 'startsAt']);
+      assert.deepEqual(Object.keys(feed.state.last!.prompt!).sort(), ['cubeEdges', 'endsAt', 'referenceEdges', 'roundId', 'startsAt']);
       assert.equal(feed.state.last!.publication?.status, 'pending');
     }
   });

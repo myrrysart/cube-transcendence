@@ -12,7 +12,7 @@ export function validateCredentials(value: unknown, signup: boolean): Credential
   const keys = signup ? ['email', 'password', 'label'] : ['email', 'password'];
   if (Object.keys(body).length !== keys.length || Object.keys(body).some(key => !keys.includes(key))) return null;
   if (typeof body.email !== 'string' || body.email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(body.email)) return null;
-  if (typeof body.password !== 'string' || body.password.length < 15 || body.password.length > 128) return null;
+  if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128) return null;
   if (signup && (typeof body.label !== 'string' || !/^[\p{L}\p{N} _-]{2,32}$/u.test(body.label.trim()))) return null;
   return { email: body.email.trim().toLowerCase(), password: body.password, ...(signup ? { label: (body.label as string).trim() } : {}) };
 }

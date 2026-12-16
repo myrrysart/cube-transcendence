@@ -23,6 +23,10 @@ model User {
   createdAt    DateTime           @default(now()) @db.Timestamptz(3)
   sessions     Session[]
   participants RoundParticipant[]
+  sentFriendRequests FriendRequest[] @relation("FriendRequestSender")
+  receivedFriendRequests FriendRequest[] @relation("FriendRequestRecipient")
+  sentRoomInvitations RoomInvitation[] @relation("RoomInvitationSender")
+  receivedRoomInvitations RoomInvitation[] @relation("RoomInvitationRecipient")
 }
 
 model Session {
@@ -114,6 +118,7 @@ model Room {
   members       RoomParticipant[]
   rounds        Round[]           @relation("RoomRounds")
   activeRound   Round?            @relation("ActiveRound", fields: [activeRoundId], references: [id], onDelete: SetNull)
+  invitations   RoomInvitation[]
 }
 
 model RoomParticipant {
@@ -149,4 +154,33 @@ model RoomMessage {
 
   @@index([roomId, createdAt, id])
   @@index([roomId, authorId, createdAt])
+}
+
+
+model FriendRequest {
+  id          String   @id @default(uuid()) @db.Uuid
+  senderId    String   @db.Uuid
+  recipientId String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  sender      User     @relation("FriendRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User     @relation("FriendRequestRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, recipientId])
+  @@index([recipientId, createdAt])
+}
+
+model RoomInvitation {
+  id          String   @id @default(uuid()) @db.Uuid
+  roomId      String   @db.Uuid
+  senderId    String   @db.Uuid
+  recipientId String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  acceptedAt  DateTime? @db.Timestamptz(3)
+  declinedAt  DateTime? @db.Timestamptz(3)
+  room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender      User     @relation("RoomInvitationSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User     @relation("RoomInvitationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, recipientId])
+  @@index([recipientId, createdAt])
 }

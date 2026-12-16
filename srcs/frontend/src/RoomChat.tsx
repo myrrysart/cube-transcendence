@@ -17,8 +17,7 @@ export function RoomChat({ roomId, messages, connected, onProfile }: {
     if (log.current && nearBottom.current) log.current.scrollTop = log.current.scrollHeight
   }, [latest])
 
-  const send = async (event: React.FormEvent) => {
-    event.preventDefault()
+  const send = async () => {
     if (busy || !connected) return
     const message = text.trim()
     if (!message || message.length > 500) { setError('Write a message of 1–500 characters.'); return }
@@ -36,9 +35,14 @@ export function RoomChat({ roomId, messages, connected, onProfile }: {
       {messages.length === 0 && <p>No messages yet. Say hello!</p>}
       {messages.map(message => <article className="chat-message" key={message.id}><header><button type="button" className="profile-link" onClick={() => onProfile(message.authorId)}>{message.label}</button><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></header><p>{message.text}</p></article>)}
     </div>
-    <form className="profile-form" onSubmit={event => { void send(event) }}>
-      <label className="creator-field" htmlFor="chat-message">Message<textarea id="chat-message" rows={2} maxLength={500} value={text} disabled={busy} onChange={event => setText(event.target.value)} aria-describedby="chat-help" /></label>
-      <p className="helper" id="chat-help">{text.length}/500 · {connected ? 'Enter adds a new line. Use Send message to post.' : 'Reconnecting… Your draft is kept.'}</p>
+    <form className="profile-form" onSubmit={event => { event.preventDefault(); void send() }}>
+      <label className="creator-field" htmlFor="chat-message">Message<textarea id="chat-message" rows={2} maxLength={500} value={text} disabled={busy} onChange={event => setText(event.target.value)} onKeyDown={event => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+          event.preventDefault()
+          void send()
+        }
+      }} aria-describedby="chat-help" /></label>
+      <p className="helper chat-help" id="chat-help">{text.length}/500 · {connected ? 'Enter to send · Shift + Enter for a new line.' : 'Reconnecting… Your draft is kept.'}</p>
       <button className="primary" disabled={busy || !connected || !text.trim()}>{busy ? 'Sending…' : 'Send message'}</button>
     </form>
     {error && <p className="import-error" role="alert">{error}</p>}

@@ -27,6 +27,66 @@ export class Rooms {
     return this.view(roomId, userId);
   }
 
+  async invite(roomId: string, senderId: string, recipientId: string): Promise<Outcome<{ readonly invited: true }>> {
+    if (senderId === recipientId) return { ok: false, error: 'not_found' };
+    return this.db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "Room" WHERE id = ${roomId}::uuid FOR UPDATE`;
+      const room = await tx.room.findUnique({
+        where: { id: roomId },
+        include: { members: true, activeRound: { include: { result: true } } },
+      });
+      if (!room || !room.members.some(member => member.userId === senderId)) return { ok: false, error: 'not_found' };
+      if (room.activeRound && !room.activeRound.result) return { ok: false, error: 'closed' };
+      if (room.members.length >= 4 || room.members.some(member => member.userId === recipientId)) return { ok: false, error: 'full' };
+
+      const [target, friendship] = await Promise.all([
+        tx.user.findFirst({ where: { id: recipientId, email: { not: null } }, select: { id: true } }),
+        tx.friend.findFirst({ where: { OR: [
+          { userId: senderId, friendId: recipientId },
+          { userId: recipientId, friendId: senderId },
+        ] }, select: { userId: true } }),
+      ]);
+      if (!target || !friendship) return { ok: false, error: 'not_found' };
+
+      await tx.roomInvitation.upsert({
+        where: { roomId_recipientId: { roomId, recipientId } },
+        create: { roomId, senderId, recipientId },
+        update: { senderId, createdAt: new Date(), acceptedAt: null, declinedAt: null },
+      });
+      return { ok: true, data: { invited: true } };
+    });
+  }
+
+  async acceptInvitation(invitationId: string, userId: string): Promise<Outcome<RoomView>> {
+    const roomId = await this.db.$transaction(async tx => {
+      const invitation = await tx.roomInvitation.findFirst({
+        where: { id: invitationId, recipientId: userId, acceptedAt: null, declinedAt: null },
+        select: { roomId: true },
+      });
+      if (!invitation) return null;
+      await tx.$queryRaw`SELECT id FROM "Room" WHERE id = ${invitation.roomId}::uuid FOR UPDATE`;
+      const room = await tx.room.findUnique({
+        where: { id: invitation.roomId },
+        include: { members: true, activeRound: { include: { result: true } } },
+      });
+      if (!room || (room.activeRound && !room.activeRound.result) || room.members.length >= 4 ||
+          room.members.some(member => member.userId === userId)) return null;
+      await tx.roomParticipant.create({ data: { roomId: room.id, userId } });
+      await tx.roomInvitation.update({ where: { id: invitationId }, data: { acceptedAt: new Date() } });
+      return room.id;
+    });
+    if (!roomId) return { ok: false, error: 'closed' };
+    return this.view(roomId, userId);
+  }
+
+  async declineInvitation(invitationId: string, userId: string): Promise<boolean> {
+    const result = await this.db.roomInvitation.updateMany({
+      where: { id: invitationId, recipientId: userId, acceptedAt: null, declinedAt: null },
+      data: { declinedAt: new Date() },
+    });
+    return result.count > 0;
+  }
+
   async ready(roomId: string, userId: string, ready: boolean): Promise<Outcome<RoomView>> {
     const updated: Outcome<null> = await this.db.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM "Room" WHERE id = ${roomId}::uuid FOR UPDATE`;
