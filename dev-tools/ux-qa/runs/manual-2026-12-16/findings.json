@@ -1,0 +1,22 @@
+[
+  {
+    "id": "F-mxqi10yl",
+    "createdAt": "2026-12-16T19:03:48.765Z",
+    "player": "human",
+    "url": "https://localhost:8443/",
+    "title": "Cube Challenge",
+    "reportedSeverity": "cosmetic",
+    "steps": "play challenge, draw nothing",
+    "expected": "get just reference lines and target drawing ghost lines behind the reference face.",
+    "actual": "get blue lines as the target lines, that overlap with the reference face lines",
+    "screenshots": [
+      "F-mxqi10yl.png"
+    ],
+    "events": [],
+    "status": "new",
+    "route": "untriaged",
+    "notes": "",
+    "tags": [],
+    "annotations": []
+  }
+]

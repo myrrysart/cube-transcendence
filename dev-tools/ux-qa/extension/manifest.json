@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "CubeArena Bug Studio Capture",
+  "version": "1.0.0",
+  "description": "Press Ctrl+Shift+U (Cmd+Shift+U on macOS) to capture a screenshot and open the Bug Studio Editor.",
+  "permissions": ["activeTab", "tabs"],
+  "host_permissions": ["http://127.0.0.1:4177/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Capture QA Finding (Ctrl+Shift+U)"
+  },
+  "commands": {
+    "capture-finding": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+U",
+        "mac": "Command+Shift+U"
+      },
+      "description": "Capture screenshot and open Bug Studio Editor"
+    }
+  }
+}

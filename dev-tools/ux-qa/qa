@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ -n "${QA_GOINFRE_DIR:-}" ]]; then
+  QA_CACHE_DIR="$QA_GOINFRE_DIR"
+elif [[ -d "/goinfre/${USER}" ]]; then
+  QA_CACHE_DIR="/goinfre/${USER}/transcendence-ux-qa"
+else
+  QA_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/transcendence-ux-qa"
+fi
+
+export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$QA_CACHE_DIR/browsers}"
+export NODE_PATH="${QA_CACHE_DIR}/node_modules${NODE_PATH:+:$NODE_PATH}"
+export QA_ROOT="$SCRIPT_DIR"
+export QA_REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+if command -v bun >/dev/null 2>&1; then
+  exec bun "$SCRIPT_DIR/cli.ts" "$@"
+else
+  exec node "$SCRIPT_DIR/cli.ts" "$@"
+fi
