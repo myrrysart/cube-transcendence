@@ -1,0 +1,32 @@
+{
+  "runId": "20261216-175838",
+  "startedAt": "2026-12-16T15:58:38.724Z",
+  "baseUrl": "https://localhost:8443",
+  "mission": "06-canvas-and-a11y",
+  "accounts": [
+    {
+      "player": "alice",
+      "email": "qa-20261216-175838-alice@qa.local",
+      "password": "QaPass!20261216-175838",
+      "label": "QA Alice"
+    },
+    {
+      "player": "bob",
+      "email": "qa-20261216-175838-bob@qa.local",
+      "password": "QaPass!20261216-175838",
+      "label": "QA Bob"
+    },
+    {
+      "player": "charlie",
+      "email": "qa-20261216-175838-charlie@qa.local",
+      "password": "QaPass!20261216-175838",
+      "label": "QA Charlie"
+    },
+    {
+      "player": "dave",
+      "email": "qa-20261216-175838-dave@qa.local",
+      "password": "QaPass!20261216-175838",
+      "label": "QA Dave"
+    }
+  ]
+}

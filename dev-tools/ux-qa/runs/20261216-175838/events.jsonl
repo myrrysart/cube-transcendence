@@ -1,0 +1,11 @@
+{"ts":"2026-12-16T15:59:06.533Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T15:59:06.536Z","player":"alice","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T15:59:50.852Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=40f4aa59-d495-44d7-b269-dce456f25b09"}
+{"ts":"2026-12-16T16:00:05.234Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T16:00:05.235Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T16:00:05.252Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T16:00:05.253Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T16:00:05.736Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=40f4aa59-d495-44d7-b269-dce456f25b09"}
+{"ts":"2026-12-16T16:03:39.962Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=40f4aa59-d495-44d7-b269-dce456f25b09"}
+{"ts":"2026-12-16T16:05:10.022Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=40f4aa59-d495-44d7-b269-dce456f25b09"}
+{"ts":"2026-12-16T16:06:02.971Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=40f4aa59-d495-44d7-b269-dce456f25b09"}

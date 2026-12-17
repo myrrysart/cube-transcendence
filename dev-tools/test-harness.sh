@@ -113,6 +113,7 @@ human_registry() { bump_contract; printf '\n<!-- HUMAN_CHECK: MISSING_OWNER — 
 duplicate_meta() { bump_contract; printf '\n<!-- DOC_META: status=ready version=3 -->\n' >> srcs/md/contract.md; git add srcs/md/contract.md; reject MALFORMED_MARKER; }
 fenced_examples() { bump_contract; printf '\n```markdown\n<!-- DOC_META: status=ready version=99 -->\n<!-- UNKNOWN_MARKER: just an example. -->\n```\n' >> srcs/md/contract.md; git add srcs/md/contract.md; record; check; }
 missing_contract_meta() { printf '# Contract with missing metadata\n' > srcs/md/contract.md; git add srcs/md/contract.md; reject MISSING_DOC_META; }
+ux_qa_runs_exempt() { mkdir -p dev-tools/ux-qa/runs/20261217-000000; printf '{"ok":true}\n' > dev-tools/ux-qa/runs/20261217-000000/meta.json; printf '# Notes\n' > dev-tools/ux-qa/runs/20261217-000000/notes.md; git add dev-tools/ux-qa/runs; check; }
 run 'unchanged repository and active hook' unchanged
 run 'unrecorded source edit is rejected' stale_blob
 run 'recorded implementation change commits' recorded_change
@@ -150,4 +151,5 @@ run 'human verification markers require registry entries' human_registry
 run 'duplicate document metadata is rejected' duplicate_meta
 run 'fenced metadata examples do not change the contract version' fenced_examples
 run 'contracts cannot lose their document metadata' missing_contract_meta
+run 'UX-QA run outputs are exempt from registry and doc metadata' ux_qa_runs_exempt
 printf 'PASS: %s harness integration scenarios.\n' "$count"

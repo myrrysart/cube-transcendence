@@ -1,0 +1,248 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-16T14:38:32.010Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Results screen shows raw internal keys (x:0:0, x:0:1) in score breakdown",
+    "reportedSeverity": "ux",
+    "steps": "1. Complete a multiplayer round (Infinite + Last Submission or First Submission). 2. Inspect the Final Standings / Player results cards on the results screen.",
+    "expected": "Each score breakdown bar displays a human-readable metric or axis/face label (e.g. 'Depth edges', 'Back face').",
+    "actual": "Breakdown bars display raw internal keys 'x:0:0' and 'x:0:1' (see 003-alice-results-round1.png and 004-alice-results-round2.png).",
+    "screenshots": [
+      "003-alice-results-round1.png",
+      "004-alice-results-round2.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T14:32:55.541Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T14:32:55.545Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T14:34:21.686Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=dc9253d2-78ef-4148-9362-4400fac896e0"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "RoundBoard.tsx renders target.edgeId verbatim from EnginePlayerResult.feedback.targets. The game engine compiler (srcs/core/game-engine/index.ts:21) and seeded challenge (srcs/backend/src/seed.ts:12,26) use fixed internal coordinate IDs (x:0:0, x:0:1, etc.) for stable authoring references, so those internal keys leak directly into the player-facing results breakdown.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:125-133",
+        "srcs/backend/src/seed.ts:12-26",
+        "srcs/core/game-engine/index.ts:21"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "Format target labels in RoundBoard.tsx (e.g. 'Target 1', 'Target 2' or human-readable axis labels) while keeping target.edgeId as the React key and preserving the engine's fixed edgeId contract.",
+      "diagnosedAt": "2026-12-16T14:41:39.821Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "004-alice-results-round2.png",
+        "kind": "box",
+        "x": 0.102,
+        "y": 0.315,
+        "w": 0.055,
+        "h": 0.04,
+        "color": "#fbbf24",
+        "label": "Raw internal edge IDs"
+      }
+    ]
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-16T14:38:32.159Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Combined comparison SVG shows cyan-blue strokes matching non-submitting player's color",
+    "reportedSeverity": "medium",
+    "steps": "1. Start Round 2 with Timer=Infinite and Close round on=First submission. 2. Draw cube-rough and submit as alice before bob submits. 3. View Combined comparison SVG on the results screen (004-alice-results-round2.png).",
+    "expected": "Only the target reference (green front face + dashed back edges) and submitting players' drawings (QA Alice in purple) should appear; Bot bob (0%, did not submit) should have no strokes rendered in his player color.",
+    "actual": "Two solid cyan-blue line segments (matching Bot bob's legend/card color) are rendered on the cube in Combined comparison even though Bot bob never submitted and scored 0%.",
+    "screenshots": [
+      "004-alice-results-round2.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T14:32:55.541Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T14:32:55.545Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T14:34:21.686Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=dc9253d2-78ef-4148-9362-4400fac896e0"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "Bot bob genuinely submitted zero strokes (strokes: []). The two solid cyan-blue segments in Combined comparison are actually the challenge's target edges (x:0:0, x:0:1). RoundBoard.tsx:149 strokes edge.role === 'target' in solid #38bdf8 — the exact same hex color used for rank #2's player palette slot (RoundBoard.tsx:108,151,179) — while applying strokeDasharray only to edge.role === 'hidden' (#94a3b8), contradicting line 146 ('Dashed lines show the correct target') and making target edges indistinguishable from Player #2's strokes.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:108",
+        "srcs/frontend/src/RoundBoard.tsx:146-152",
+        "srcs/frontend/src/RoundBoard.tsx:176-182"
+      ],
+      "contractRef": "srcs/md/project_overview.md,srcs/md/game-engine-api.md",
+      "suggestedFix": "In RoundBoard.tsx:146-182, render edge.role === 'target' as dashed lines in a guide color not present in the 4-player palette (e.g. dashed #17775c or #0f172a) matching the 'Dashed lines show the correct target' caption, visually separate hidden edges (faint dotted or omitted), and add reference/target swatches to .results-legend.",
+      "diagnosedAt": "2026-12-16T14:41:40.089Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "004-alice-results-round2.png",
+        "kind": "circle",
+        "x": 0.425,
+        "y": 0.728,
+        "w": 0.055,
+        "h": 0.042,
+        "color": "#ff3b8d",
+        "label": "Target edge = Player #2 cyan"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "004-alice-results-round2.png",
+        "kind": "arrow",
+        "x": 0.25,
+        "y": 0.68,
+        "x2": 0.405,
+        "y2": 0.65,
+        "color": "#38bdf8",
+        "label": "Solid cyan, not dashed"
+      }
+    ]
+  },
+  {
+    "id": "F-003",
+    "createdAt": "2026-12-16T14:38:32.308Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Non-submitting player labeled 'Timed out' when Infinite round closes on first submission",
+    "reportedSeverity": "ux",
+    "steps": "1. Set Round timer=Infinite and Close round on=First submission. 2. Start round with alice and bob. 3. Submit as alice before bob submits.",
+    "expected": "Non-submitting player card indicates they did not submit before the round closed (e.g. 'Did not submit' or 'Closed on first submission').",
+    "actual": "Bot bob's result card displays 'Timed out' even though the round timer was set to Infinite and closed due to first submission.",
+    "screenshots": [
+      "004-alice-results-round2.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T14:32:55.541Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T14:32:55.545Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T14:34:21.686Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=dc9253d2-78ef-4148-9362-4400fac896e0"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "srcs/backend/src/rounds.ts:74 unconditionally computes timedOut: !p.submission without checking whether the round actually closed by timer expiration (endsAt !== null) versus early closure via closeRule === 'first_submission' (including infinite rounds where endsAt === null), conflicting with game-engine-api.md's rule that timed_out derives from the server clock and challenge rules. RoundBoard.tsx:123 then renders literal 'Timed out' whenever participant.timedOut is true. Note: srcs/backend/test/multiplayer.integration.ts:165 currently asserts timedOut === true for non-submitters in an infinite first_submission round.",
+      "files": [
+        "srcs/backend/src/rounds.ts:74",
+        "srcs/frontend/src/RoundBoard.tsx:123",
+        "srcs/backend/test/multiplayer.integration.ts:165"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "Subtractive UI fix: in RoundBoard.tsx:123, display 'Did not submit' when prompt.endsAt === null || prompt.closeRule === 'first_submission' and 'Timed out' only when a timed round expires. Deeper semantic fix: in rounds.ts:74, set timedOut true only when !p.submission && round.endsAt !== null && (round.closedAt === null || round.closedAt >= round.endsAt), or expose submitted vs timedOut and update multiplayer.integration.ts:165 and RoundBoard.tsx:123.",
+      "diagnosedAt": "2026-12-16T14:41:40.365Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "004-alice-results-round2.png",
+        "kind": "box",
+        "x": 0.104,
+        "y": 0.397,
+        "w": 0.055,
+        "h": 0.022,
+        "color": "#ff3b8d",
+        "label": "Timed out in Infinite mode"
+      }
+    ]
+  },
+  {
+    "id": "F-004",
+    "createdAt": "2026-12-16T14:38:32.458Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Unauthenticated initial page load emits HTTP 401 and console errors",
+    "reportedSeverity": "low",
+    "steps": "1. Open https://localhost:8443/ in a fresh unauthenticated session (observed for both alice and bob). 2. Check browser console and network logs.",
+    "expected": "Checking auth/session status on initial load should not produce console errors or failed 401 requests (or auth state should be handled cleanly without console errors).",
+    "actual": "Browser logs '[error] Failed to load resource: the server responded with a status of 401 ()' and HTTP 401 on GET /api/profile (and GET /api/auth/me for bob).",
+    "screenshots": [],
+    "events": [
+      {
+        "ts": "2026-12-16T14:32:55.541Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T14:32:55.545Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T14:34:21.686Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=dc9253d2-78ef-4148-9362-4400fac896e0"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "false_positive",
+      "severity": "low",
+      "rootCause": "GET /api/profile (Multiplayer.tsx:247) returning HTTP 401 when unauthenticated is intentional, contract-required behavior (player-profiles.md:17-18; profile.integration.ts:58): because the session cookie is HttpOnly, the browser must probe the server to check session state, and Chromium automatically logs 4xx fetch responses as console resource errors while the app cleanly handles the 401 and renders LoginScreen. Separately, GET /api/auth/me returning 401 for bob originated from the QA bot harness (.scratch/ux-qa/bots.ts:124), not the frontend.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:244-264",
+        "srcs/backend/src/profile-http.ts:12-15",
+        "srcs/backend/src/profile-http.ts:105-111",
+        "srcs/backend/test/profile.integration.ts:58"
+      ],
+      "contractRef": "srcs/md/player-profiles.md,srcs/md/backend-contribution.md",
+      "suggestedFix": "No code change needed; keep GET /api/profile returning 401 when unauthenticated to preserve contract compliance and avoid adding speculative endpoints. In QA runs, treat expected initial unauthenticated 401 session-restore probes as benign.",
+      "diagnosedAt": "2026-12-16T14:41:40.656Z"
+    }
+  }
+]

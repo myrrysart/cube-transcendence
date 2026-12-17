@@ -1,0 +1,586 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-16T15:50:44.354Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "No offline/reconnecting indicator mid-round and Room chat Send remains enabled while offline",
+    "reportedSeverity": "medium",
+    "steps": "1. Start a multiplayer round with Timer=Infinite and bob in the room. 2. Draw cube-rough and type 'Draft while offline' into Room chat. 3. Set browser network offline and wait 3s.",
+    "expected": "The round view displays a clear disconnected/reconnecting status banner or badge, and network-dependent actions like Room chat 'Send message' indicate offline state or disable.",
+    "actual": "No offline or reconnecting indicator appears anywhere in the UI despite repeated ERR_INTERNET_DISCONNECTED errors every 3s. 'Send message' remains enabled; only clicking it triggers an alert ('Cannot reach the server. Check your connection and try again.'). Drawn strokes and the chat draft are preserved.",
+    "screenshots": [
+      "001-alice-offline-midround.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T15:48:34.555Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:48:34.557Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:49:12.603Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d1a2df05-f980-47a4-9b76-4c31451e5b91"
+      },
+      {
+        "ts": "2026-12-16T15:50:12.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:15.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:18.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:21.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:24.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:24.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:24.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:27.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:27.491Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:30.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:33.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:36.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:39.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:39.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:39.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:42.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "contract_violation",
+      "severity": "medium",
+      "rootCause": "Multiplayer.tsx tracks connection state solely via WebSocket lifecycle callbacks (onopen/onclose, lines 285-314) and ignores browser navigator.onLine / window offline and online events. When browser networking drops offline, Chromium keeps an already-open WebSocket half-open without firing onclose immediately (while backend Realtime.tick only detects dead sockets via a 10s ping/pong cycle in srcs/backend/src/realtime.ts:153-161, and the offline client never receives the server's TCP termination). As a result, connection stays 'Connected', RoomChat receives connected=true (Multiplayer.tsx:627) instead of disabling Send and showing 'Reconnecting… Your draft is kept.' (RoomChat.tsx:45-46), directly violating srcs/md/room-chat.md ('The UI disables sending while disconnected'). In addition, the active-round header (.multiplayer-game-view-header, Multiplayer.tsx:609-614) never renders connection status at all (unlike the lobby at Multiplayer.tsx:711).",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:270-330",
+        "srcs/frontend/src/Multiplayer.tsx:609-629",
+        "srcs/frontend/src/RoomChat.tsx:45-46",
+        "srcs/backend/src/realtime.ts:153-161"
+      ],
+      "contractRef": "srcs/md/room-chat.md",
+      "suggestedFix": "In Multiplayer.tsx, listen to window 'offline' and 'online' events inside the room WebSocket effect (and initialize from navigator.onLine): on 'offline', immediately close/pause the socket and set connection to 'Disconnected' (or 'Reconnecting…') so RoomChat receives connected=false and disables Send; on 'online', immediately reconnect. Also render a compact connection status badge in .multiplayer-game-view-header (Multiplayer.tsx:609-614) whenever connection !== 'Connected', reusing the existing connection state.",
+      "diagnosedAt": "2026-12-16T15:55:43.603Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "001-alice-offline-midround.png",
+        "kind": "box",
+        "x": 0.715,
+        "y": 0.335,
+        "color": "#ff3b8d",
+        "w": 0.195,
+        "h": 0.08,
+        "label": "Send stays enabled & no Reconnecting state while offline"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "001-alice-offline-midround.png",
+        "kind": "box",
+        "x": 0.605,
+        "y": 0.095,
+        "color": "#f59e0b",
+        "w": 0.315,
+        "h": 0.042,
+        "label": "No offline/reconnecting status in round header"
+      }
+    ]
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-16T15:52:34.694Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Global footer overlaps Room chat helper text and Send button on mobile and tablet viewports",
+    "reportedSeverity": "high",
+    "steps": "1. Join/create a lobby with Room chat visible. 2. Resize viewport to mobile (390x844) in Dark and Default themes, and tablet (768x1024) in Vice City theme.",
+    "expected": "Room chat card expands to contain its character counter and Send message button cleanly above the global footer with no overlap.",
+    "actual": "On both 390x844 (Dark, Default) and 768x1024 (Vice City), the Room chat card border ends early while '0/500 · Enter to send · Shift + Enter for a new line.' and the 'Send message' button overflow past the bottom; the Privacy Policy / Terms of Service footer overlaps the character counter text and sits above the Send message button.",
+    "screenshots": [
+      "003-alice-dark-mobile.png",
+      "004-alice-default-mobile.png",
+      "005-alice-vice-tablet.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T15:48:34.557Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:49:12.603Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d1a2df05-f980-47a4-9b76-4c31451e5b91"
+      },
+      {
+        "ts": "2026-12-16T15:50:12.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:15.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:18.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:21.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:24.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:24.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:24.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:27.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:27.491Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:30.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:33.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:36.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:39.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:39.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:39.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:42.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:45.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:48.038Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:51.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:54.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:54.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:54.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:57.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "high",
+      "rootCause": "In srcs/frontend/src/index.css:1023-1027, .multiplayer-sidebar > .room-chat sets 'flex: 1 1 280px; min-height: 280px;' (with min-height lowered to 240px at @media (max-width: 850px), lines 1044-1047) inside a column flex container (.multiplayer-sidebar, lines 541-548) whose height is content-driven (align-items: start on .multiplayer-dashboard, line 1064). Because an explicit flex-basis (280px) plus an explicit min-height overrides CSS Flexbox's automatic minimum size (min-height: auto), .room-chat is sized strictly to 280px tall instead of its intrinsic ~420px content height. Its lower children (character counter .chat-help and the 'Send message' button) therefore overflow visibly past the bottom of the card border on all viewports; on mobile/tablet (<=850px) where .multiplayer-dashboard collapses to a single column above .legal-footer (main.tsx:17-20), that overflow collides directly with the Privacy Policy / Terms of Service footer.",
+      "files": [
+        "srcs/frontend/src/index.css:541-548",
+        "srcs/frontend/src/index.css:1023-1027",
+        "srcs/frontend/src/index.css:1044-1047",
+        "srcs/frontend/src/index.css:1061-1065",
+        "srcs/frontend/src/RoomChat.tsx:31-50",
+        "srcs/frontend/src/main.tsx:17-20"
+      ],
+      "contractRef": "srcs/md/room-chat.md",
+      "suggestedFix": "Remove the fixed 280px flex-basis on .multiplayer-sidebar > .room-chat in srcs/frontend/src/index.css:1024 by changing 'flex: 1 1 280px;' to 'flex: 1 0 auto;' (or removing the flex shorthand altogether so height is auto with min-height: 280px). The card will then expand to wrap its textarea, counter, and Send button cleanly above .legal-footer across desktop, tablet, and mobile.",
+      "diagnosedAt": "2026-12-16T15:55:43.639Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-dark-mobile.png",
+        "kind": "box",
+        "x": 0.03,
+        "y": 0.915,
+        "color": "#ff3b8d",
+        "w": 0.94,
+        "h": 0.082,
+        "label": "Card stops at 280px; footer overlaps chat help & Send button"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "005-alice-vice-tablet.png",
+        "kind": "box",
+        "x": 0.03,
+        "y": 0.925,
+        "color": "#ff3b8d",
+        "w": 0.94,
+        "h": 0.072,
+        "label": "Overflowing chat controls collide with footer on tablet"
+      }
+    ]
+  },
+  {
+    "id": "F-003",
+    "createdAt": "2026-12-16T15:52:34.730Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Timer and Close round on select dropdowns have dark text on dark background in Default light theme",
+    "reportedSeverity": "medium",
+    "steps": "1. Open a lobby as host. 2. Switch theme to Default (light theme) and view the Room controls on mobile (390x844).",
+    "expected": "Select controls for Timer and Close round on use light theme surface/text colors with legible contrast.",
+    "actual": "Both the 'Infinite' (Timer) and 'All submitted' (Close round on) select elements render with a dark background and dark text, resulting in severe low-contrast / barely legible text.",
+    "screenshots": [
+      "004-alice-default-mobile.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T15:48:34.557Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:49:12.603Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d1a2df05-f980-47a4-9b76-4c31451e5b91"
+      },
+      {
+        "ts": "2026-12-16T15:50:12.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:15.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:18.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:21.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:24.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:24.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:24.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:27.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:27.491Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:30.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:33.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:36.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:39.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:39.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:39.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:42.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:45.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:48.038Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:51.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:54.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:54.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:54.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T15:50:57.039Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "Both host room-settings <select> controls (Timer and Close round on) in srcs/frontend/src/Multiplayer.tsx:743 and 762 apply an inline style with a hardcoded dark slate background ('rgba(15, 23, 42, 0.85)') combined with 'color: inherit'. In Dark and Vice City themes --foreground is light, masking the bug; in the Default light theme (srcs/frontend/src/theme/themes.css:26-41), --foreground is dark navy (#172033), resulting in dark text on a dark slate background with severely illegible contrast at every viewport width.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:728-767",
+        "srcs/frontend/src/theme/themes.css:26-41"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Remove the hardcoded inline dark background/border styles from the Timer and Close round on <select> elements at srcs/frontend/src/Multiplayer.tsx:743,762 and style .multiplayer-room-settings select in srcs/frontend/src/index.css using existing theme CSS variables (background: var(--surface-raised); color: var(--foreground); border: 1px solid var(--border);), matching .theme-selector.",
+      "diagnosedAt": "2026-12-16T15:55:43.675Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "004-alice-default-mobile.png",
+        "kind": "box",
+        "x": 0.215,
+        "y": 0.263,
+        "color": "#ff3b8d",
+        "w": 0.21,
+        "h": 0.026,
+        "label": "Hardcoded dark bg + light-theme dark text"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "004-alice-default-mobile.png",
+        "kind": "box",
+        "x": 0.354,
+        "y": 0.29,
+        "color": "#f59e0b",
+        "w": 0.344,
+        "h": 0.026,
+        "label": "Hardcoded dark bg + light-theme dark text"
+      }
+    ]
+  }
+]

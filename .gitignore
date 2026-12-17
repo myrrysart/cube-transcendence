@@ -27,3 +27,6 @@ postgres-data/
 
 # Deepwork state is local and disposable
 .slim/deepwork/
+
+# .slim in general
+.slim/

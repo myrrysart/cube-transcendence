@@ -1,6 +1,6 @@
 # Standalone contract and file revision harness
 
-<!-- DOC_META: status=review version=2 -->
+<!-- DOC_META: status=review version=3 -->
 <!-- DOC_SYNC: Review after changes to contract authority, file revision rules, coverage, hook activation, or verification commands. -->
 <!-- DOC_TODO: HARNESS_WORKFLOW_REVIEW — review the implemented revision and commit workflow with the team before marking this contract ready. -->
 
@@ -50,6 +50,8 @@ All tracked files are covered except:
 
 - `tasks/`: Tatr records and its metadata have their own workflow;
 - `.scratch/`: disposable discussion, drafts, and experiments;
+- `dev-tools/ux-qa/runs/`: recorded UX-QA run outputs (screenshots, logs, and
+  findings);
 - `.gitkeep`: directory placeholders;
 - the registry itself, whose changes and history are checked and retained by
   Git, without an impossible self-referential content hash.

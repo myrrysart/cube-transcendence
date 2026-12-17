@@ -1,0 +1,63 @@
+{"ts":"2026-12-16T14:58:03.860Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T14:58:03.862Z","player":"alice","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T14:59:42.646Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"}
+{"ts":"2026-12-16T14:59:59.755Z","player":"dave","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T14:59:59.755Z","player":"dave","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T14:59:59.775Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T14:59:59.779Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T14:59:59.779Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T14:59:59.790Z","player":"dave","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T14:59:59.790Z","player":"dave","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T14:59:59.796Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T14:59:59.796Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T14:59:59.797Z","player":"charlie","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T14:59:59.849Z","player":"eve","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T14:59:59.921Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T14:59:59.921Z","player":"charlie","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T14:59:59.921Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T14:59:59.972Z","player":"eve","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T14:59:59.973Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T14:59:59.973Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 429 ()"}
+{"ts":"2026-12-16T15:00:00.015Z","player":"eve","kind":"http_error","message":"POST 429 https://localhost:8443/api/auth/signup {\"error\":\"Please wait before trying again.\"}"}
+{"ts":"2026-12-16T15:00:00.016Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 429 ()"}
+{"ts":"2026-12-16T15:00:00.023Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 429 ()"}
+{"ts":"2026-12-16T15:00:00.026Z","player":"bob","kind":"http_error","message":"POST 429 https://localhost:8443/api/auth/signup {\"error\":\"Please wait before trying again.\"}"}
+{"ts":"2026-12-16T15:00:00.029Z","player":"eve","kind":"http_error","message":"POST 429 https://localhost:8443/api/auth/login {\"error\":\"Please wait before trying again.\"}"}
+{"ts":"2026-12-16T15:00:00.037Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 429 ()"}
+{"ts":"2026-12-16T15:00:00.107Z","player":"bob","kind":"http_error","message":"POST 429 https://localhost:8443/api/auth/login {\"error\":\"Please wait before trying again.\"}"}
+{"ts":"2026-12-16T15:00:37.836Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T15:00:37.837Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T15:00:37.838Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T15:00:37.840Z","player":"eve","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T15:00:38.241Z","player":"dave","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 409 ()"}
+{"ts":"2026-12-16T15:00:38.242Z","player":"dave","kind":"http_error","message":"POST 409 https://localhost:8443/api/rooms/584ad765-0b21-44d4-b130-0dac67847e50/join {\"error\":\"full\"}"}
+{"ts":"2026-12-16T15:00:56.402Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 429 ()"}
+{"ts":"2026-12-16T15:00:56.411Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 429 ()"}
+{"ts":"2026-12-16T15:00:56.419Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 429 ()"}
+{"ts":"2026-12-16T15:00:56.427Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 429 ()"}
+{"ts":"2026-12-16T15:00:56.453Z","player":"bob","kind":"http_error","message":"POST 429 https://localhost:8443/api/rooms/584ad765-0b21-44d4-b130-0dac67847e50/messages {\"error\":\"Wait a second before sending another message.\"}"}
+{"ts":"2026-12-16T15:00:56.461Z","player":"bob","kind":"http_error","message":"POST 429 https://localhost:8443/api/rooms/584ad765-0b21-44d4-b130-0dac67847e50/messages {\"error\":\"Wait a second before sending another message.\"}"}
+{"ts":"2026-12-16T15:00:56.469Z","player":"bob","kind":"http_error","message":"POST 429 https://localhost:8443/api/rooms/584ad765-0b21-44d4-b130-0dac67847e50/messages {\"error\":\"Wait a second before sending another message.\"}"}
+{"ts":"2026-12-16T15:00:56.477Z","player":"bob","kind":"http_error","message":"POST 429 https://localhost:8443/api/rooms/584ad765-0b21-44d4-b130-0dac67847e50/messages {\"error\":\"Wait a second before sending another message.\"}"}
+{"ts":"2026-12-16T15:01:53.450Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 409 ()"}
+{"ts":"2026-12-16T15:01:53.452Z","player":"bob","kind":"http_error","message":"POST 409 https://localhost:8443/api/rounds/ce30913f-b240-4b00-b551-764ee4d1933a/submission {\"error\":\"closed\"}"}
+{"ts":"2026-12-16T15:01:53.459Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 409 ()"}
+{"ts":"2026-12-16T15:01:53.459Z","player":"bob","kind":"http_error","message":"POST 409 https://localhost:8443/api/rounds/ce30913f-b240-4b00-b551-764ee4d1933a/submission {\"error\":\"closed\"}"}
+{"ts":"2026-12-16T15:01:53.467Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 409 ()"}
+{"ts":"2026-12-16T15:01:53.467Z","player":"bob","kind":"http_error","message":"POST 409 https://localhost:8443/api/rounds/ce30913f-b240-4b00-b551-764ee4d1933a/submission {\"error\":\"closed\"}"}
+{"ts":"2026-12-16T15:01:53.679Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-16T15:01:53.680Z","player":"charlie","kind":"http_error","message":"POST 400 https://localhost:8443/api/rounds/ce30913f-b240-4b00-b551-764ee4d1933a/submission {\"error\":\"Points must contain only finite x/y coordinates between 0 and 1.\"}"}
+{"ts":"2026-12-16T15:01:53.717Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 409 ()"}
+{"ts":"2026-12-16T15:01:53.718Z","player":"charlie","kind":"http_error","message":"POST 409 https://localhost:8443/api/rounds/ce30913f-b240-4b00-b551-764ee4d1933a/submission {\"error\":\"closed\"}"}
+{"ts":"2026-12-16T15:01:54.181Z","player":"eve","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"}
+{"ts":"2026-12-16T15:01:54.785Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"}
+{"ts":"2026-12-16T15:02:45.699Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 409 ()"}
+{"ts":"2026-12-16T15:02:45.700Z","player":"bob","kind":"http_error","message":"POST 409 https://localhost:8443/api/rounds/39932b77-989a-4b60-8cff-5d07ffcf6652/submission {\"error\":\"duplicate\"}"}
+{"ts":"2026-12-16T15:02:45.707Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 409 ()"}
+{"ts":"2026-12-16T15:02:45.708Z","player":"bob","kind":"http_error","message":"POST 409 https://localhost:8443/api/rounds/39932b77-989a-4b60-8cff-5d07ffcf6652/submission {\"error\":\"duplicate\"}"}
+{"ts":"2026-12-16T15:02:45.918Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-16T15:02:45.920Z","player":"charlie","kind":"http_error","message":"POST 400 https://localhost:8443/api/rounds/39932b77-989a-4b60-8cff-5d07ffcf6652/submission {\"error\":\"Points must contain only finite x/y coordinates between 0 and 1.\"}"}
+{"ts":"2026-12-16T15:02:46.207Z","player":"eve","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"}
+{"ts":"2026-12-16T15:02:46.755Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"}
+{"ts":"2026-12-16T15:03:18.524Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"}
+{"ts":"2026-12-16T15:03:46.863Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"}

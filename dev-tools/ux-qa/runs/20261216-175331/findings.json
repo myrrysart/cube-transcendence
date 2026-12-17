@@ -1,0 +1,183 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-16T15:56:15.676Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Active round prompt leaks target cube/reference edges to clients",
+    "reportedSeverity": "high",
+    "steps": "1. Create room 378e6a69-275a-4357-89a5-aca371a1f5dc as alice, join bot bob, start an infinite round. 2. Run '.scratch/ux-qa/qa bot security-fuzz --room 378e6a69-275a-4357-89a5-aca371a1f5dc --player bob --outsider eve'.",
+    "expected": "activePromptLeaksTargetEdges is false; the active round payload sent to players must not leak target/reference edges (cubeEdges/referenceEdges) before submission/scoring.",
+    "actual": "privacy.activePromptLeaksTargetEdges is true. activePromptKeys returned: [\"roundId\",\"startsAt\",\"endsAt\",\"closeRule\",\"cubeEdges\",\"referenceEdges\"].",
+    "screenshots": [
+      "001-alice-finding-Active-round-prompt-leak.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T15:54:12.689Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:54:12.692Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:55:00.503Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=378e6a69-275a-4357-89a5-aca371a1f5dc"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "contract_violation",
+      "severity": "high",
+      "rootCause": "Rounds.prompt() in srcs/backend/src/rounds.ts:84 includes cubeEdges: challenge.edges in the active-round RoundPrompt (typed in srcs/core/protocol.ts:13). challenge.edges exposes all target and hidden edges, edge IDs, and exact target coordinates to every room participant over HTTP and WebSocket before round closure. This directly violates srcs/md/game-engine-api.md ('Active-round frontend payload'), which explicitly forbids sending target/hidden edges or edge IDs before result publication. Nothing in srcs/frontend/ reads prompt.cubeEdges (RoundBoard.tsx:93 renders prompt.referenceEdges; line 149 renders finished.challenge.edges after closure).",
+      "files": [
+        "srcs/backend/src/rounds.ts:84",
+        "srcs/core/protocol.ts:13",
+        "srcs/backend/test/multiplayer.integration.ts:110",
+        "srcs/backend/test/round.integration.ts:66"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "Subtractive fix: remove cubeEdges from RoundPrompt in srcs/core/protocol.ts:13 and from Rounds.prompt() in srcs/backend/src/rounds.ts:84. Update the Object.keys(prompt) assertions in srcs/backend/test/multiplayer.integration.ts:110 and srcs/backend/test/round.integration.ts:66 back to ['closeRule', 'endsAt', 'referenceEdges', 'roundId', 'startsAt'].",
+      "diagnosedAt": "2026-12-16T16:00:19.821Z"
+    }
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-16T15:56:28.975Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Avatar upload fuzz validPng payload rejected with HTTP 400",
+    "reportedSeverity": "medium",
+    "steps": "1. Run '.scratch/ux-qa/qa bot security-fuzz --room 378e6a69-275a-4357-89a5-aca371a1f5dc --player bob --outsider eve'.",
+    "expected": "avatarFuzz.validPng succeeds with HTTP 2xx status while svgXss, oversized, and corruptJpg are rejected with 4xx.",
+    "actual": "avatarFuzz.validPng returned HTTP 400 with body: {\"error\":\"Choose a valid, non-animated PNG, JPEG or WebP of at most 256 KiB and four million pixels.\"}.",
+    "screenshots": [
+      "002-alice-finding-Avatar-upload-fuzz-valid.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T15:54:12.689Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:54:12.692Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:55:00.503Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=378e6a69-275a-4357-89a5-aca371a1f5dc"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "false_positive",
+      "severity": "low",
+      "rootCause": "QA harness protocol mismatch in .scratch/ux-qa/bots.ts:344-359. POST /api/profile/avatar (srcs/backend/src/profile-http.ts:25-31, srcs/backend/src/profile-input.ts:14-27) expects a JSON body { dataUrl: 'data:image/(png|jpeg|webp);base64,...' } parsed by express.json() (srcs/backend/src/main.ts:25), matching srcs/frontend/src/PlayerProfile.tsx:66-75. The bot's avatarFuzz instead sends multipart/form-data (FormData), which Express does not parse, leaving req.body empty so validateAvatar() returns 400 for all four payloads (including validPng) before reaching Sharp. Valid JSON dataUrl uploads and malicious image rejections are already verified in srcs/backend/test/profile.integration.ts:84-117.",
+      "files": [
+        ".scratch/ux-qa/bots.ts:344-359",
+        "srcs/backend/src/profile-http.ts:25-31",
+        "srcs/backend/src/profile-input.ts:14-27",
+        "srcs/backend/src/main.ts:25",
+        "srcs/frontend/src/PlayerProfile.tsx:66-75"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "No backend change required. Update avatarFuzz in .scratch/ux-qa/bots.ts:344-359 to send Content-Type: application/json with { dataUrl: 'data:<mime>;base64,<b64>' } so the fuzz harness exercises the actual JSON dataUrl boundary and Sharp validation paths.",
+      "diagnosedAt": "2026-12-16T16:00:20.089Z"
+    }
+  },
+  {
+    "id": "F-003",
+    "createdAt": "2026-12-16T15:58:09.491Z",
+    "player": "alice",
+    "url": "https://localhost:8443/?room=378e6a69-275a-4357-89a5-aca371a1f5dc",
+    "title": "Logout after signup returns to Create Your Profile form with pre-filled display name and email",
+    "reportedSeverity": "ux",
+    "steps": "1. Sign up as QA Alice (qa-20261216-175331-alice@qa.local). 2. Open header menu and click Log Out.",
+    "expected": "User is returned to the Sign In screen with empty form fields (no previously entered email/display name left in DOM state).",
+    "actual": "Before page reload, user lands on 'Create Your Profile' signup screen with Display Name ('QA Alice') and Email Address ('qa-20261216-175331-alice@qa.local') still populated. Reloading clears them and shows 'Welcome Back' (Sign In).",
+    "screenshots": [
+      "004-alice-finding-Logout-after-signup-retu.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T15:54:12.689Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:54:12.692Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:55:00.503Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=378e6a69-275a-4357-89a5-aca371a1f5dc"
+      },
+      {
+        "ts": "2026-12-16T15:57:29.365Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=378e6a69-275a-4357-89a5-aca371a1f5dc"
+      },
+      {
+        "ts": "2026-12-16T15:57:30.745Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:57:30.747Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:57:52.033Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:57:52.034Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "srcs/frontend/src/Multiplayer.tsx:228-231 stores signup, email, password, and label state in the parent Multiplayer component instead of LoginScreen. authenticate() (line 416) clears only password, and logout() (lines 517-529) clears account/room state without resetting signup, email, label, gameView, or joinId. Logging out after signup therefore remounts LoginScreen with stale signup=true ('Create Your Profile') and the logged-out user's display name and email still populated until reload. Note: attached screenshot 004-alice-finding-Logout-after-signup-retu.png was captured after reload (showing the clean Sign In screen), so no misleading annotation box was placed on it.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:23-48",
+        "srcs/frontend/src/Multiplayer.tsx:228-231",
+        "srcs/frontend/src/Multiplayer.tsx:415-433",
+        "srcs/frontend/src/Multiplayer.tsx:517-529"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "Subtractive fix: move signup, email, password, and label state into LoginScreen (removing 8 drilled props from Multiplayer.tsx:23-48,561-578) so unmounting LoginScreen on auth automatically resets the form to an empty Sign In state on logout. Also reset gameView=false, joinId='', and error='' inside logout() (Multiplayer.tsx:517-529).",
+      "diagnosedAt": "2026-12-16T16:00:20.357Z"
+    }
+  }
+]

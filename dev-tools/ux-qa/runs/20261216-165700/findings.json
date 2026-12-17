@@ -1,0 +1,501 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-16T15:04:38.805Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Mid-round page reload loses all unsaved canvas strokes",
+    "reportedSeverity": "medium",
+    "steps": "1. Start a 15s multiplayer round as QA Alice. 2. Draw strokes (scribble) on the Round drawing canvas. 3. Reload the browser mid-round before submitting.",
+    "expected": "Alice rejoins the active round and either retains her in-progress strokes from local draft storage or sees a clear warning before losing strokes.",
+    "actual": "Alice rejoins the active round at 00:13 remaining, but all drawn strokes are wiped from the canvas (only the target face remains), resulting in a 0% score if timer expires.",
+    "screenshots": [
+      "003-alice-midround-reload-2.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T14:58:03.860Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T14:58:03.862Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T14:59:42.646Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:01:54.785Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:02:46.755Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:18.524Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:46.863Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "RoundBoard stores in-progress strokes only in ephemeral React state (RoundBoard.tsx:7) with no sessionStorage draft or beforeunload guard. This conforms to the backend contract (backend-contribution.md explicitly states 'Unsubmitted browser strokes are not saved' and project_overview.md forbids streaming live strokes), so reload wiping unsubmitted strokes is not a bug or contract violation, though an accidental mid-round reload causes user friction.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:7"
+      ],
+      "contractRef": "srcs/md/backend-contribution.md,srcs/md/project_overview.md",
+      "suggestedFix": "Optional client-only UX enhancement (no backend/protocol changes): persist in-progress strokes in sessionStorage keyed by prompt.roundId (cleared on submit/finish) or register a beforeunload warning while strokes.length > 0 && !accepted && !finished.",
+      "diagnosedAt": "2026-12-16T15:07:47.189Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-midround-reload-2.png",
+        "kind": "box",
+        "x": 0.098,
+        "y": 0.33,
+        "w": 0.575,
+        "h": 0.49,
+        "color": "#fbbf24",
+        "label": "Strokes wiped on reload"
+      }
+    ]
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-16T15:04:38.955Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Clear drawing and Submit final drawing buttons are enabled with an empty canvas",
+    "reportedSeverity": "ux",
+    "steps": "1. Start a multiplayer round and wait for GET READY to transition to TIME LEFT (0 strokes drawn). 2. Also observe after reloading mid-round with 0 strokes.",
+    "expected": "Clear drawing and Submit final drawing remain disabled (or prompt) until at least one stroke is drawn.",
+    "actual": "Both Clear drawing and Submit final drawing become enabled as soon as TIME LEFT begins and remain enabled after reload even when the canvas has zero strokes.",
+    "screenshots": [
+      "003-alice-midround-reload-2.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T14:58:03.860Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T14:58:03.862Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T14:59:42.646Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:01:54.785Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:02:46.755Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:18.524Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:46.863Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "RoundBoard.tsx:95 disables 'Clear drawing' and 'Submit final drawing' only via !canDraw, omitting a strokes.length === 0 check (unlike Solo mode in App.tsx:247). Clearing an empty canvas is a no-op, and clicking Submit with 0 strokes irreversibly freezes an empty 0% submission under the first-submission-wins rule (game-engine-api.md). While the API allows empty FinalDrawing payloads, timer auto-submit calls submit() directly and does not rely on the button being enabled.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:95",
+        "srcs/frontend/src/App.tsx:247"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "In srcs/frontend/src/RoundBoard.tsx:95, disable both 'Clear drawing' and 'Submit final drawing' when !canDraw || strokes.length === 0 (and add type='button'), matching Solo mode in App.tsx:247.",
+      "diagnosedAt": "2026-12-16T15:07:47.457Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-midround-reload-2.png",
+        "kind": "box",
+        "x": 0.095,
+        "y": 0.83,
+        "w": 0.25,
+        "h": 0.045,
+        "color": "#ff3b8d",
+        "label": "Enabled on empty canvas"
+      }
+    ]
+  },
+  {
+    "id": "F-003",
+    "createdAt": "2026-12-16T15:04:39.106Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Results standings assign distinct ranks to tied scores and inconsistently show Timed out badge",
+    "reportedSeverity": "low",
+    "steps": "1. Complete a 4-player round where bob and charlie both submit identical scores (19%) and eve and alice do not submit before the 15s timer expires. 2. Compare with a round where all 4 players time out (0%).",
+    "expected": "Tied players share the same rank (or tie-breaker is explained), and unsubmitted players whose timer expired consistently show the Timed out indicator.",
+    "actual": "Bob and charlie both scored 19% (27% / 96%) yet ranked #1 and #2; eve and alice both scored 0% without submitting yet ranked #3 and #4 with no Timed out badge (whereas in the earlier all-timeout round bots showed Timed out and tied at #2).",
+    "screenshots": [
+      "004-alice-chaos-results.png",
+      "002-alice-midround-reload.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T14:58:03.860Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T14:58:03.862Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T14:59:42.646Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:01:54.785Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:02:46.755Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:18.524Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:46.863Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "Two distinct causes explain the observed results. (1) Actual bug in RoundBoard.tsx:75-79: the auto-submit effect fires at seconds <= 1 even when strokes.length === 0, submitting an empty drawing ~1s before endsAt for any player with an open browser tab (Alice in Round 1; Eve and Alice in Round 2). Because a Submission row is created before deadline, rounds.ts:74 sets timedOut: false (hiding the 'Timed out' badge), scoring.ts:35 computes a random client-tick-dependent elapsedMs (~14s) instead of effectiveEnd - startsAt, causing idle browser players to beat or split ranks against other unsubmitted players (e.g. Alice #1 vs bots #2 in Round 1; Eve #3 vs Alice #4 in Round 2), and it can prematurely trigger last_submission closure. (2) Expected contract behavior with missing UI context for Bob (#1, 19%) vs Charlie (#2, 19%): game-engine-api.md and index.ts:152-153 explicitly break equal-score ties by lower elapsedMs (Bob submitted earlier than Charlie), but RoundBoard.tsx:118-122 does not display elapsedMs so the tie-breaker is unexplained.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:75-79",
+        "srcs/frontend/src/RoundBoard.tsx:118-123",
+        "srcs/backend/src/rounds.ts:52-57",
+        "srcs/backend/src/rounds.ts:74",
+        "srcs/backend/src/scoring.ts:35",
+        "srcs/core/game-engine/index.ts:152-153"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "1) In srcs/frontend/src/RoundBoard.tsx:76, add strokes.length > 0 to the auto-submit guard so empty canvases are not auto-submitted before timeout, letting the backend mark timedOut: true and tie all timed-out players at effectiveEnd - startsAt. 2) In srcs/frontend/src/RoundBoard.tsx:118-122, display submitted elapsed time (e.g. formatted result.elapsedMs in seconds when !participant?.timedOut) so equal-score speed tie-breakers are visible.",
+      "diagnosedAt": "2026-12-16T15:07:47.725Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "004-alice-chaos-results.png",
+        "kind": "box",
+        "x": 0.095,
+        "y": 0.388,
+        "w": 0.58,
+        "h": 0.165,
+        "color": "#ff3b8d",
+        "label": "Both 0%, no Timed out, split #3/#4"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "002-alice-midround-reload.png",
+        "kind": "box",
+        "x": 0.095,
+        "y": 0.22,
+        "w": 0.58,
+        "h": 0.088,
+        "color": "#fbbf24",
+        "label": "Idle tab auto-submitted empty -> #1"
+      }
+    ]
+  },
+  {
+    "id": "F-004",
+    "createdAt": "2026-12-16T15:04:39.237Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Unauthenticated landing page fires GET /api/profile resulting in 401 console error",
+    "reportedSeverity": "low",
+    "steps": "1. Open https://localhost:8443 in a fresh unauthenticated browser context.",
+    "expected": "App checks session cleanly without producing a 401 console error on initial unauthenticated load.",
+    "actual": "Browser logs [error] Failed to load resource: 401 on GET https://localhost:8443/api/profile.",
+    "screenshots": [
+      "001-alice-signup-validation.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T14:58:03.860Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T14:58:03.862Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T14:59:42.646Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:01:54.785Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:02:46.755Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:18.524Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:46.863Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "false_positive",
+      "severity": "low",
+      "rootCause": "Sessions use HttpOnly cookies (backend-contribution.md, http.ts:153), so client JS cannot inspect cookie presence without querying the backend. On initial mount, Multiplayer.tsx:247 calls GET /api/profile, which per player-profiles.md ('Profile pages and avatar endpoints require authentication') must return HTTP 401 for unauthenticated requests (profile-http.ts:107). Multiplayer.tsx handles the 401 cleanly without UI error; Chromium DevTools always logs 4xx fetch responses as console errors. Adding a dedicated unauthenticated 200-null session-probe endpoint solely to silence a browser DevTools 401 log would add unnecessary API surface.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:244-264",
+        "srcs/backend/src/profile-http.ts:12-15",
+        "srcs/backend/src/profile-http.ts:105-111"
+      ],
+      "contractRef": "srcs/md/player-profiles.md,srcs/md/backend-contribution.md",
+      "suggestedFix": "No change required (expected HTTP 401 auth-boundary behavior with HttpOnly session cookies). Keep GET /api/profile returning 401 when unauthenticated.",
+      "diagnosedAt": "2026-12-16T15:07:47.995Z"
+    }
+  },
+  {
+    "id": "F-005",
+    "createdAt": "2026-12-16T15:04:39.370Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Create Account form lacks Display Name length hint and accessible inline validation errors",
+    "reportedSeverity": "ux",
+    "steps": "1. Switch to Create a New Account. 2. Enter 1-char display name 'A', invalid email 'not-an-email', and 4-char password '1234', then click Create Account.",
+    "expected": "Form shows clear field requirements (e.g. Display Name min 2 chars) and accessible inline/ARIA alert validation messages.",
+    "actual": "Display Name has no helper text (unlike Password), and clicking Create Account triggers only native browser HTML5 tooltips with no DOM alert or inline error text.",
+    "screenshots": [
+      "001-alice-signup-validation.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T14:58:03.860Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T14:58:03.862Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T14:59:42.646Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:01:54.785Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:02:46.755Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:18.524Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:46.863Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "In LoginScreen (Multiplayer.tsx:103-161), the Password input shows an explicit requirement hint ('Password must contain 8–128 characters.') whereas Display Name has no helper text for its 2–32 character and allowed-character rule (enforced in Multiplayer.tsx:398 and auth.ts:16). Additionally, the <form> relies on native HTML5 constraint validation (required, minLength, type='email'), which blocks onSubmit and displays transient browser tooltips instead of rendering an accessible DOM role='alert' message like the existing error block at Multiplayer.tsx:163-170.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:103-170",
+        "srcs/frontend/src/Multiplayer.tsx:393-404",
+        "srcs/backend/src/auth.ts:9-18"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "Add a concise helper hint under the Display Name input in Multiplayer.tsx:105-118 matching the Password hint ('2–32 characters: letters, numbers, spaces, underscores, or hyphens.'), and optionally add noValidate to the form while checking display name, email, and password length in authenticate() using the existing error state / role='alert' paragraph.",
+      "diagnosedAt": "2026-12-16T15:07:48.260Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "001-alice-signup-validation.png",
+        "kind": "box",
+        "x": 0.245,
+        "y": 0.415,
+        "w": 0.51,
+        "h": 0.135,
+        "color": "#fbbf24",
+        "label": "No length hint; native tooltip only"
+      }
+    ]
+  },
+  {
+    "id": "F-006",
+    "createdAt": "2026-12-16T15:04:39.504Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Missing space before middle-dot separator in lobby player status line",
+    "reportedSeverity": "ux",
+    "steps": "1. Create or join a multiplayer lobby and inspect the player roster text.",
+    "expected": "Consistent spacing around middle dots, e.g., 'Bot eve · online · not ready' and 'QA Alice (you) · host · online · not ready'.",
+    "actual": "Rendered text omits the leading space before the status dot: 'Bot eve· offline · ready' and 'QA Alice (you) · host· online · ready'.",
+    "screenshots": [],
+    "events": [
+      {
+        "ts": "2026-12-16T14:58:03.860Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T14:58:03.862Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T14:59:42.646Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:01:54.785Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:02:46.755Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:18.524Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      },
+      {
+        "ts": "2026-12-16T15:03:46.863Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=584ad765-0b21-44d4-b130-0dac67847e50"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "In Multiplayer.tsx:715-724, the lobby member <li> renders <button>{member.label}</button>, optional ' (you)' / ' · host', and then <span>· {connected} · {ready}</span>. JSX strips inter-element whitespace/newlines and leading indentation inside <span>, while .multiplayer-active-room li (index.css:743-758) uses standard inline flow without flex gap or span margin, causing the leading middle-dot to abut the preceding text ('Bot eve· offline · ready' and 'host· online · ready').",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:714-725",
+        "srcs/frontend/src/index.css:743-758"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "In srcs/frontend/src/Multiplayer.tsx:721-723, add an explicit leading space inside the status span: <span>{' · '}{member.connected ? 'online' : 'offline'} · {member.ready ? 'ready' : 'not ready'}</span>.",
+      "diagnosedAt": "2026-12-16T15:07:48.540Z"
+    }
+  }
+]

@@ -1,0 +1,425 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-16T15:13:08.635Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Solo and Creator modes and top navigation links are missing",
+    "reportedSeverity": "high",
+    "steps": "1. Sign up and log in as alice at https://localhost:8443/. 2. Inspect the top navigation bar both inside and outside a lobby room. 3. Navigate directly to https://localhost:8443/solo and https://localhost:8443/creator.",
+    "expected": "Top navigation provides links to Solo practice and Creator modes, and /solo and /creator load those views.",
+    "actual": "Top header only shows the logo, theme selector, and account avatar dropdown (My Profile, Log Out). No Solo or Creator navigation exists, and visiting /solo or /creator renders the Multiplayer Lobby.",
+    "screenshots": [
+      "001-alice-lobby-header.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T15:06:09.796Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:06:09.832Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:06:52.649Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      },
+      {
+        "ts": "2026-12-16T15:10:44.711Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      }
+    ],
+    "status": "confirmed",
+    "route": "ai_fix",
+    "notes": "Solo mode and creator studio were dev tools, and should not be part of the user facing content, ever. Contracts in this case need to be updated for this.",
+    "tags": [
+      "kind-docs"
+    ],
+    "priority": "normal",
+    "decisionOutcome": "wontfix",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "001-alice-lobby-header.png",
+        "kind": "box",
+        "x": 0.21,
+        "y": 0.008,
+        "w": 0.58,
+        "h": 0.055,
+        "color": "#ff3b8d",
+        "label": "Missing Solo / Creator nav"
+      }
+    ],
+    "diagnosis": {
+      "classification": "contract_violation",
+      "severity": "high",
+      "rootCause": "Commit f2048c9 removed the <nav className='mode-nav'> bar from ModeNavigation.tsx (lines 59-60), leaving the modes array (lines 46-51), screen prop, and the full Solo practice, Creator studio, and Protocol inspector implementations in App.tsx (lines 179-250) completely unreachable. This violates project_overview.md:113,152 and player-profiles.md:49-50, which state solo/creator/protocol tools remain available. (Separately, main.tsx:9-10 only routes /privacy and /terms; /solo and /creator were never URL routes because navigation is state-based.)",
+      "files": [
+        "srcs/frontend/src/ModeNavigation.tsx:46-61",
+        "srcs/frontend/src/App.tsx:179-250",
+        "srcs/frontend/src/main.tsx:9-10"
+      ],
+      "contractRef": "srcs/md/project_overview.md,srcs/md/player-profiles.md",
+      "suggestedFix": "Restore the <nav className='mode-nav' aria-label='Main navigation'> button list in srcs/frontend/src/ModeNavigation.tsx using the existing modes, screen, and onNavigate props and existing .app-header .mode-nav / .mode-link rules in themes.css:175-215. Do not add a client router unless contracts specify URL routes.",
+      "diagnosedAt": "2026-12-16T15:16:38.553Z"
+    }
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-16T15:13:08.767Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Room chat character counter and Send message button overflow outside card border",
+    "reportedSeverity": "medium",
+    "steps": "1. Sign in as alice at https://localhost:8443/ (1280x840, Vice City theme). 2. Click Create Lobby. 3. Observe the Room chat card in the right column (screenshot 001-alice-lobby-header.png).",
+    "expected": "The 0/500 helper text and Send message button are contained inside the Room chat card border.",
+    "actual": "The Room chat card bottom border ends right under the MESSAGE textarea; the 0/500 helper line and Send message button overflow below the card border.",
+    "screenshots": [
+      "001-alice-lobby-header.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T15:06:09.796Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:06:09.832Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:06:52.649Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      },
+      {
+        "ts": "2026-12-16T15:10:44.711Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      }
+    ],
+    "status": "new",
+    "route": "untriaged",
+    "notes": "",
+    "tags": [],
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "001-alice-lobby-header.png",
+        "kind": "box",
+        "x": 0.6760416984558106,
+        "y": 0.5610554697653296,
+        "color": "#ff3b8d",
+        "label": "Overflows below card border",
+        "w": 0.27,
+        "h": 0.095
+      },
+      {
+        "id": "A-02",
+        "screenshot": "001-alice-lobby-header.png",
+        "kind": "arrow",
+        "x": 0.59,
+        "y": 0.545,
+        "color": "#fbbf24",
+        "label": "Card border stops here",
+        "x2": 0.682,
+        "y2": 0.585
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "In index.css:1061-1065, .multiplayer-dashboard overrides align-items to start, so .multiplayer-sidebar (flex-direction: column at index.css:541-548) sizes to its intrinsic content height. Its child .multiplayer-sidebar > .room-chat (index.css:1023-1027) sets flex: 1 1 280px and min-height: 280px, which overrides automatic min-content sizing and clamps the .card.room-chat height to 280px even though its inner content (~380px in RoomChat.tsx:31-50) is taller, causing .chat-help and the Send message button to overflow below the card border (confirmed in 001-alice-lobby-header.png).",
+      "files": [
+        "srcs/frontend/src/index.css:541-548",
+        "srcs/frontend/src/index.css:1023-1027",
+        "srcs/frontend/src/index.css:1061-1065",
+        "srcs/frontend/src/RoomChat.tsx:31-50"
+      ],
+      "contractRef": "srcs/md/room-chat.md",
+      "suggestedFix": "In srcs/frontend/src/index.css:1023-1027, change .multiplayer-sidebar > .room-chat from flex: 1 1 280px to flex: 0 0 auto (keeping min-height: 280px; min-width: 0) so flex-basis: auto expands the card border around all chat form controls.",
+      "diagnosedAt": "2026-12-16T15:16:38.588Z"
+    }
+  },
+  {
+    "id": "F-003",
+    "createdAt": "2026-12-16T15:13:08.901Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Terms of Service friend behavior contradicts actual friend request flow",
+    "reportedSeverity": "low",
+    "steps": "1. Navigate to https://localhost:8443/terms. 2. Read 'Accounts and acceptable use' regarding adding friends. 3. Compare with the Profile/Lobby friend request workflow.",
+    "expected": "Terms of Service accurately states that friend requests are mutual and require acceptance.",
+    "actual": "/terms states 'adding someone does not create a mutual friendship or require their acceptance', whereas the Profile UI states 'Friend requests must be accepted' and requires recipient acceptance in Notifications.",
+    "screenshots": [],
+    "events": [
+      {
+        "ts": "2026-12-16T15:06:09.796Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:06:09.832Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:06:52.649Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      },
+      {
+        "ts": "2026-12-16T15:10:44.711Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      }
+    ],
+    "status": "new",
+    "route": "untriaged",
+    "notes": "",
+    "tags": [],
+    "diagnosis": {
+      "classification": "contract_violation",
+      "severity": "medium",
+      "rootCause": "The backend/frontend friendship model was changed from directed, idempotent, no-request friendships to a mutual friend-request/accept workflow (FriendRequest table in schema.prisma:169-179, POST /api/friends/:id/request and accept/decline endpoints in profile-http.ts:70-98, bilateral Friend inserts/deletes in profiles.ts:90-186, and 'Friend requests must be accepted' copy in PlayerProfile.tsx:142) without updating the architectural contract (srcs/md/player-profiles.md:29-31,66-67) or the rendered legal documents (docs/terms-of-service.md:19-20 and docs/privacy-policy.md:25-26 rendered by LegalPage.tsx:1-6), both of which still describe directed non-mutual friends.",
+      "files": [
+        "docs/terms-of-service.md:19-20",
+        "docs/privacy-policy.md:25-26",
+        "srcs/frontend/src/LegalPage.tsx:1-6",
+        "srcs/frontend/src/PlayerProfile.tsx:76-85",
+        "srcs/frontend/src/PlayerProfile.tsx:142",
+        "srcs/backend/src/profile-http.ts:70-98",
+        "srcs/backend/src/profiles.ts:90-186",
+        "srcs/backend/prisma/schema.prisma:169-179"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "Surface this contract conflict for team decision per AGENTS.md: either update srcs/md/player-profiles.md (bumping DOC_META version), docs/terms-of-service.md, docs/privacy-policy.md, and DOC_SYNC docs to document mutual friend requests and invitations, or revert the implementation to the contracted directed PUT/DELETE /api/friends/:id flow.",
+      "diagnosedAt": "2026-12-16T15:16:38.622Z"
+    }
+  },
+  {
+    "id": "F-004",
+    "createdAt": "2026-12-16T15:13:09.034Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Initial unauthenticated load logs 401 console and HTTP errors on /api/profile and /api/auth/me",
+    "reportedSeverity": "low",
+    "steps": "1. Open https://localhost:8443/ in a fresh unauthenticated browser context (observed for both alice and bob).",
+    "expected": "Initial unauthenticated load completes without console errors or failed 401 network errors.",
+    "actual": "Browser logs HTTP 401 Unauthorized and console '[error] Failed to load resource: the server responded with a status of 401 ()' for GET /api/profile (and GET /api/auth/me).",
+    "screenshots": [],
+    "events": [
+      {
+        "ts": "2026-12-16T15:06:09.796Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:06:09.832Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:06:52.649Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      },
+      {
+        "ts": "2026-12-16T15:10:44.711Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      }
+    ],
+    "status": "new",
+    "route": "untriaged",
+    "notes": "",
+    "tags": [],
+    "diagnosis": {
+      "classification": "false_positive",
+      "severity": "low",
+      "rootCause": "GET /api/profile (Multiplayer.tsx:247) returning HTTP 401 when unauthenticated is intentional, contract-required behavior (player-profiles.md:17-18,61; backend-contribution.md:14; verified by srcs/backend/test/profile.integration.ts:58). Because cube_session is HttpOnly (http.ts:153), the browser cannot read it in JS and must probe the server to restore sessions; Chromium automatically logs 4xx fetch responses as console resource errors while Multiplayer.tsx:247-259 cleanly renders LoginScreen. Separately, GET /api/auth/me returning 401 for bob originated from the QA bot harness (.scratch/ux-qa/bots.ts:124), not the frontend.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:244-264",
+        "srcs/backend/src/profile-http.ts:12-15",
+        "srcs/backend/src/profile-http.ts:105-111",
+        "srcs/backend/src/http.ts:83-86",
+        "srcs/backend/src/http.ts:152-154"
+      ],
+      "contractRef": "srcs/md/player-profiles.md,srcs/md/backend-contribution.md",
+      "suggestedFix": "No change to srcs/. Returning HTTP 401 for unauthenticated /api/profile and /api/auth/me is required by the auth/profile contract. Optionally filter expected initial session-probe 401s in the QA harness.",
+      "diagnosedAt": "2026-12-16T15:16:38.657Z"
+    }
+  },
+  {
+    "id": "F-005",
+    "createdAt": "2026-12-16T15:13:09.168Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Friends Online still shows Invite button for friends already in the same room",
+    "reportedSeverity": "ux",
+    "steps": "1. Become friends with bob while in a room, have bob leave, invite bob, and have bob click Join lobby. 2. Observe Friends Online for both alice and bob while both are in room 46d47f6c-82cb-4b94-8c0a-4b52af24f841.",
+    "expected": "Friends already in the same room show an 'In room' indicator or disable/hide the Invite button.",
+    "actual": "Both alice and bob still see an active 'Invite' button next to each other in Friends Online while inside the same room.",
+    "screenshots": [
+      "001-alice-lobby-header.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T15:06:09.796Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:06:09.832Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:06:52.649Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      },
+      {
+        "ts": "2026-12-16T15:10:44.711Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      }
+    ],
+    "status": "new",
+    "route": "untriaged",
+    "notes": "",
+    "tags": [],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "In Multiplayer.tsx:865-867, Friends Online renders an active Invite button whenever roomId && !gameView is truthy without checking whether the friend is already in room?.members. Clicking Invite for a friend already in the room sends POST /api/rooms/:id/invite, which rooms.ts:44 rejects with error 'full' (HTTP 409), surfacing a confusing raw 'full' alert.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:853-870",
+        "srcs/backend/src/rooms.ts:34-45"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "In srcs/frontend/src/Multiplayer.tsx:865-867, check room?.members.some(member => member.userId === person.id) and render <span className='is-online'>In room</span> instead of the Invite button for friends already in the active room.",
+      "diagnosedAt": "2026-12-16T15:16:38.691Z"
+    }
+  },
+  {
+    "id": "F-006",
+    "createdAt": "2026-12-16T15:13:09.301Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Low contrast Log Out / disabled Join Lobby text in Default theme and stale Game Space subtitle in lobby",
+    "reportedSeverity": "ux",
+    "steps": "1. Switch theme to Default (light) in the lobby and open the account avatar menu (screenshot 003-alice-theme-default.png). 2. Also observe 'Your Game Space' card while connected inside a lobby (001-alice-lobby-header.png).",
+    "expected": "Menu items and disabled buttons remain legible with sufficient contrast in Default theme, and 'Your Game Space' reflects that the player is already in a lobby.",
+    "actual": "In Default theme, 'Log Out' (light pink on light grey) and disabled 'Join Lobby' (white on light cyan) have low contrast. Inside a lobby, 'Your Game Space' still says 'Create a lobby or join another player's room to start a multiplayer challenge.'",
+    "screenshots": [
+      "003-alice-theme-default.png",
+      "001-alice-lobby-header.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T15:06:09.796Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T15:06:09.832Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T15:06:52.649Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      },
+      {
+        "ts": "2026-12-16T15:10:44.711Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
+      }
+    ],
+    "status": "new",
+    "route": "untriaged",
+    "notes": "",
+    "tags": [],
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-theme-default.png",
+        "kind": "circle",
+        "x": 0.875,
+        "y": 0.205,
+        "color": "#ff3b8d",
+        "label": "Low contrast Log Out",
+        "w": 0.048,
+        "h": 0.03
+      },
+      {
+        "id": "A-02",
+        "screenshot": "003-alice-theme-default.png",
+        "kind": "box",
+        "x": 0.368,
+        "y": 0.355,
+        "color": "#fbbf24",
+        "label": "Low contrast disabled button",
+        "w": 0.272,
+        "h": 0.045
+      },
+      {
+        "id": "A-03",
+        "screenshot": "001-alice-lobby-header.png",
+        "kind": "box",
+        "x": 0.15979169845581054,
+        "y": 0.7351004249450578,
+        "color": "#38bdf8",
+        "label": "Stale subtitle while in room",
+        "w": 0.36286455154418945,
+        "h": 0.08119093550659073
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "Verified visually in 003-alice-theme-default.png and 001-alice-lobby-header.png: (1) themes.css:755-757 hardcodes .account-menu-panel .account-signout { color: #ff79a9; } on var(--surface-raised) (#e9edf5 in Default theme), yielding ~2.05:1 contrast instead of using theme-aware var(--error-color) (#c2413b in Default); (2) index.css:652-656,697-701 styles disabled .join-lobby-card button with #10091f text on var(--secondary) (#0891b2) at opacity: .5 over light surface #f4f6fb, collapsing contrast to ~2.0:1; (3) Multiplayer.tsx:805-815 renders static 'Create a lobby or join another player's room to start a multiplayer challenge.' copy even when roomId is active.",
+      "files": [
+        "srcs/frontend/src/theme/themes.css:755-757",
+        "srcs/frontend/src/index.css:652-656",
+        "srcs/frontend/src/index.css:697-701",
+        "srcs/frontend/src/Multiplayer.tsx:805-815"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Replace hardcoded #ff79a9 in themes.css:756 with var(--error-color); use higher-contrast disabled styling for .join-lobby-card button (e.g., muted surface background + var(--foreground)/var(--muted) text instead of opacity: .5 on cyan); and conditionally update the Your Game Space subtitle in Multiplayer.tsx:812 when roomId is set (e.g., waiting for players to ready up / host to start).",
+      "diagnosedAt": "2026-12-16T15:16:38.725Z"
+    }
+  }
+]

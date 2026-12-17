@@ -57,12 +57,12 @@ safe_path() {
 }
 governed() {
   case "$1" in
-    .scratch/*|tasks/*|.gitkeep|*/.gitkeep|"$registry") return 1 ;;
+    .scratch/*|tasks/*|dev-tools/ux-qa/runs/*|.gitkeep|*/.gitkeep|"$registry") return 1 ;;
     *) return 0 ;;
   esac
 }
 document() {
-  case "$1" in tasks/*|.scratch/tmp/*|*/node_modules/*) return 1 ;; *.md) return 0 ;; *) return 1 ;; esac
+  case "$1" in tasks/*|.scratch/tmp/*|dev-tools/ux-qa/runs/*|*/node_modules/*) return 1 ;; *.md) return 0 ;; *) return 1 ;; esac
 }
 contract_meta() {
   awk -v tag="$1" -v file="$2" '
