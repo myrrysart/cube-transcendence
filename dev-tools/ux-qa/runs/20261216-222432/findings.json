@@ -1,0 +1,488 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-16T20:26:40.284Z",
+    "player": "alice",
+    "url": "https://localhost:8443/profile",
+    "title": "Bio field silently truncates at 280 chars with no counter or validation feedback",
+    "reportedSeverity": "ux",
+    "steps": "Open My Profile (/profile), paste a bio longer than 280 characters (e.g. 280 'A' + 'ZZZZZ'), observe the field and save.",
+    "expected": "A live character counter (e.g. 280/280) or an explicit validation message telling the user the bio was cut/too long.",
+    "actual": "Pasted text is silently cut at 280 characters; no counter is shown, no error/warning appears, and clicking Save profile reports 'Profile saved.' The label only states 'Bio (optional, 280 characters)'.",
+    "screenshots": [
+      "003-alice-021-bio-overlimit.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:24:34.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T20:24:34.954Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "The bio textarea sets maxLength={280} (PlayerProfile.tsx:136). HTML maxLength silently truncates pasted text at 280 characters; the label only says 'Bio (optional, 280 characters)' and there is no live counter or over-limit warning, so the user cannot see that input was cut before Save profile succeeds.",
+      "files": [
+        "srcs/frontend/src/PlayerProfile.tsx:136",
+        "srcs/frontend/src/language/LanguageContext.tsx:264"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "Show a live character counter (bio.length/280) next to the bio field and/or a concise validation hint when input would exceed 280 characters so truncation is visible rather than silent.",
+      "diagnosedAt": "2026-12-17T02:17:05.392Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-021-bio-overlimit.png",
+        "kind": "box",
+        "x": 0.067,
+        "y": 0.554,
+        "color": "#ff3b8d",
+        "w": 0.407,
+        "h": 0.066,
+        "label": "Silent truncation at 280 chars; no counter"
+      }
+    ]
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-16T20:27:46.304Z",
+    "player": "alice",
+    "url": "https://localhost:8443/profile",
+    "title": "Stale 'Friend request sent' status persists after friendship is accepted",
+    "reportedSeverity": "ux",
+    "steps": "As alice, open Bot bob's profile, click Add friend (status: 'Friend request sent. They must accept it before you become friends.'). As bob in another browser, accept the request. Return to alice's browser (still on bob's profile).",
+    "expected": "The status message clears or updates to reflect the new state once the request is accepted (button already reads 'Remove friend').",
+    "actual": "Alice's profile page still displays 'Friend request sent. They must accept it before you become friends.' while the button below reads 'Remove friend' and the friend list shows Bot bob Online.",
+    "screenshots": [
+      "004-alice-finding-Stale-Friend-request-se.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:24:34.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T20:24:34.954Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T20:27:08.602Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "PlayerProfile sets message to 'Friend request sent...' when the request POST succeeds (PlayerProfile.tsx around lines 72-80). Its 15s polling load(false) updates profile/friends but never clears message or requestSent when profile.isFriend becomes true; after the recipient accepts, the stale status remains above the new 'Remove friend' button. Note the profile contract still describes idempotent immediate adds while backend/frontend implement request/accept.",
+      "files": [
+        "srcs/frontend/src/PlayerProfile.tsx:22",
+        "srcs/frontend/src/PlayerProfile.tsx:43",
+        "srcs/frontend/src/PlayerProfile.tsx:72",
+        "srcs/frontend/src/language/LanguageContext.tsx:270"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "Clear message (and requestSent) when the polled profile's isFriend changes to true, or derive the status from current profile state instead of keeping a one-shot message string. Reconcile the request/accept wording with player-profiles.md.",
+      "diagnosedAt": "2026-12-17T02:17:05.408Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "004-alice-finding-Stale-Friend-request-se.png",
+        "kind": "box",
+        "x": 0.05,
+        "y": 0.243,
+        "color": "#ff3b8d",
+        "w": 0.33,
+        "h": 0.03,
+        "label": "Stale 'request sent' status persists"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "004-alice-finding-Stale-Friend-request-se.png",
+        "kind": "box",
+        "x": 0.842,
+        "y": 0.407,
+        "color": "#ff3b8d",
+        "w": 0.083,
+        "h": 0.044,
+        "label": "Already friends"
+      }
+    ]
+  },
+  {
+    "id": "F-003",
+    "createdAt": "2026-12-16T20:30:38.595Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "No Solo Practice or Creator navigation/entry points exist anywhere in the logged-in UI",
+    "reportedSeverity": "medium",
+    "steps": "Log in as alice, inspect Multiplayer Lobby header and body (desktop 1280x840), My Profile page, an active room, the round drawing screen and the results screen; also navigate directly to /solo, /creator, /practice, /single-player and other guesses.",
+    "expected": "Per mission, a top navigation lets the player switch to Solo (practice draw + Judge + feedback) and Creator (challenge creation controls).",
+    "actual": "Top bar only has logo, theme selector and avatar menu (My Profile / Log Out / languages). Lobby has only Create lobby / Join lobby. No Solo or Creator links, buttons or routes exist: /solo and /creator render the Multiplayer Lobby, and unknown paths do the same.",
+    "screenshots": [
+      "001-alice-010-alice-profile-click.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:24:34.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T20:24:34.954Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T20:27:08.602Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:28:24.979Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:28:29.708Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:28:36.353Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:29:13.458Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:29:59.912Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:00.993Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:02.063Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:03.142Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:04.221Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:05.302Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:06.378Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:07.464Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:08.551Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:09.633Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:10.710Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:16.632Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:25.669Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "ModeNavigation.tsx defines the modes array with Home, Practice, Creator and Protocol (lines 47-53) but never renders it in the component's JSX; App.tsx still keeps screen state and routes for practice/creator/protocol, so those views are unreachable from the logged-in UI.",
+      "files": [
+        "srcs/frontend/src/ModeNavigation.tsx:47",
+        "srcs/frontend/src/App.tsx:186",
+        "srcs/frontend/src/App.tsx:221"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Render the existing modes array in ModeNavigation as accessible mode buttons/links with the active state (reusing the existing onNavigate prop) so Solo Practice, Creator and Protocol Inspector are reachable again.",
+      "diagnosedAt": "2026-12-17T02:17:05.423Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "001-alice-010-alice-profile-click.png",
+        "kind": "box",
+        "x": 0.28,
+        "y": 0.015,
+        "color": "#ff3b8d",
+        "w": 0.44,
+        "h": 0.055,
+        "label": "No Solo/Creator/Protocol navigation"
+      }
+    ]
+  },
+  {
+    "id": "F-004",
+    "createdAt": "2026-12-16T20:33:43.005Z",
+    "player": "alice",
+    "url": "https://localhost:8443/terms",
+    "title": "Footer 'Privacy Policy' and 'Terms of Service' links do not navigate when clicked",
+    "reportedSeverity": "low",
+    "steps": "On the Multiplayer Lobby (logged in) click the footer link 'Privacy Policy' (e12) or 'Terms of Service' (e13). Also click 'Terms of Service' from the /privacy page and the footer links on the logged-out sign-in page.",
+    "expected": "Clicking a footer legal link opens /privacy or /terms (the routes exist and render correctly when visited directly).",
+    "actual": "Click leaves the URL and view unchanged on every page tested (lobby, /privacy, sign-in). No new view, modal, or feedback appears. Only '← Back to game' works; /privacy and /terms are reachable solely by typing the URL directly.",
+    "screenshots": [
+      "006-alice-040-lobby-no-solo-creator.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:24:34.954Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T20:27:08.602Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:28:24.979Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:28:29.708Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:28:36.353Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:29:13.458Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:29:59.912Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:00.993Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:02.063Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:03.142Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:04.221Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:05.302Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:06.378Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:07.464Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:08.551Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:09.633Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:10.710Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:16.632Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:30:25.669Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
+      },
+      {
+        "ts": "2026-12-16T20:32:49.002Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=e999b4ff-135e-4a5c-ba23-75944e1451a4"
+      },
+      {
+        "ts": "2026-12-16T20:32:50.130Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=e999b4ff-135e-4a5c-ba23-75944e1451a4"
+      },
+      {
+        "ts": "2026-12-16T20:32:54.068Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=e999b4ff-135e-4a5c-ba23-75944e1451a4"
+      },
+      {
+        "ts": "2026-12-16T20:32:58.317Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=e999b4ff-135e-4a5c-ba23-75944e1451a4"
+      },
+      {
+        "ts": "2026-12-16T20:33:02.833Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=e999b4ff-135e-4a5c-ba23-75944e1451a4"
+      },
+      {
+        "ts": "2026-12-16T20:33:07.623Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=e999b4ff-135e-4a5c-ba23-75944e1451a4"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "false_positive",
+      "severity": "low",
+      "rootCause": "LegalFooter in main.tsx renders the Privacy Policy and Terms of Service anchors with target=\"_blank\" rel=\"noopener\" (lines 15-16). Clicking opens the legal page in a new browser tab while the original QA tab stays on the same URL; the snapshot check only observed the original tab, so navigation was not actually broken.",
+      "files": [
+        "srcs/frontend/src/main.tsx:15",
+        "srcs/frontend/src/main.tsx:16"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "No product fix required; QA should verify the popup tab. If same-tab navigation is preferred, remove target=\"_blank\" from the legal footer links.",
+      "diagnosedAt": "2026-12-17T02:17:05.439Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "006-alice-040-lobby-no-solo-creator.png",
+        "kind": "box",
+        "x": 0.4,
+        "y": 0.948,
+        "color": "#ff3b8d",
+        "w": 0.2,
+        "h": 0.035,
+        "label": "Footer links open in new tab"
+      }
+    ]
+  }
+]

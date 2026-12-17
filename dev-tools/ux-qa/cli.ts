@@ -89,11 +89,19 @@ function latestRunId(): string {
   const dirs = fs
     .readdirSync(RUNS_DIR, { withFileTypes: true })
     .filter((d) => d.isDirectory())
-    .map((d) => d.name)
-    .sort()
-    .reverse();
+    .map((d) => {
+      const metaPath = path.join(RUNS_DIR, d.name, 'meta.json');
+      if (!fs.existsSync(metaPath)) return { name: d.name, startedAt: '' };
+      try {
+        const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')) as { startedAt?: string };
+        return { name: d.name, startedAt: String(meta.startedAt ?? '') };
+      } catch {
+        return { name: d.name, startedAt: '' };
+      }
+    })
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt) || b.name.localeCompare(a.name));
   if (!dirs[0]) throw new Error('No runs found.');
-  return dirs[0];
+  return dirs[0].name;
 }
 
 function loadEnvFile(): Record<string, string> {

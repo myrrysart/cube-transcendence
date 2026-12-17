@@ -1,0 +1,163 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-16T20:23:51.982Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Final standings show 0% total score for every player despite nonzero per-face target coverage",
+    "reportedSeverity": "low",
+    "steps": "1. 4-player round on room 9c996fbc-24b3-4efe-b462-a249a0f7cf0c, Timer=15s, Close round on=All submitted. 2. Data drawn by alice/bob/charlie; dave disconnected without submitting. 3. Let round close on timer expiry and open results screen (or reload).",
+    "expected": "Each player's headline total score matches the per-face target coverage shown for them (QA Alice 8% Bottom-Right + 10% Top-Left; Bot bob and Bot charlie 10% Top-Left), and Rank 1..4 is consistent with those scores.",
+    "actual": "All four players display 0% total score, yet the per-face bars show nonzero coverage: QA Alice 8% Bottom-Right / 10% Top-Left, Bot bob 10% Top-Left, Bot charlie 10% Top-Left. Header shows 'Your score: 0% · Rank 1' for alice and '0% · Rank 4' for dave. Score value contradicts the coverage breakdown rendered directly below it. Consistent after reload.",
+    "screenshots": [
+      "004-dave-results-zero-scores.png",
+      "005-alice-finding-Final-standings-show-0-.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:21:31.215Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T20:21:31.219Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T20:21:56.112Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=9c996fbc-24b3-4efe-b462-a249a0f7cf0c"
+      },
+      {
+        "ts": "2026-12-16T20:22:36.238Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=9c996fbc-24b3-4efe-b462-a249a0f7cf0c"
+      },
+      {
+        "ts": "2026-12-16T20:22:59.119Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=9c996fbc-24b3-4efe-b462-a249a0f7cf0c"
+      },
+      {
+        "ts": "2026-12-16T20:23:06.669Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=9c996fbc-24b3-4efe-b462-a249a0f7cf0c"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "false_positive",
+      "severity": "low",
+      "rootCause": "The engine deliberately multiplies point accuracy by the average completion multiplier: score = 100 * pointAccuracy * multiplier (game-engine source line 149). Coverage samples target paths near drawn segments, while pointAccuracy only counts drawn vertices within hitTolerance of target segments; cube-rough strokes can cover target paths (nonzero coverage) while none of the drawn vertices land on a target edge, yielding a contract-correct 0% score. The UI presents both values without explaining their relationship.",
+      "files": [
+        "srcs/core/game-engine/index.ts:149",
+        "srcs/frontend/src/RoundBoard.tsx:101",
+        "srcs/frontend/src/RoundBoard.tsx:126",
+        "srcs/frontend/src/RoundBoard.tsx:129"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "No scoring change: 0% with nonzero coverage is contract-compliant. If clearer UX is desired, label the coverage bars as target completion and add a short note/tooltip that total score combines point accuracy with completion coverage.",
+      "diagnosedAt": "2026-12-17T02:17:05.361Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "004-dave-results-zero-scores.png",
+        "kind": "box",
+        "x": 0.098,
+        "y": 0.2,
+        "color": "#ff3b8d",
+        "w": 0.58,
+        "h": 0.04,
+        "label": "All four player totals show 0%"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "004-dave-results-zero-scores.png",
+        "kind": "box",
+        "x": 0.098,
+        "y": 0.252,
+        "color": "#ff3b8d",
+        "w": 0.58,
+        "h": 0.052,
+        "label": "Nonzero per-face target coverage below"
+      }
+    ]
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-16T20:24:11.014Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Concurrent new-player signups during room join race hit 429 rate limit, aborting the join",
+    "reportedSeverity": "low",
+    "steps": "1. As alice (host) create room 9c996fbc-24b3-4efe-b462-a249a0f7cf0c. 2. Run concurrent 4-bot join race with one brand-new player (eve): 'dev-tools/ux-qa/qa bot race-join --room 9c996fbc-24b3-4efe-b462-a249a0f7cf0c --players bob,charlie,dave,eve'. 3. Observe command output and browser auth calls. 4. Retry race-join with only the 3 existing accounts (bob,charlie,dave), then signup-join eve separately.",
+    "expected": "All bots either join the room (201) or, once the 4-player cap is reached, the 5th is rejected with 409; concurrent account creation for a brand-new player succeeds cleanly (or returns a clear, retryable message without aborting the whole join race).",
+    "actual": "race-join exited with error: \"Bot eve auth failed: signup=429 login=429\"; zero bots joined the room. Charlie's browser logs show POST 429 https://localhost:8443/api/auth/signup {\"error\":\"Please wait before trying again.\"} and POST 429 .../api/auth/login {\"error\":\"Please wait before trying again.\"}. Retrying the race with bob,charlie,dave succeeded (all 201), and a later separate signup-join for eve returned 409 as expected (cap enforced).",
+    "screenshots": [
+      "006-alice-finding-Concurrent-new-player-si.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:21:31.215Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T20:21:31.219Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T20:21:56.112Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=9c996fbc-24b3-4efe-b462-a249a0f7cf0c"
+      },
+      {
+        "ts": "2026-12-16T20:22:36.238Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=9c996fbc-24b3-4efe-b462-a249a0f7cf0c"
+      },
+      {
+        "ts": "2026-12-16T20:22:59.119Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=9c996fbc-24b3-4efe-b462-a249a0f7cf0c"
+      },
+      {
+        "ts": "2026-12-16T20:23:06.669Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=9c996fbc-24b3-4efe-b462-a249a0f7cf0c"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "false_positive",
+      "severity": "low",
+      "rootCause": "Auth.key caps concurrent scrypt derivations at 2 (srcs/backend/src/auth.ts:43-47); additional concurrent signup/login calls return error 'busy', mapped to HTTP 429 'Please wait before trying again.' in http.ts:85/95 (main.ts also applies an IP auth rate limit). The QA bot helper ensureBotSignedUp (bots.ts:147-153) treats the first 429 as fatal instead of retrying, aborting race-join; the product's behavior is intentional load shedding with a retryable message.",
+      "files": [
+        "srcs/backend/src/auth.ts:43",
+        "srcs/backend/src/http.ts:85",
+        "srcs/backend/src/main.ts:34",
+        "dev-tools/ux-qa/bots.ts:147"
+      ],
+      "contractRef": "srcs/md/backend-contribution.md",
+      "suggestedFix": "No product fix required. Optionally add bounded retry/backoff for 429 responses in the dev-tools QA bot helper ensureBotSignedUp.",
+      "diagnosedAt": "2026-12-17T02:17:05.377Z"
+    }
+  }
+]

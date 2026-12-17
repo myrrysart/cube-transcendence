@@ -1,0 +1,51 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-17T02:03:51.930Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Active-round prompt leaks target and hidden cube edges (answer key) to every room member",
+    "reportedSeverity": "high",
+    "steps": "1. Sign up alice and create room abe095ff-761b-448a-9dd0-92e8108e93ba; join bob; set Timer=infinite; ready both and Start round. 2. Run: dev-tools/ux-qa/qa bot security-fuzz --room abe095ff-761b-448a-9dd0-92e8108e93ba --player bob --outsider eve",
+    "expected": "Active-round room prompt contains only roundId, startsAt, endsAt, closeRule and referenceEdges (plus its points), with no target/hidden edge geometry or role IDs.",
+    "actual": "GET /api/rooms/:id prompt keys: [roundId, startsAt, endsAt, closeRule, cubeEdges, referenceEdges]. prompt.cubeEdges contains the full Challenge edges with role=target/hidden and their coordinates; security-fuzz reports activePromptLeaksTargetEdges: true. The frontend RoundBoard only renders prompt.referenceEdges. All other checks passed: outsider BOLA 404 on all 5 endpoints, non-host settings/start 403, CSWSH 403, avatar fuzz 400/400/400 and valid 201, host profile has no email.",
+    "screenshots": [
+      "001-alice-finding-Active-round-prompt-leak.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-17T02:02:46.860Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-17T02:02:46.864Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-17T02:03:02.877Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=abe095ff-761b-448a-9dd0-92e8108e93ba"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "contract_violation",
+      "severity": "high",
+      "rootCause": "Rounds.prompt in srcs/backend/src/rounds.ts:84 puts cubeEdges: challenge.edges into every RoundPrompt returned by round create/get and room snapshots, and RoundPrompt in srcs/core/protocol.ts:65 types the full Challenge['edges']. This leaks target/hidden edge roles and coordinates to all room members during an active round, directly violating game-engine-api.md's active-round frontend payload contract (only referenceEdges, no target/hidden edges or role IDs). The frontend RoundBoard only uses referenceEdges, so cubeEdges is unnecessary.",
+      "files": [
+        "srcs/backend/src/rounds.ts:84",
+        "srcs/core/protocol.ts:65",
+        "srcs/frontend/src/RoundBoard.tsx:98"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "Remove cubeEdges from RoundPrompt in protocol.ts and from Rounds.prompt in rounds.ts, keeping only referenceEdges during active rounds; retain the full challenge server-side for eventual publication and add a test asserting active prompts contain no target/hidden data.",
+      "diagnosedAt": "2026-12-17T02:17:05.550Z"
+    }
+  }
+]

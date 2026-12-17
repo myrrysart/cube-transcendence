@@ -1,0 +1,724 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-16T20:35:34.107Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "No connection status shown when network drops mid-round; chat send stays enabled",
+    "reportedSeverity": "medium",
+    "steps": "In an active infinite round, draw strokes, type a chat draft, then simulate offline (offline true) and wait 2.5s",
+    "expected": "A visible 'Reconnecting…'/'Disconnected' indicator appears, and chat send is disabled while offline",
+    "actual": "Screen looks fully normal: no reconnect/disconnected banner, 'Send message' remains enabled and clickable. Only after pressing Send does a small error line appear. Draft and strokes are preserved.",
+    "screenshots": [
+      "002-alice-offline-midround.png",
+      "003-alice-offline-send-error.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:34:53.726Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T20:34:53.729Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T20:35:00.336Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=ec4d9e7a-2035-465e-8e4c-a53f4fc7e8fc"
+      },
+      {
+        "ts": "2026-12-16T20:35:20.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:23.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:25.785Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.755Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:29.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:32.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "Multiplayer.tsx only updates connection state in WebSocket onopen/onclose (lines 305-330); there are no window online/offline listeners or liveness check. Simulated browser offline fails fetch immediately but the existing WebSocket did not close within 2.5s, so connection stayed 'Connected'; the game header does not show connection status and RoomChat receives connected=true (line 651), leaving Send message enabled. This contradicts room-chat.md requiring sending to be disabled while disconnected with reconnect recovery.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:305",
+        "srcs/frontend/src/Multiplayer.tsx:327",
+        "srcs/frontend/src/Multiplayer.tsx:633",
+        "srcs/frontend/src/Multiplayer.tsx:651",
+        "srcs/frontend/src/RoomChat.tsx:47"
+      ],
+      "contractRef": "srcs/md/room-chat.md",
+      "suggestedFix": "Listen to window 'offline' and 'online' events (or add a lightweight snapshot/liveness timeout) to set connection to Reconnecting/Disconnected immediately, show the connection status in the active-round header, and let the existing connected prop disable chat sending while preserving drafts.",
+      "diagnosedAt": "2026-12-17T02:17:05.455Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "002-alice-offline-midround.png",
+        "kind": "box",
+        "x": 0.722,
+        "y": 0.357,
+        "color": "#ff3b8d",
+        "w": 0.185,
+        "h": 0.043,
+        "label": "Send enabled; no offline status shown"
+      }
+    ]
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-16T20:35:36.151Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Offline chat error text is tiny and very low contrast, nearly unreadable",
+    "reportedSeverity": "ux",
+    "steps": "In an active round with network offline, press Send message and inspect the inline error under the button",
+    "expected": "Error is legible: readable size and sufficient contrast (WCAG AA) against the dark chat panel",
+    "actual": "Error reads 'Cannot reach the server. Check your connection and try again.' in ~11px dark gray on dark purple; contrast is far below AA and easy to miss",
+    "screenshots": [
+      "003-alice-offline-send-error.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:34:53.726Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T20:34:53.729Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T20:35:00.336Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=ec4d9e7a-2035-465e-8e4c-a53f4fc7e8fc"
+      },
+      {
+        "ts": "2026-12-16T20:35:20.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:23.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:25.785Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.755Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:29.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:32.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:35.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "The chat error uses p.import-error styled at 11px (index.css:10) with theme color --error-color #ff6b86 on gta surface #190f2b (themes.css:543). Computed contrast is 6.73:1 (passes WCAG AA for normal text), so 'very low contrast' is not accurate; the faint appearance comes from the small 11px font and thin antialiased strokes.",
+      "files": [
+        "srcs/frontend/src/index.css:10",
+        "srcs/frontend/src/theme/themes.css:543",
+        "srcs/frontend/src/RoomChat.tsx:50"
+      ],
+      "contractRef": "srcs/md/room-chat.md",
+      "suggestedFix": "If desired, increase inline chat alert text to 12px (or reuse helper sizing) for readability; no contrast fix is needed for the gta theme. Keep the existing error-color and role=alert.",
+      "diagnosedAt": "2026-12-17T02:17:05.471Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-offline-send-error.png",
+        "kind": "box",
+        "x": 0.72,
+        "y": 0.4,
+        "color": "#ff3b8d",
+        "w": 0.19,
+        "h": 0.03,
+        "label": "11px error (6.7:1 contrast; small/faint)"
+      }
+    ]
+  },
+  {
+    "id": "F-003",
+    "createdAt": "2026-12-16T20:36:16.708Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Combined comparison is missing the dashed correct-target overlay it promises",
+    "reportedSeverity": "medium",
+    "steps": "Complete a round with alice + bob and open the results screen; inspect the Combined comparison chart",
+    "expected": "Dashed lines showing the correct target are drawn on the chart, as the caption states",
+    "actual": "Only the two player drawings (magenta, blue) are rendered; no dashed target lines appear anywhere, so players cannot see what the correct answer was",
+    "screenshots": [
+      "005-alice-results.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:34:53.726Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T20:34:53.729Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T20:35:00.336Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=ec4d9e7a-2035-465e-8e4c-a53f4fc7e8fc"
+      },
+      {
+        "ts": "2026-12-16T20:35:20.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:23.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:25.785Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.755Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:29.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:32.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:35.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "RoundBoard.tsx:154 renders challenge edges with role reference as solid green, role target as solid cyan #38bdf8, and only role hidden as dashed gray. The caption in LanguageContext.tsx:298 promises 'Dashed lines show the correct target', and target cyan #38bdf8 is identical to the second player palette color used at RoundBoard.tsx:113/156; the legend renders only players (lines 182-189). Correct guides exist per project_overview.md:129 but the promised dashed styling is missing and target guides collide with a player color.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:113",
+        "srcs/frontend/src/RoundBoard.tsx:154",
+        "srcs/frontend/src/RoundBoard.tsx:182",
+        "srcs/frontend/src/language/LanguageContext.tsx:298"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Render target edges with the dashed guide style promised by the caption in a color outside the player palette (or adjust the copy and palette), and include reference/target entries in the results legend so players can distinguish guides from drawings.",
+      "diagnosedAt": "2026-12-17T02:17:05.487Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "005-alice-results.png",
+        "kind": "box",
+        "x": 0.096,
+        "y": 0.569,
+        "color": "#ff3b8d",
+        "w": 0.46,
+        "h": 0.024,
+        "label": "Caption promises dashed target lines"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "005-alice-results.png",
+        "kind": "box",
+        "x": 0.3,
+        "y": 0.65,
+        "color": "#ff3b8d",
+        "w": 0.19,
+        "h": 0.15,
+        "label": "Target cyan = player cyan; not dashed"
+      }
+    ]
+  },
+  {
+    "id": "F-004",
+    "createdAt": "2026-12-16T20:36:22.310Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Stale 'Message sent.' status persists across screens in low-contrast gray",
+    "reportedSeverity": "ux",
+    "steps": "Send a chat message in the round, then submit and wait for results; observe the chat panel status line",
+    "expected": "Transient confirmation disappears after a few seconds, or is cleared on screen change; if shown, it is legible",
+    "actual": "'Message sent.' remains under the chat panel after transitioning to results, in dim gray ~11px that reads like disabled text",
+    "screenshots": [
+      "005-alice-results.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:34:53.726Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T20:34:53.729Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T20:35:00.336Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=ec4d9e7a-2035-465e-8e4c-a53f4fc7e8fc"
+      },
+      {
+        "ts": "2026-12-16T20:35:20.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:23.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:25.785Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.755Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:29.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:32.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:35.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "RoomChat stores status='Message sent.' on a successful send (RoomChat.tsx:14,30) and never clears it on timeout or screen/round transition; the component remains mounted in the game sidebar so the stale confirmation persists on the results screen next to the latest game state.",
+      "files": [
+        "srcs/frontend/src/RoomChat.tsx:14",
+        "srcs/frontend/src/RoomChat.tsx:21",
+        "srcs/frontend/src/RoomChat.tsx:30",
+        "srcs/frontend/src/RoomChat.tsx:51"
+      ],
+      "contractRef": "srcs/md/room-chat.md",
+      "suggestedFix": "Clear the transient status after a short timeout (or on round/screen change), keeping the status region role=status for accessibility.",
+      "diagnosedAt": "2026-12-17T02:17:05.502Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "005-alice-results.png",
+        "kind": "box",
+        "x": 0.716,
+        "y": 0.405,
+        "color": "#ff3b8d",
+        "w": 0.13,
+        "h": 0.025,
+        "label": "Stale 'Message sent.' on results"
+      }
+    ]
+  },
+  {
+    "id": "F-005",
+    "createdAt": "2026-12-16T20:38:29.080Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Lobby 'Your Game Space' panel still shows 'create or join a room' placeholder while already in a room",
+    "reportedSeverity": "ux",
+    "steps": "Create/join a room as host with another player present and return to lobby; inspect the large 'Your Game Space' panel on all 3 themes at desktop and mobile",
+    "expected": "Panel reflects the current room (e.g., player list/status/settings summary) or hides once joined",
+    "actual": "Panel remains an empty placeholder reading 'Create a lobby or join another player's room to start a multiplayer challenge.' even though the room card above shows the active room, players, and settings",
+    "screenshots": [
+      "006-alice-theme-gta-desktop.png",
+      "009-alice-theme-dark-desktop.png",
+      "010-alice-theme-default-desktop.png",
+      "007-alice-theme-gta-mobile.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:34:53.726Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T20:34:53.729Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T20:35:00.336Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=ec4d9e7a-2035-465e-8e4c-a53f4fc7e8fc"
+      },
+      {
+        "ts": "2026-12-16T20:35:20.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:23.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:25.785Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.755Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:29.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:32.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:35.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "In Multiplayer.tsx the lobby layout renders the 'Your Game Space' placeholder panel unconditionally (lines 873-882) even when a room exists and the room card above shows active players/settings; it should not claim the user needs to create or join a room while already in one.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:873",
+        "srcs/frontend/src/Multiplayer.tsx:879",
+        "srcs/frontend/src/language/LanguageContext.tsx:290"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Only show the empty-state placeholder when !roomId; when a room exists, hide it or replace it with a concise current-room/game-view summary.",
+      "diagnosedAt": "2026-12-17T02:17:05.518Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "010-alice-theme-default-desktop.png",
+        "kind": "box",
+        "x": 0.26,
+        "y": 0.67,
+        "color": "#ff3b8d",
+        "w": 0.42,
+        "h": 0.08,
+        "label": "Placeholder shown while already in room"
+      }
+    ]
+  },
+  {
+    "id": "F-006",
+    "createdAt": "2026-12-16T20:38:32.555Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Default (light) theme secondary text and disabled buttons fail contrast (measured ~2:1-3.5:1)",
+    "reportedSeverity": "medium",
+    "steps": "Switch theme to Default, view lobby desktop/mobile and sample helper text and disabled buttons",
+    "expected": "Secondary text meets WCAG AA (>=4.5:1) on white/near-white; disabled button labels remain readable",
+    "actual": "Muted text ('Create a lobby or join another player's room…', '0/500 · Enter: Send…', 'You're all caught up.', 'Connected · Share this ID…') measures ~3.1-3.5:1 gray-on-white. Disabled 'Send message'/'Start round' are white text on light periwinkle (~2:1), barely legible.",
+    "screenshots": [
+      "010-alice-theme-default-desktop.png",
+      "011-alice-theme-default-mobile.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-16T20:34:53.726Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-16T20:34:53.729Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-16T20:35:00.336Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=ec4d9e7a-2035-465e-8e4c-a53f4fc7e8fc"
+      },
+      {
+        "ts": "2026-12-16T20:35:20.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:23.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:25.785Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.755Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:26.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:29.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:32.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-16T20:35:35.756Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "Default light theme sets --muted #64748b (themes.css:32) on --surface-raised #e9edf5 (4.06:1) and --background #f4f6fb (4.40:1), below WCAG AA 4.5:1 for normal text. :root[data-theme] .primary:disabled applies opacity .45 (themes.css:499-501); in default theme white text on #2563eb composited over a white page yields roughly 1.96:1, while dark/gta themes retain high contrast. Disabled controls are technically exempt from WCAG contrast minimums but the labels are barely legible.",
+      "files": [
+        "srcs/frontend/src/theme/themes.css:32",
+        "srcs/frontend/src/theme/themes.css:369",
+        "srcs/frontend/src/theme/themes.css:499",
+        "srcs/frontend/src/theme/themes.css:501"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Darken default-theme --muted (e.g. #475569) to clear 4.5:1 on both surface and background, and override disabled button styling in the default light theme instead of opacity .45 so labels stay readable.",
+      "diagnosedAt": "2026-12-17T02:17:05.534Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "010-alice-theme-default-desktop.png",
+        "kind": "box",
+        "x": 0.692,
+        "y": 0.609,
+        "color": "#ff3b8d",
+        "w": 0.17,
+        "h": 0.018,
+        "label": "Muted helper 4.06-4.40:1"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "010-alice-theme-default-desktop.png",
+        "kind": "box",
+        "x": 0.692,
+        "y": 0.644,
+        "color": "#ff3b8d",
+        "w": 0.24,
+        "h": 0.055,
+        "label": "Disabled label ~2:1 in Default theme"
+      }
+    ]
+  }
+]

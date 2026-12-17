@@ -1,0 +1,17 @@
+{"ts":"2026-12-16T20:34:53.726Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T20:34:53.729Z","player":"alice","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T20:35:00.336Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=ec4d9e7a-2035-465e-8e4c-a53f4fc7e8fc"}
+{"ts":"2026-12-16T20:35:04.318Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T20:35:04.318Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-16T20:35:04.334Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T20:35:04.334Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-16T20:35:04.775Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=ec4d9e7a-2035-465e-8e4c-a53f4fc7e8fc"}
+{"ts":"2026-12-16T20:35:20.756Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-16T20:35:23.756Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-16T20:35:25.785Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-16T20:35:26.755Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-16T20:35:26.756Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-16T20:35:26.756Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-16T20:35:29.756Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-16T20:35:32.756Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-16T20:35:35.756Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}

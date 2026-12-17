@@ -1,0 +1,71 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-17T02:09:08.047Z",
+    "player": "alice",
+    "url": "https://localhost:8443/terms",
+    "title": "Keyboard focus on a comparison highlight group draws a giant circular outline across the results canvas",
+    "reportedSeverity": "ux",
+    "steps": "1. Complete a round and open the Results screen. 2. Press Tab to move focus through the page, then Shift+Tab from the chat log to the 'Highlight Bot bob result' SVG group. 3. Press Enter to activate the highlight.",
+    "expected": "A clear, contained focus indicator on the focused player's drawing or legend entry (e.g., outline around the chart or a legend highlight).",
+    "actual": "Focus ring is rendered as a very large faint circle (~430px diameter) centered on the comparison canvas, extending beyond the chart edges; it does not identify which player is focused. Enter does toggle the highlight correctly (Alice's dot fades). Chat textarea focus also uses an unstyled white ring.",
+    "screenshots": [
+      "005-alice-results-keyboard.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-17T02:04:45.139Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-17T02:04:45.143Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-17T02:04:56.273Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=747f9482-8845-4bfa-bc22-4138ef15503b"
+      },
+      {
+        "ts": "2026-12-17T02:08:34.581Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=747f9482-8845-4bfa-bc22-4138ef15503b"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "RoundBoard renders each player's SVG strokes inside a focusable group <g role=\"button\" tabIndex={0}> (RoundBoard.tsx:163-173) with no CSS :focus-visible styling for that SVG group; Chromium's default outline on the SVG group draws a huge circle across the comparison canvas. Keyboard Enter/Space activation itself works. The chat textarea also has no explicit focus-visible theme rule (only .chat-log does).",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:163",
+        "srcs/frontend/src/RoundBoard.tsx:170",
+        "srcs/frontend/src/index.css:69",
+        "srcs/frontend/src/index.css:1426"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Replace the SVG group's default outline with an explicit, contained focus-visible indicator on the focused player's drawing/card (or move the interactive focus target to player result cards/legend buttons with aria-pressed), and add matching :focus-visible styling for the chat textarea.",
+      "diagnosedAt": "2026-12-17T02:17:05.566Z"
+    },
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "005-alice-results-keyboard.png",
+        "kind": "circle",
+        "x": 0.211,
+        "y": 0.585,
+        "color": "#ff3b8d",
+        "w": 0.35,
+        "h": 0.277,
+        "label": "Default SVG <g> focus ring spans canvas"
+      }
+    ]
+  }
+]

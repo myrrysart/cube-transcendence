@@ -1,0 +1,73 @@
+worker-1  | 
+worker-1  | > cube-challenge-backend@0.1.0 worker
+worker-1  | > node --env-file-if-exists=../../.env dist/backend/src/worker.js
+worker-1  | 
+worker-1  | ../../.env not found. Continuing without it.
+worker-1  | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+worker-1  | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mWorkerModule dependencies initialized[39m[38;5;3m +10ms[39m
+api-1     | 
+api-1     | > cube-challenge-backend@0.1.0 start
+api-1     | > node --env-file-if-exists=../../.env dist/backend/src/main.js
+api-1     | 
+api-1     | ../../.env not found. Continuing without it.
+api-1     | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+api-1     | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +11ms[39m
+frontend-1  | {"level":"info","ts":1797451303.4007354,"msg":"maxprocs: Leaving GOMAXPROCS=8: CPU quota undefined"}
+frontend-1  | {"level":"info","ts":1797451303.4007463,"msg":"GOMEMLIMIT is updated","GOMEMLIMIT":15021401702,"previous":9223372036854775807}
+frontend-1  | {"level":"info","ts":1797451303.4007497,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+frontend-1  | {"level":"info","ts":1797451303.400751,"msg":"adapted config to JSON","adapter":"caddyfile"}
+frontend-1  | {"level":"warn","ts":1797451303.400754,"logger":"admin","msg":"admin endpoint disabled"}
+frontend-1  | {"level":"info","ts":1797451303.4011123,"logger":"http.auto_https","msg":"automatic HTTP->HTTPS redirects are disabled","server_name":"srv1"}
+frontend-1  | {"level":"info","ts":1797451303.4011288,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x353a1bff2f00"}
+frontend-1  | {"level":"info","ts":1797451303.401478,"logger":"pki.ca.local","msg":"root certificate trust store installation disabled; unconfigured clients may show warnings","path":"storage:pki/authorities/local/root.crt"}
+frontend-1  | {"level":"info","ts":1797451303.40166,"logger":"http","msg":"enabling HTTP/3 listener","addr":":8443"}
+frontend-1  | {"level":"info","ts":1797451303.4017599,"logger":"http.log","msg":"server running","name":"srv1","protocols":["h1","h2","h3"]}
+frontend-1  | {"level":"warn","ts":1797451303.4017935,"logger":"http","msg":"HTTP/2 skipped because it requires TLS","network":"tcp","addr":":8080"}
+frontend-1  | {"level":"warn","ts":1797451303.4017994,"logger":"http","msg":"HTTP/3 skipped because it requires TLS","network":"tcp","addr":":8080"}
+frontend-1  | {"level":"info","ts":1797451303.401801,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2","h3"]}
+frontend-1  | {"level":"info","ts":1797451303.4018035,"logger":"http","msg":"enabling automatic TLS certificate management","domains":["localhost"]}
+frontend-1  | {"level":"info","ts":1797451303.401812,"msg":"serving initial configuration"}
+frontend-1  | {"level":"info","ts":1797451303.4023805,"logger":"tls","msg":"storage cleaning happened too recently; skipping for now","storage":"FileStorage:/data/caddy","instance":"b1476f07-7cf9-4f89-90e9-af2588c4132f","try_again":1797537703.4023793,"try_again_in":86399.999999754}
+frontend-1  | {"level":"info","ts":1797451303.40255,"logger":"tls","msg":"finished cleaning storage units"}
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mHttpController {/api}:[39m[38;5;3m +4ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/health, GET} route[39m[38;5;3m +3ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/ready, GET} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/dev/session, POST} route[39m[38;5;3m +1ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/auth/signup, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/auth/login, POST} route[39m[38;5;3m +1ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/auth/me, GET} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/auth/logout, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rooms, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rooms/:id, GET} route[39m[38;5;3m +1ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rooms/:id/invite, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/room-invitations/:id/accept, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/room-invitations/:id/decline, POST} route[39m[38;5;3m +1ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rooms/:id/join, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rooms/:id/ready, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rooms/:id/settings, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rooms/:id/start, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rooms/:id/leave, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rounds, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rounds/:id, GET} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rounds/:id/submission, POST} route[39m[38;5;3m +1ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rounds/:id/result, GET} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mProfileController {/api}:[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/profile, GET} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/profile, PUT} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/profile/avatar, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/profile/avatar, DELETE} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/players/:id, GET} route[39m[38;5;3m +1ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/players/:id/avatar, GET} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/profile/stats, GET} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/players/:id/stats, GET} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/friends, GET} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/friends/:id/request, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications, GET} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/friend-requests/:id/accept, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/friend-requests/:id/decline, POST} route[39m[38;5;3m +1ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/friends/:id, DELETE} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/profile/presence, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mChatController {/api}:[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rooms/:id/messages, GET} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/rooms/:id/messages, POST} route[39m[38;5;3m +0ms[39m
+api-1       | [32m[Nest] 21  - [39m12/16/2026, 8:01:38 PM [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +93ms[39m
