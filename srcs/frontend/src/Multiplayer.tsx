@@ -13,6 +13,7 @@ import { api } from './api'
 import { RoundBoard } from './RoundBoard'
 import { PlayerProfile } from './PlayerProfile'
 import { RoomChat } from './RoomChat'
+import { LoginCubeArtwork } from './LoginCubeArtwork'
 import { useLanguage } from './language/LanguageContext'
 
 const roomKey = 'cube-room'
@@ -93,7 +94,7 @@ function LoginScreen({
 
       <div className="login-layout relative z-10 grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[minmax(0,1fr)_440px_minmax(0,1fr)]">
         <div className="login-cube login-cube-left" aria-hidden="true">
-          <img src="/login-single-cube.svg" alt="" className="login-challenge-render" />
+          <LoginCubeArtwork variant="single" />
         </div>
         <div className="login-content relative z-10 w-full max-w-md">
           <div className="login-brand mb-8 text-center">
@@ -241,7 +242,7 @@ function LoginScreen({
           </p>
         </div>
         <div aria-hidden="true" className="login-cube login-cube-right">
-          <img src="/login-stacked-cubes.svg" alt="" className="login-challenge-render" />
+          <LoginCubeArtwork variant="stacked" />
         </div>
       </div>
     </main>

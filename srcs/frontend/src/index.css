@@ -1964,12 +1964,12 @@
   height: clamp(250px, 25vw, 360px);
   object-fit: contain;
   overflow: visible;
-  filter: drop-shadow(0 0 10px rgba(32,221,245,.22)) drop-shadow(0 0 24px rgba(255,45,149,.14));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--secondary) 22%, transparent)) drop-shadow(0 0 24px color-mix(in srgb, var(--primary) 14%, transparent));
 }
 .login-cube-right .login-challenge-render {
   width: clamp(300px, 29vw, 420px);
   height: clamp(300px, 29vw, 420px);
-  filter: drop-shadow(0 0 12px rgba(255,45,149,.2)) drop-shadow(0 0 26px rgba(32,221,245,.16));
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--primary) 20%, transparent)) drop-shadow(0 0 26px color-mix(in srgb, var(--secondary) 16%, transparent));
 }
 .login-supporting-text {
   width: max-content;
