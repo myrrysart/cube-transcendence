@@ -547,6 +547,7 @@ export function Multiplayer({
     }
     setAccount(undefined)
     setProfileId(undefined)
+    setGameView(false)
     setRoom(undefined)
     setRoomId(null)
     localStorage.removeItem(roomKey)
@@ -567,8 +568,8 @@ export function Multiplayer({
   const activeRound = !!room?.prompt && room.publication?.status !== 'complete'
 
   useEffect(() => {
-    if (room?.prompt) setGameView(true)
-  }, [room?.prompt?.roundId])
+    setGameView(activeRound)
+  }, [activeRound, room?.prompt?.roundId])
 
   if (!checked) {
     return (
