@@ -1,0 +1,13 @@
+{"ts":"2026-12-21T13:23:07.173Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T13:23:07.176Z","player":"alice","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-21T13:25:26.632Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=9d9a8cc4-7b8d-4adc-93f4-cee2085a69db"}
+{"ts":"2026-12-21T13:25:44.154Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T13:25:44.154Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T13:25:44.156Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-21T13:25:44.156Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-21T13:25:44.685Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=9d9a8cc4-7b8d-4adc-93f4-cee2085a69db"}
+{"ts":"2026-12-21T13:25:57.472Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T13:25:57.472Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T13:25:57.474Z","player":"charlie","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-21T13:25:57.494Z","player":"charlie","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-21T13:25:57.943Z","player":"charlie","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=9d9a8cc4-7b8d-4adc-93f4-cee2085a69db"}

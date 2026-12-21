@@ -1,0 +1,78 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-21T13:25:16.482Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Error banners lack non-color cues (no icon or Error prefix) and have low contrast",
+    "reportedSeverity": "medium",
+    "steps": "1. Sign up and open Multiplayer Lobby. 2. Enter 'invalid-room-id' into Room ID and click 'Join a lobby'. 3. Inspect error banner under vision none and achromatopsia.",
+    "expected": "Error banners should have an explicit non-color indicator (error icon and/or 'Error:' label) and high-contrast text so they remain unmistakable under color vision deficiency.",
+    "actual": "Both the top banner and inline card banner ('Enter a complete room ID.') rely solely on a dark red hue with no icon or 'Error' label; under achromatopsia they appear as plain muted gray boxes, and the text contrast against the dark surface is faint.",
+    "screenshots": [
+      "001-alice-cvd-prelobby-err-none.png",
+      "002-alice-cvd-prelobby-err-achromatopsia.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:23:07.173Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:23:07.176Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal"
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-21T13:27:53.382Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Lobby primary Ready and disabled Start round / Send message buttons have poor contrast and weak disabled distinction under CVD",
+    "reportedSeverity": "medium",
+    "steps": "1. Create a lobby as alice and join bots bob and charlie (leaving alice unready). 2. Inspect Ready, disabled Start round, and disabled Send message buttons under vision none, deuteranopia, protanopia, and achromatopsia.",
+    "expected": "Active and disabled buttons should be clearly distinguishable without relying on color brightness alone, and button labels should maintain readable contrast across CVD modes.",
+    "actual": "Under deuteranopia and protanopia, the pink 'Ready' button becomes a light tan/gray with low-contrast white text, while disabled 'Start round' and 'Send message' buttons keep solid filled backgrounds with muted dark/gray text that closely resemble active buttons and have low legibility.",
+    "screenshots": [
+      "003-alice-cvd-lobby-none.png",
+      "004-alice-cvd-lobby-deuteranopia.png",
+      "005-alice-cvd-lobby-protanopia.png",
+      "006-alice-cvd-lobby-achromatopsia.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:23:07.173Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:23:07.176Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:25:26.632Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=9d9a8cc4-7b8d-4adc-93f4-cee2085a69db"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "Increase the contrast in buttons and text/text outlines.\n[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal"
+  }
+]

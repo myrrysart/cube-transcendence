@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChatMessage } from '../../core/protocol'
-import { api } from './api'
+import { api, localizeApiError } from './api'
 import { useLanguage } from './language/LanguageContext'
 
 export function RoomChat({ roomId, messages, connected, onProfile }: {
@@ -19,6 +19,12 @@ export function RoomChat({ roomId, messages, connected, onProfile }: {
     if (log.current && nearBottom.current) log.current.scrollTop = log.current.scrollHeight
   }, [latest])
 
+  useEffect(() => {
+    if (!status) return
+    const timer = window.setTimeout(() => setStatus(''), 2500)
+    return () => window.clearTimeout(timer)
+  }, [status])
+
   const send = async () => {
     if (busy || !connected) return
     const message = text.trim()
@@ -26,7 +32,7 @@ export function RoomChat({ roomId, messages, connected, onProfile }: {
     setBusy(true); setError(''); setStatus('')
     const reply = await api(`/rooms/${roomId}/messages`, 'POST', { text: message })
     setBusy(false)
-    if (!reply.ok) { setError(reply.error); return }
+    if (!reply.ok) { setError(localizeApiError(reply.error, t)); return }
     setText(''); setStatus(t('messageSent')); nearBottom.current = true
   }
 
@@ -38,7 +44,7 @@ export function RoomChat({ roomId, messages, connected, onProfile }: {
       {messages.map(message => <article className="chat-message" key={message.id}><header><button type="button" className="profile-link" onClick={() => onProfile(message.authorId)}>{message.label}</button><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</time></header><p>{message.text}</p></article>)}
     </div>
     <form className="profile-form" onSubmit={event => { event.preventDefault(); void send() }}>
-      <label className="creator-field" htmlFor="chat-message">{t("messageLabel")}<textarea id="chat-message" rows={2} maxLength={500} value={text} disabled={busy} onChange={event => setText(event.target.value)} onKeyDown={event => {
+      <label className="creator-field" htmlFor="chat-message">{t("messageLabel")}<textarea id="chat-message" rows={2} maxLength={500} value={text} disabled={busy} onChange={event => { setText(event.target.value); if (status) setStatus('') }} onKeyDown={event => {
         if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
           event.preventDefault()
           void send()

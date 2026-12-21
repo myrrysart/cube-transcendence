@@ -1,0 +1,1120 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-21T13:10:34.621Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Password input wrapping <label> swallows Show password button and helper text into accessible name",
+    "reportedSeverity": "medium",
+    "steps": "1. Open https://localhost:8443 unauthenticated. 2. Run aria-snapshot on the Login form.",
+    "expected": "Password textbox accessible name should be 'Password', with helper text linked via aria-describedby and 'Show password' button outside the <label>.",
+    "actual": "ariaTree shows: textbox \"Password Show password Password must contain 8–128 characters.\" [required]",
+    "screenshots": [
+      "001-alice-a11y-login.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "001-alice-a11y-login.png",
+        "kind": "box",
+        "x": 0.348,
+        "y": 0.542,
+        "color": "#ff3b8d",
+        "w": 0.304,
+        "h": 0.102,
+        "label": "Wrapping <label> swallows eye button + helper text"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "The password <label> in LoginScreen wraps the <input>, the 'Show password' <button aria-label>, and the helper <span>. HTML/ARIA accessible-name calculation concatenates all descendant text and aria-labels, producing 'Password Show password Password must contain 8–128 characters.' Nesting a <button> and <div> inside <label> also violates HTML label phrasing-content rules.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:158-184"
+      ],
+      "suggestedFix": "Replace the wrapping <label> with a <div>, add <label htmlFor='login-password'> containing only {t('password')}, add id='login-password' and aria-describedby='login-password-help' on the <input>, keep the toggle <button> outside <label>, and put id='login-password-help' on the helper <span>.",
+      "diagnosedAt": "2026-12-21T13:24:52.277Z"
+    }
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-21T13:10:34.659Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Missing skip-to-main-content link across application header",
+    "reportedSeverity": "low",
+    "steps": "1. Open https://localhost:8443. 2. Run a11y-audit.",
+    "expected": "Page includes a skip link (e.g., 'Skip to main content') as the first focusable element so keyboard/screen-reader users can bypass the header.",
+    "actual": "a11y-audit reports landmarks.hasSkipLink: false.",
+    "screenshots": [
+      "001-alice-a11y-login.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "001-alice-a11y-login.png",
+        "kind": "box",
+        "x": 0.015,
+        "y": 0.012,
+        "color": "#f59e0b",
+        "w": 0.16,
+        "h": 0.056,
+        "label": "No skip-to-main-content link before header controls"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "ModeNavigation renders <header className='app-header'> without a skip-to-main-content anchor (<a href='#main-content'>), and none of the <main> elements in Multiplayer.tsx, App.tsx, or LegalPage.tsx define a target id. The header currently has only 2–3 focusable controls (the old mode-nav links are unused at ModeNavigation.tsx:49-54), so friction is low, though a skip link improves WCAG 2.4.1 Bypass Blocks support.",
+      "files": [
+        "srcs/frontend/src/ModeNavigation.tsx:57-83",
+        "srcs/frontend/src/Multiplayer.tsx:74",
+        "srcs/frontend/src/Multiplayer.tsx:607",
+        "srcs/frontend/src/App.tsx:260",
+        "srcs/frontend/src/LegalPage.tsx:10"
+      ],
+      "suggestedFix": "Add a visually-hidden-until-focused <a href='#main-content'> skip link as the first child of <header> in ModeNavigation.tsx (localized via LanguageContext) and add id='main-content' tabIndex={-1} to the rendered <main> element in Multiplayer.tsx, App.tsx, and LegalPage.tsx.",
+      "diagnosedAt": "2026-12-21T13:24:58.609Z"
+    }
+  },
+  {
+    "id": "F-003",
+    "createdAt": "2026-12-21T13:10:57.535Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Login form inputs lack aria-invalid and aria-describedby association on authentication error",
+    "reportedSeverity": "low",
+    "steps": "1. Fill bogus email and password on Login form. 2. Click Sign In. 3. Inspect aria-snapshot.",
+    "expected": "When authentication fails, the email/password inputs indicate invalid state (aria-invalid='true') or link to the error message via aria-describedby.",
+    "actual": "An alert banner ('Invalid email or password.') renders with role='alert', but neither Email Address nor Password textbox has aria-invalid or aria-describedby.",
+    "screenshots": [
+      "002-alice-a11y-login-error.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "002-alice-a11y-login-error.png",
+        "kind": "box",
+        "x": 0.35,
+        "y": 0.45,
+        "color": "#f59e0b",
+        "w": 0.3,
+        "h": 0.14,
+        "label": "Inputs lack aria-invalid & aria-describedby"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "002-alice-a11y-login-error.png",
+        "kind": "box",
+        "x": 0.35,
+        "y": 0.622,
+        "color": "#ff3b8d",
+        "w": 0.3,
+        "h": 0.04,
+        "label": "role=alert lacks id for error association"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "The login error banner <p role='alert'> has no id, and neither the email <input> nor the password <input> (nor signup display-name <input>) sets aria-invalid or aria-describedby when error is non-empty. The alert announces on render, so impact is low, but users tabbing back into the form do not hear the invalid state or error association (WCAG 1.3.1 / 3.3.1).",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:130-140",
+        "srcs/frontend/src/Multiplayer.tsx:146-155",
+        "srcs/frontend/src/Multiplayer.tsx:161-171",
+        "srcs/frontend/src/Multiplayer.tsx:186-193"
+      ],
+      "suggestedFix": "Add id='login-error' to the <p role='alert'> element and, when error is truthy, set aria-invalid={true} and include 'login-error' in aria-describedby on the email, password, and (in signup mode) display-name inputs.",
+      "diagnosedAt": "2026-12-21T13:25:05.259Z"
+    }
+  },
+  {
+    "id": "F-004",
+    "createdAt": "2026-12-21T13:14:45.806Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Header account menu <summary> trigger is missing from ARIA tree when closed and open",
+    "reportedSeverity": "medium",
+    "steps": "1. Sign in and view the Lobby. 2. Run aria-snapshot with the header <details> account menu closed, then click header details summary to open it and re-run aria-snapshot.",
+    "expected": "The account menu trigger exposes a button/disclosure role with aria-expanded='false'/'true' and accessible name 'Account menu for QA Alice' in the ARIA tree.",
+    "actual": "ariaTree shows only an empty '- group' when closed and '- group:' without the summary trigger when open; activeElement has tag 'summary' with role ''.",
+    "screenshots": [
+      "003-alice-a11y-lobby.png",
+      "004-alice-a11y-account-menu.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T13:12:58.172Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=1355ed18-df89-4524-a349-d41563c73d7d"
+      }
+    ],
+    "status": "confirmed",
+    "route": "decided",
+    "notes": "[Pass 1 triaged: false positive]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-a11y-lobby.png",
+        "kind": "box",
+        "x": 0.938,
+        "y": 0.016,
+        "color": "#22c55e",
+        "w": 0.04,
+        "h": 0.046,
+        "label": "Native <summary> (44x44); hidden only by ariaSnapshot"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "004-alice-a11y-account-menu.png",
+        "kind": "box",
+        "x": 0.822,
+        "y": 0.014,
+        "color": "#22c55e",
+        "w": 0.158,
+        "h": 0.268,
+        "label": "Open <details>/<summary>; native AX disclosure works"
+      }
+    ],
+    "diagnosis": {
+      "classification": "false_positive",
+      "severity": "low",
+      "rootCause": "ModeNavigation uses valid native HTML <details>/<summary> with aria-label='Account menu for {label}' (no hidden/aria-hidden/role=none; summary is visible 44x44px and focusable). Per HTML-AAM, browsers expose <summary> as a disclosure button with expanded state in real AX trees. It appeared missing only because dev-tools/ux-qa/daemon.ts:541 calls Playwright ariaSnapshot() (which renders <details> as '- group' and omits native <summary>) and daemon.ts:550 reads getAttribute('role') instead of the computed role. Two real minor caveats remain on the same element: ModeNavigation.tsx:68 hardcodes 'Account menu for' in English (same i18n issue as F-008), and the Escape handler at lines 38-40 closes the menu without returning focus to <summary>.",
+      "files": [
+        "srcs/frontend/src/ModeNavigation.tsx:38-40",
+        "srcs/frontend/src/ModeNavigation.tsx:67-80",
+        "srcs/frontend/src/theme/themes.css:672-715"
+      ],
+      "suggestedFix": "No role fix is required for native <details>/<summary>; verify via CDP Accessibility.getFullAXTree instead of getAttribute('role'). Separately, localize 'Account menu for {label}' via LanguageContext and optionally focus accountMenuRef.current?.querySelector('summary') on Escape when focus was inside the panel.",
+      "diagnosedAt": "2026-12-21T13:25:14.537Z"
+    },
+    "resolutionOutcome": "won_t_fix"
+  },
+  {
+    "id": "F-005",
+    "createdAt": "2026-12-21T13:14:54.176Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Lobby sidebar heading hierarchy skips h2 for Notifications/Friends Online before h2 Room chat",
+    "reportedSeverity": "low",
+    "steps": "1. Create or join a Lobby. 2. Run aria-snapshot and a11y-audit.",
+    "expected": "All peer sidebar panels inside complementary ('Notifications', 'Friends Online', 'Room chat') use consistent heading level h2, or sit under a shared h2.",
+    "actual": "a11y-audit headings show h2 'Your Game Space', then h3 'Notifications', h3 'Friends Online', followed by h2 'Room chat' inside the same complementary landmark.",
+    "screenshots": [
+      "003-alice-a11y-lobby.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T13:12:58.172Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=1355ed18-df89-4524-a349-d41563c73d7d"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-a11y-lobby.png",
+        "kind": "box",
+        "x": 0.68,
+        "y": 0.114,
+        "color": "#f59e0b",
+        "w": 0.258,
+        "h": 0.142,
+        "label": "Peer panels use <h3> with no parent <h2>"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "003-alice-a11y-lobby.png",
+        "kind": "box",
+        "x": 0.68,
+        "y": 0.33,
+        "color": "#20ddf5",
+        "w": 0.165,
+        "h": 0.05,
+        "label": "Peer panel Room chat uses <h2>"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "Inside <aside className='multiplayer-sidebar'>, Notifications (Multiplayer.tsx:889) and Friends Online (Multiplayer.tsx:917) still use <h3> (leftover from a hidden .multiplayer-activity-heading h2 in index.css:1434-1440), while their peer panel Room chat (RoomChat.tsx:34) uses <h2>. Without a parent <h2> in the sidebar, those <h3> headings sit awkwardly under 'Your Game Space' (<h2>) from the main column (WCAG 1.3.1).",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:889",
+        "srcs/frontend/src/Multiplayer.tsx:917",
+        "srcs/frontend/src/RoomChat.tsx:34",
+        "srcs/frontend/src/index.css:138",
+        "srcs/frontend/src/index.css:938",
+        "srcs/frontend/src/index.css:1492"
+      ],
+      "suggestedFix": "Change the Notifications and Friends Online headings in Multiplayer.tsx:889 and :917 from <h3> to <h2>, and update the matching h3 CSS selectors in srcs/frontend/src/index.css:138, :938, and :1492 to h2 so all three peer sidebar panels share heading level h2.",
+      "diagnosedAt": "2026-12-21T13:25:23.942Z"
+    }
+  },
+  {
+    "id": "F-006",
+    "createdAt": "2026-12-21T13:15:01.143Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Notifications, Friends Online, and room connection status lack ARIA live regions",
+    "reportedSeverity": "low",
+    "steps": "1. Create a Lobby. 2. Run a11y-audit and inspect liveRegions and ariaTree.",
+    "expected": "Dynamic status regions (Notifications count/updates, Friends Online count, and room WebSocket connection status) expose role='status' or aria-live='polite' so screen readers announce updates.",
+    "actual": "a11y-audit liveRegions only lists Room chat's div[role='log'] and an empty p[role='status']; Notifications, Friends Online, and 'Connected' status have no live region attributes.",
+    "screenshots": [
+      "003-alice-a11y-lobby.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T13:12:58.172Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=1355ed18-df89-4524-a349-d41563c73d7d"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-a11y-lobby.png",
+        "kind": "box",
+        "x": 0.072,
+        "y": 0.266,
+        "color": "#ff3b8d",
+        "w": 0.068,
+        "h": 0.024,
+        "label": "Connection status lacks role=status"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "003-alice-a11y-lobby.png",
+        "kind": "box",
+        "x": 0.892,
+        "y": 0.114,
+        "color": "#f59e0b",
+        "w": 0.052,
+        "h": 0.136,
+        "label": "Counts lack live region"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "Room WebSocket connection status (Multiplayer.tsx:735) is rendered inside a plain <span> alongside the share-ID hint, and Notifications (Multiplayer.tsx:890, polled every 3s) and Friends Online (Multiplayer.tsx:918, polled every 15s) only attach role='status' to error paragraphs (lines 892 and 920). Screen readers therefore receive no polite live announcements when connection state changes or new requests/invites arrive (WCAG 4.1.3).",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:735",
+        "srcs/frontend/src/Multiplayer.tsx:887-913",
+        "srcs/frontend/src/Multiplayer.tsx:915-942"
+      ],
+      "suggestedFix": "Wrap only the connection status label at Multiplayer.tsx:735 in <span role='status' aria-live='polite'>, and add role='status' aria-atomic='true' on the concise count <span> elements at lines 890 and 918 (avoid putting aria-live on the entire card lists so action buttons are not re-read).",
+      "diagnosedAt": "2026-12-21T13:25:31.736Z"
+    }
+  },
+  {
+    "id": "F-007",
+    "createdAt": "2026-12-21T13:15:08.372Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Room roster player buttons fail 24x24px minimum target size (36x16.5px)",
+    "reportedSeverity": "low",
+    "steps": "1. Create a Lobby and have bob join. 2. Run a11y-audit and inspect smallTargets.",
+    "expected": "Interactive player buttons in the room roster meet at least 24x24px target size (WCAG 2.2 Target Size Minimum).",
+    "actual": "a11y-audit smallTargets reports button 'Bot bob' (36x16.5px) and button 'QA Alice' (36x16.5px).",
+    "screenshots": [
+      "003-alice-a11y-lobby.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T13:12:58.172Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=1355ed18-df89-4524-a349-d41563c73d7d"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-a11y-lobby.png",
+        "kind": "box",
+        "x": 0.072,
+        "y": 0.308,
+        "color": "#ff3b8d",
+        "w": 0.042,
+        "h": 0.045,
+        "label": "Roster buttons 36x16.5px (<24px target)"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "Room roster player <button> elements (Multiplayer.tsx:740) are styled with border: 0; background: none and no min-height or vertical padding (index.css:754-760), inheriting 11px font-size from .multiplayer-active-room li (16.5px height). Stacked with gap: 7px (index.css:741), vertical center-to-center spacing is ~23.5px, just below WCAG 2.2 SC 2.5.8's 24x24px minimum target size.",
+      "files": [
+        "srcs/frontend/src/index.css:739-760",
+        "srcs/frontend/src/Multiplayer.tsx:739-742"
+      ],
+      "suggestedFix": "Add display: inline-flex; align-items: center; min-height: 24px; padding: 3px 2px; to .multiplayer-active-room li button in srcs/frontend/src/index.css:754.",
+      "diagnosedAt": "2026-12-21T13:25:44.038Z"
+    }
+  },
+  {
+    "id": "F-008",
+    "createdAt": "2026-12-21T13:16:02.177Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Header home link aria-label ('Cube Arena home') remains hardcoded in English across fi and zh-CN locales",
+    "reportedSeverity": "low",
+    "steps": "1. Open the header account menu and switch language from English to Suomi (fi) and Simplified Chinese (zh-CN). 2. Run aria-snapshot after each switch.",
+    "expected": "All ARIA labels including the header home link translate to the selected locale (and <html lang> updates to fi / zh-CN).",
+    "actual": "<html lang> updates accurately to 'fi' and 'zh-CN' and most ARIA labels translate, but link 'Cube Arena home' remains in English in both fi and zh-CN.",
+    "screenshots": [
+      "004-alice-a11y-account-menu.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T13:12:58.172Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=1355ed18-df89-4524-a349-d41563c73d7d"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "004-alice-a11y-account-menu.png",
+        "kind": "box",
+        "x": 0.02,
+        "y": 0.014,
+        "color": "#ff3b8d",
+        "w": 0.145,
+        "h": 0.048,
+        "label": "aria-label='Cube Arena home' hardcoded in English"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "004-alice-a11y-account-menu.png",
+        "kind": "box",
+        "x": 0.938,
+        "y": 0.016,
+        "color": "#f59e0b",
+        "w": 0.04,
+        "h": 0.046,
+        "label": "Also hardcoded: 'Account menu for ...'"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "ModeNavigation.tsx:58 hardcodes aria-label='Cube Arena home' instead of calling useLanguage().t(), and LanguageContext.tsx has no key for it in en/fi/zh-CN. The same pattern appears on ModeNavigation.tsx:68 ('Account menu for {label}'), RoundBoard.tsx:86 ('{displaySeconds} seconds remaining'), and PlayerProfile.tsx:105 ('{label}''s avatar').",
+      "files": [
+        "srcs/frontend/src/ModeNavigation.tsx:58",
+        "srcs/frontend/src/ModeNavigation.tsx:68",
+        "srcs/frontend/src/language/LanguageContext.tsx:14",
+        "srcs/frontend/src/language/LanguageContext.tsx:332",
+        "srcs/frontend/src/language/LanguageContext.tsx:650"
+      ],
+      "suggestedFix": "Add brandHome and accountMenuFor keys to en, fi, and zh-CN in LanguageContext.tsx and replace the hardcoded aria-label strings at ModeNavigation.tsx:58 and :68 with t(...). (Optionally localize RoundBoard.tsx:86 and PlayerProfile.tsx:105 aria/alt strings in the same pass.)",
+      "diagnosedAt": "2026-12-21T13:25:50.115Z"
+    }
+  },
+  {
+    "id": "F-009",
+    "createdAt": "2026-12-21T13:17:50.216Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Active Round screen is missing a visible <h1> heading",
+    "reportedSeverity": "medium",
+    "steps": "1. Start a multiplayer round from the Lobby. 2. Run a11y-audit and aria-snapshot.",
+    "expected": "The Active Round screen has a single visible <h1> describing the page/round view before any <h2> headings.",
+    "actual": "a11y-audit reports headings.issues: ['Missing visible <h1>']; the only heading on the page is h2 'Room chat'.",
+    "screenshots": [
+      "005-alice-a11y-round.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T13:12:58.172Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=1355ed18-df89-4524-a349-d41563c73d7d"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "005-alice-a11y-round.png",
+        "kind": "box",
+        "x": 0.615,
+        "y": 0.1,
+        "color": "#ff3b8d",
+        "w": 0.296,
+        "h": 0.03,
+        "label": "Plain <span> — Active Round lacks visible <h1>"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "When entering an active round, Multiplayer.tsx:631-656 replaces the lobby dashboard (whose <h1> is at line 664) with <section className='multiplayer-game-view'> whose header label 'Cube.Arena · Multiplayer Challenge' is a plain <span> (line 637). RoundBoard.tsx renders no visible heading during active play, leaving RoomChat's <h2> (RoomChat.tsx:34) as the only visible heading on screen.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:631-656",
+        "srcs/frontend/src/RoundBoard.tsx:85-102",
+        "srcs/frontend/src/RoomChat.tsx:34"
+      ],
+      "suggestedFix": "Change the <span>{t('multiplayerChallenge')}</span> at Multiplayer.tsx:637 to an <h1> preserving its existing CSS styling (check themes.css selector for .multiplayer-game-view-header). This single subtractive edit gives both the Active Round (F-009) and Results (F-012) screens one visible <h1> above all <h2> headings.",
+      "diagnosedAt": "2026-12-21T13:25:58.531Z"
+    }
+  },
+  {
+    "id": "F-010",
+    "createdAt": "2026-12-21T13:17:58.020Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Active Round uses role='timer' and an aside[aria-live='polite'] landmark",
+    "reportedSeverity": "low",
+    "steps": "1. Start an untimed round and wait 2s. 2. Run a11y-audit and inspect liveRegions and ariaTree.",
+    "expected": "Timer should not use role='timer' for an untimed ('NO LIMIT') display or spam live updates every second on timed rounds; aria-live='polite' should be scoped to concise status text rather than an <aside> landmark.",
+    "actual": "a11y-audit liveRegions shows div[role='timer'] ('NO LIMIT∞UNTIMED', aria-label='No time limit') and an empty aside[aria-live='polite']; additionally complementary 'Room chat' is nested inside <main>.",
+    "screenshots": [
+      "005-alice-a11y-round.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T13:12:58.172Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=1355ed18-df89-4524-a349-d41563c73d7d"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "005-alice-a11y-round.png",
+        "kind": "box",
+        "x": 0.3,
+        "y": 0.17,
+        "color": "#f59e0b",
+        "w": 0.17,
+        "h": 0.15,
+        "label": "role=timer on untimed round (implicit live=off)"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "005-alice-a11y-round.png",
+        "kind": "box",
+        "x": 0.672,
+        "y": 0.154,
+        "color": "#f59e0b",
+        "w": 0.252,
+        "h": 0.274,
+        "label": "<aside> complementary nested inside <main>"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "Partially nuanced: (1) Per WAI-ARIA 1.2, role='timer' at RoundBoard.tsx:86 has implicit aria-live='off', so it will NOT spam per-second updates on timed rounds; however, applying role='timer' when isInfinite is true ('No time limit') is semantically inaccurate, and the timed aria-label ('{displaySeconds} seconds remaining') is hardcoded in English. (2) <aside aria-live='polite'> at RoundBoard.tsx:101 is actually display:none during active play (index.css:1779-1781) and appeared only because daemon.ts:697-704 omits isVisible filtering — though once results arrive it becomes a real oversized live region (F-012), and hiding it also hides 'Waiting for scoring…' after early submission. (3) Multiplayer.tsx:646 nests <aside aria-label='Room chat'> inside <main> (line 607).",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:86",
+        "srcs/frontend/src/RoundBoard.tsx:101",
+        "srcs/frontend/src/Multiplayer.tsx:607",
+        "srcs/frontend/src/Multiplayer.tsx:646",
+        "srcs/frontend/src/index.css:1779-1781"
+      ],
+      "suggestedFix": "Set role={isInfinite ? undefined : 'timer'} at RoundBoard.tsx:86 and localize the timed aria-label. Replace <aside aria-live='polite'> at RoundBoard.tsx:101 with a <section> and move role='status' onto a concise status line (fixing F-012 and exposing 'Waiting for scoring…' if shown outside display:none). Keep complementary <aside> landmarks as siblings of <main> if adjusting layout.",
+      "diagnosedAt": "2026-12-21T13:26:24.829Z"
+    }
+  },
+  {
+    "id": "F-011",
+    "createdAt": "2026-12-21T13:19:39.613Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Results combined comparison SVG nests interactive g[role='button'] elements inside svg[role='img']",
+    "reportedSeverity": "high",
+    "steps": "1. Complete a round and reach the Results screen. 2. Run a11y-audit and aria-snapshot.",
+    "expected": "Interactive highlight controls should not be nested inside role='img' (e.g., use external HTML legend toggle buttons with aria-pressed or remove role='img' from the interactive SVG container).",
+    "actual": "a11y-audit nestedInteractive reports two <g> button elements ('Highlight QA Alice result', 'Highlight Bot bob result') nested inside <svg role='img'>.",
+    "screenshots": [
+      "006-alice-a11y-results.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T13:12:58.172Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=1355ed18-df89-4524-a349-d41563c73d7d"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "006-alice-a11y-results.png",
+        "kind": "box",
+        "x": 0.21,
+        "y": 0.582,
+        "color": "#ef4444",
+        "w": 0.35,
+        "h": 0.278,
+        "label": "svg[role=img] strips nested g[role=button] roles"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "006-alice-a11y-results.png",
+        "kind": "box",
+        "x": 0.325,
+        "y": 0.861,
+        "color": "#20ddf5",
+        "w": 0.12,
+        "h": 0.022,
+        "label": "Convert legend spans to <button aria-pressed>"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "high",
+      "rootCause": "RoundBoard.tsx:153 renders <svg role='img' aria-label={t('combinedComparisonLabel')}> containing interactive <g role='button' tabIndex={0} aria-label=... onKeyDown=...> elements (lines 160-177). Per WAI-ARIA 1.2, role='img' has childrenPresentational=true, which strips descendant roles/names from the accessibility tree while tabIndex={0} keeps them keyboard-focusable — a severe WCAG 4.1.2 / nested-interactive violation. The controls also lack aria-pressed. An external .results-legend already exists directly below the SVG (lines 181-187) as non-interactive <span> elements.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:153-187"
+      ],
+      "suggestedFix": "Convert the existing .results-legend <span> items (RoundBoard.tsx:185) into <button type='button' aria-pressed={selectedResultId === result.participantId}> controls driving highlight selection and hover preview, and remove role='button', tabIndex={0}, aria-label, and onKeyDown from the <g> elements inside <svg role='img'> (optional pointer click/hover on <g> can remain for mouse users since no focusable descendant stays in the SVG).",
+      "diagnosedAt": "2026-12-21T13:26:34.145Z"
+    }
+  },
+  {
+    "id": "F-012",
+    "createdAt": "2026-12-21T13:19:48.469Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Results screen is missing a visible <h1> and wraps primary results in <aside aria-live='polite'>",
+    "reportedSeverity": "medium",
+    "steps": "1. Complete a round and reach the Results screen. 2. Run a11y-audit and aria-snapshot.",
+    "expected": "Results screen has a visible <h1> for the primary result summary, uses a <section> rather than <aside> for primary content, and limits aria-live to a concise announcement.",
+    "actual": "a11y-audit reports headings.issues: ['Missing visible <h1>'] (starts at h2 'Your score: 0% · Rank 1'), and the entire results scorecard/analysis is inside <aside aria-live='polite'> nested within <main>.",
+    "screenshots": [
+      "006-alice-a11y-results.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T13:12:58.172Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=1355ed18-df89-4524-a349-d41563c73d7d"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "006-alice-a11y-results.png",
+        "kind": "box",
+        "x": 0.078,
+        "y": 0.141,
+        "color": "#ff3b8d",
+        "w": 0.584,
+        "h": 0.774,
+        "label": "Primary results wrapped in <aside aria-live=polite>"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "006-alice-a11y-results.png",
+        "kind": "box",
+        "x": 0.615,
+        "y": 0.092,
+        "color": "#f59e0b",
+        "w": 0.296,
+        "h": 0.026,
+        "label": "Plain <span> — Results lacks visible <h1>"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "The Results screen shares Multiplayer.tsx:631-656, which renders a plain <span> instead of <h1> (line 637), so the page heading outline starts at <h2> ('Your score: 0% · Rank 1'). Simultaneously, RoundBoard.tsx:101-192 wraps the entire primary results view (scorecards, per-edge coverage bars, comparison SVG, legend, and footer note) inside <aside className='card result-card' aria-live='polite'> nested within <main>, misusing a complementary landmark for primary content and causing screen readers to read the entire scorecard blob as one live announcement when results publish.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:101-192",
+        "srcs/frontend/src/Multiplayer.tsx:637",
+        "srcs/frontend/src/index.css:1724-1732"
+      ],
+      "suggestedFix": "Promote Multiplayer.tsx:637 <span> to <h1> (shared fix with F-009). Change <aside className='card result-card' aria-live='polite'> at RoundBoard.tsx:101 to <section className='card result-card'> without aria-live, and move role='status' strictly onto the concise score/rank headline (<h2>) or a short announcement paragraph.",
+      "diagnosedAt": "2026-12-21T13:26:44.638Z"
+    }
+  },
+  {
+    "id": "F-013",
+    "createdAt": "2026-12-21T13:20:50.271Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "My Profile screen is missing a visible <h1> heading",
+    "reportedSeverity": "medium",
+    "steps": "1. Open the header account menu and click 'My Profile'. 2. Run a11y-audit and aria-snapshot.",
+    "expected": "My Profile page has a visible <h1> heading before any <h2> sections.",
+    "actual": "a11y-audit reports headings.issues: ['Missing visible <h1>']; the highest heading level is h2 ('QA Alice' and 'Friends Network').",
+    "screenshots": [
+      "007-alice-a11y-profile.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T13:12:58.172Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=1355ed18-df89-4524-a349-d41563c73d7d"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "007-alice-a11y-profile.png",
+        "kind": "box",
+        "x": 0.167,
+        "y": 0.222,
+        "color": "#ff3b8d",
+        "w": 0.12,
+        "h": 0.038,
+        "label": "Rendered as <h2> — page has no visible <h1>"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "When profileId is active, Multiplayer.tsx:658 hides the lobby dashboard (and its <h1> at line 664) using hidden={!!profileId}. PlayerProfile.tsx renders only <h2> headings ('{profile.label}' at line 105 and 'Friends Network' at line 144) and <h3> sub-headings (lines 111, 139), leaving the Profile page without any visible <h1> (WCAG 1.3.1 / 2.4.6).",
+      "files": [
+        "srcs/frontend/src/PlayerProfile.tsx:105",
+        "srcs/frontend/src/PlayerProfile.tsx:144",
+        "srcs/frontend/src/Multiplayer.tsx:658",
+        "srcs/frontend/src/index.css:296"
+      ],
+      "suggestedFix": "Change <h2>{profile.label}</h2> at PlayerProfile.tsx:105 to <h1>{profile.label}</h1> and update the .profile-hero h2 selector at srcs/frontend/src/index.css:296 to .profile-hero h1 to preserve identical styling with zero extra markup.",
+      "diagnosedAt": "2026-12-21T13:26:52.545Z"
+    }
+  },
+  {
+    "id": "F-014",
+    "createdAt": "2026-12-21T13:22:10.218Z",
+    "player": "alice",
+    "url": "https://localhost:8443/terms",
+    "title": "Legal pages (/privacy, /terms) '← Back to game' link is under 24px target height (108x21px)",
+    "reportedSeverity": "low",
+    "steps": "1. Navigate to /privacy and /terms. 2. Run a11y-audit and inspect smallTargets.",
+    "expected": "Back-navigation link meets at least 24x24px minimum target height.",
+    "actual": "a11y-audit smallTargets reports a '← Back to game' at 108x21px on both /privacy and /terms.",
+    "screenshots": [
+      "008-alice-a11y-legal-terms.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T13:10:07.457Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:07.459Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.008Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T13:10:44.016Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T13:12:58.172Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=1355ed18-df89-4524-a349-d41563c73d7d"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "008-alice-a11y-legal-terms.png",
+        "kind": "box",
+        "x": 0.198,
+        "y": 0.013,
+        "color": "#ff3b8d",
+        "w": 0.098,
+        "h": 0.02,
+        "label": "Target 108x21px (<24px min height)"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "LegalPage.tsx:11 renders <a href='/'>← {t('backToGame')}</a> as an unpadded inline link (index.css:19 sets only color and underline). At 16px font-size, its bounding box is ~108x21px, below WCAG 2.2 SC 2.5.8's 24x24px minimum target size for standalone navigation links. Note that the shared footer links (.legal-footer a at main.tsx:14-15) share the same CSS rule.",
+      "files": [
+        "srcs/frontend/src/LegalPage.tsx:11",
+        "srcs/frontend/src/index.css:19",
+        "srcs/frontend/src/main.tsx:14-15"
+      ],
+      "suggestedFix": "Add display: inline-flex; align-items: center; min-height: 24px; padding: 4px 0; to .legal-footer a, .legal-page a in srcs/frontend/src/index.css:19.",
+      "diagnosedAt": "2026-12-21T13:26:58.067Z"
+    },
+    "priority": "normal"
+  }
+]

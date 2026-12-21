@@ -32,8 +32,12 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=abe095ff-761b-448a-9dd0-92e8108e93ba"
       }
     ],
-    "status": "new",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
     "diagnosis": {
       "classification": "contract_violation",
       "severity": "high",
@@ -46,6 +50,7 @@
       "contractRef": "srcs/md/game-engine-api.md",
       "suggestedFix": "Remove cubeEdges from RoundPrompt in protocol.ts and from Rounds.prompt in rounds.ts, keeping only referenceEdges during active rounds; retain the full challenge server-side for eventual publication and add a test asserting active prompts contain no target/hidden data.",
       "diagnosedAt": "2026-12-17T02:17:05.550Z"
-    }
+    },
+    "priority": "normal"
   }
 ]

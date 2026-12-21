@@ -38,8 +38,23 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=747f9482-8845-4bfa-bc22-4138ef15503b"
       }
     ],
-    "status": "new",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "005-alice-results-keyboard.png",
+        "kind": "circle",
+        "x": 0.211,
+        "y": 0.585,
+        "color": "#ff3b8d",
+        "w": 0.35,
+        "h": 0.277,
+        "label": "Default SVG <g> focus ring spans canvas"
+      }
+    ],
     "diagnosis": {
       "classification": "bug",
       "severity": "low",
@@ -54,18 +69,6 @@
       "suggestedFix": "Replace the SVG group's default outline with an explicit, contained focus-visible indicator on the focused player's drawing/card (or move the interactive focus target to player result cards/legend buttons with aria-pressed), and add matching :focus-visible styling for the chat textarea.",
       "diagnosedAt": "2026-12-17T02:17:05.566Z"
     },
-    "annotations": [
-      {
-        "id": "A-01",
-        "screenshot": "005-alice-results-keyboard.png",
-        "kind": "circle",
-        "x": 0.211,
-        "y": 0.585,
-        "color": "#ff3b8d",
-        "w": 0.35,
-        "h": 0.277,
-        "label": "Default SVG <g> focus ring spans canvas"
-      }
-    ]
+    "priority": "normal"
   }
 ]

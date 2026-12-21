@@ -38,11 +38,13 @@
         "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
       }
     ],
-    "status": "confirmed",
-    "route": "ai_fix",
-    "notes": "Solo mode and creator studio were dev tools, and should not be part of the user facing content, ever. Contracts in this case need to be updated for this.",
+    "status": "fixed",
+    "route": "done",
+    "notes": "Solo mode and creator studio were dev tools, and should not be part of the user facing content, ever. Contracts in this case need to be updated for this.\n[Pass 2 fixed]",
     "tags": [
-      "kind-docs"
+      "kind-docs",
+      "contract-error",
+      "dev-leak-to-userspace"
     ],
     "priority": "normal",
     "decisionOutcome": "wontfix",
@@ -112,10 +114,11 @@
         "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
       }
     ],
-    "status": "new",
-    "route": "untriaged",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
     "tags": [],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -192,10 +195,11 @@
         "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
       }
     ],
-    "status": "new",
-    "route": "untriaged",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "The new mutual friend request system is the thing that should be followed.\n[Pass 2 fixed]",
     "tags": [],
+    "priority": "normal",
     "diagnosis": {
       "classification": "contract_violation",
       "severity": "medium",
@@ -252,10 +256,11 @@
         "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
       }
     ],
-    "status": "new",
-    "route": "untriaged",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "filter false positives in the testing harness, via deliberate blacklist. Any other 401 should get trough.\n[Pass 1 fixed]",
     "tags": [],
+    "priority": "normal",
     "diagnosis": {
       "classification": "false_positive",
       "severity": "low",
@@ -311,10 +316,11 @@
         "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
       }
     ],
-    "status": "new",
-    "route": "untriaged",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
     "tags": [],
+    "priority": "normal",
     "diagnosis": {
       "classification": "ux_friction",
       "severity": "low",
@@ -368,9 +374,9 @@
         "message": "CLOSE wss://localhost:8443/api/events?roomId=46d47f6c-82cb-4b94-8c0a-4b52af24f841"
       }
     ],
-    "status": "new",
-    "route": "untriaged",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
     "tags": [],
     "annotations": [
       {
@@ -420,6 +426,7 @@
       "contractRef": "srcs/md/project_overview.md",
       "suggestedFix": "Replace hardcoded #ff79a9 in themes.css:756 with var(--error-color); use higher-contrast disabled styling for .join-lobby-card button (e.g., muted surface background + var(--foreground)/var(--muted) text instead of opacity: .5 on cyan); and conditionally update the Your Game Space subtitle in Multiplayer.tsx:812 when roomId is set (e.g., waiting for players to ready up / host to start).",
       "diagnosedAt": "2026-12-16T15:16:38.725Z"
-    }
+    },
+    "priority": "normal"
   }
 ]

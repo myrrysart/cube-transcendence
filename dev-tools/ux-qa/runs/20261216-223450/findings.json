@@ -81,8 +81,26 @@
         "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
       }
     ],
-    "status": "new",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-feat"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "002-alice-offline-midround.png",
+        "kind": "box",
+        "x": 0.722,
+        "y": 0.357,
+        "color": "#ff3b8d",
+        "w": 0.185,
+        "h": 0.043,
+        "label": "Send enabled; no offline status shown"
+      }
+    ],
     "diagnosis": {
       "classification": "bug",
       "severity": "medium",
@@ -97,20 +115,7 @@
       "contractRef": "srcs/md/room-chat.md",
       "suggestedFix": "Listen to window 'offline' and 'online' events (or add a lightweight snapshot/liveness timeout) to set connection to Reconnecting/Disconnected immediately, show the connection status in the active-round header, and let the existing connected prop disable chat sending while preserving drafts.",
       "diagnosedAt": "2026-12-17T02:17:05.455Z"
-    },
-    "annotations": [
-      {
-        "id": "A-01",
-        "screenshot": "002-alice-offline-midround.png",
-        "kind": "box",
-        "x": 0.722,
-        "y": 0.357,
-        "color": "#ff3b8d",
-        "w": 0.185,
-        "h": 0.043,
-        "label": "Send enabled; no offline status shown"
-      }
-    ]
+    }
   },
   {
     "id": "F-002",
@@ -199,21 +204,13 @@
         "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "ux_friction",
-      "severity": "low",
-      "rootCause": "The chat error uses p.import-error styled at 11px (index.css:10) with theme color --error-color #ff6b86 on gta surface #190f2b (themes.css:543). Computed contrast is 6.73:1 (passes WCAG AA for normal text), so 'very low contrast' is not accurate; the faint appearance comes from the small 11px font and thin antialiased strokes.",
-      "files": [
-        "srcs/frontend/src/index.css:10",
-        "srcs/frontend/src/theme/themes.css:543",
-        "srcs/frontend/src/RoomChat.tsx:50"
-      ],
-      "contractRef": "srcs/md/room-chat.md",
-      "suggestedFix": "If desired, increase inline chat alert text to 12px (or reuse helper sizing) for readability; no contrast fix is needed for the gta theme. Keep the existing error-color and role=alert.",
-      "diagnosedAt": "2026-12-17T02:17:05.471Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -226,7 +223,20 @@
         "h": 0.03,
         "label": "11px error (6.7:1 contrast; small/faint)"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "The chat error uses p.import-error styled at 11px (index.css:10) with theme color --error-color #ff6b86 on gta surface #190f2b (themes.css:543). Computed contrast is 6.73:1 (passes WCAG AA for normal text), so 'very low contrast' is not accurate; the faint appearance comes from the small 11px font and thin antialiased strokes.",
+      "files": [
+        "srcs/frontend/src/index.css:10",
+        "srcs/frontend/src/theme/themes.css:543",
+        "srcs/frontend/src/RoomChat.tsx:50"
+      ],
+      "contractRef": "srcs/md/room-chat.md",
+      "suggestedFix": "If desired, increase inline chat alert text to 12px (or reuse helper sizing) for readability; no contrast fix is needed for the gta theme. Keep the existing error-color and role=alert.",
+      "diagnosedAt": "2026-12-17T02:17:05.471Z"
+    }
   },
   {
     "id": "F-003",
@@ -315,22 +325,13 @@
         "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "bug",
-      "severity": "medium",
-      "rootCause": "RoundBoard.tsx:154 renders challenge edges with role reference as solid green, role target as solid cyan #38bdf8, and only role hidden as dashed gray. The caption in LanguageContext.tsx:298 promises 'Dashed lines show the correct target', and target cyan #38bdf8 is identical to the second player palette color used at RoundBoard.tsx:113/156; the legend renders only players (lines 182-189). Correct guides exist per project_overview.md:129 but the promised dashed styling is missing and target guides collide with a player color.",
-      "files": [
-        "srcs/frontend/src/RoundBoard.tsx:113",
-        "srcs/frontend/src/RoundBoard.tsx:154",
-        "srcs/frontend/src/RoundBoard.tsx:182",
-        "srcs/frontend/src/language/LanguageContext.tsx:298"
-      ],
-      "contractRef": "srcs/md/project_overview.md",
-      "suggestedFix": "Render target edges with the dashed guide style promised by the caption in a color outside the player palette (or adjust the copy and palette), and include reference/target entries in the results legend so players can distinguish guides from drawings.",
-      "diagnosedAt": "2026-12-17T02:17:05.487Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -354,7 +355,21 @@
         "h": 0.15,
         "label": "Target cyan = player cyan; not dashed"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "RoundBoard.tsx:154 renders challenge edges with role reference as solid green, role target as solid cyan #38bdf8, and only role hidden as dashed gray. The caption in LanguageContext.tsx:298 promises 'Dashed lines show the correct target', and target cyan #38bdf8 is identical to the second player palette color used at RoundBoard.tsx:113/156; the legend renders only players (lines 182-189). Correct guides exist per project_overview.md:129 but the promised dashed styling is missing and target guides collide with a player color.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:113",
+        "srcs/frontend/src/RoundBoard.tsx:154",
+        "srcs/frontend/src/RoundBoard.tsx:182",
+        "srcs/frontend/src/language/LanguageContext.tsx:298"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Render target edges with the dashed guide style promised by the caption in a color outside the player palette (or adjust the copy and palette), and include reference/target entries in the results legend so players can distinguish guides from drawings.",
+      "diagnosedAt": "2026-12-17T02:17:05.487Z"
+    }
   },
   {
     "id": "F-004",
@@ -443,8 +458,24 @@
         "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
       }
     ],
-    "status": "new",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "005-alice-results.png",
+        "kind": "box",
+        "x": 0.716,
+        "y": 0.405,
+        "color": "#ff3b8d",
+        "w": 0.13,
+        "h": 0.025,
+        "label": "Stale 'Message sent.' on results"
+      }
+    ],
     "diagnosis": {
       "classification": "ux_friction",
       "severity": "low",
@@ -458,20 +489,7 @@
       "contractRef": "srcs/md/room-chat.md",
       "suggestedFix": "Clear the transient status after a short timeout (or on round/screen change), keeping the status region role=status for accessibility.",
       "diagnosedAt": "2026-12-17T02:17:05.502Z"
-    },
-    "annotations": [
-      {
-        "id": "A-01",
-        "screenshot": "005-alice-results.png",
-        "kind": "box",
-        "x": 0.716,
-        "y": 0.405,
-        "color": "#ff3b8d",
-        "w": 0.13,
-        "h": 0.025,
-        "label": "Stale 'Message sent.' on results"
-      }
-    ]
+    }
   },
   {
     "id": "F-005",
@@ -563,21 +581,11 @@
         "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "bug",
-      "severity": "low",
-      "rootCause": "In Multiplayer.tsx the lobby layout renders the 'Your Game Space' placeholder panel unconditionally (lines 873-882) even when a room exists and the room card above shows active players/settings; it should not claim the user needs to create or join a room while already in one.",
-      "files": [
-        "srcs/frontend/src/Multiplayer.tsx:873",
-        "srcs/frontend/src/Multiplayer.tsx:879",
-        "srcs/frontend/src/language/LanguageContext.tsx:290"
-      ],
-      "contractRef": "srcs/md/project_overview.md",
-      "suggestedFix": "Only show the empty-state placeholder when !roomId; when a room exists, hide it or replace it with a concise current-room/game-view summary.",
-      "diagnosedAt": "2026-12-17T02:17:05.518Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -590,7 +598,20 @@
         "h": 0.08,
         "label": "Placeholder shown while already in room"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "In Multiplayer.tsx the lobby layout renders the 'Your Game Space' placeholder panel unconditionally (lines 873-882) even when a room exists and the room card above shows active players/settings; it should not claim the user needs to create or join a room while already in one.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:873",
+        "srcs/frontend/src/Multiplayer.tsx:879",
+        "srcs/frontend/src/language/LanguageContext.tsx:290"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Only show the empty-state placeholder when !roomId; when a room exists, hide it or replace it with a concise current-room/game-view summary.",
+      "diagnosedAt": "2026-12-17T02:17:05.518Z"
+    }
   },
   {
     "id": "F-006",
@@ -680,22 +701,10 @@
         "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "bug",
-      "severity": "medium",
-      "rootCause": "Default light theme sets --muted #64748b (themes.css:32) on --surface-raised #e9edf5 (4.06:1) and --background #f4f6fb (4.40:1), below WCAG AA 4.5:1 for normal text. :root[data-theme] .primary:disabled applies opacity .45 (themes.css:499-501); in default theme white text on #2563eb composited over a white page yields roughly 1.96:1, while dark/gta themes retain high contrast. Disabled controls are technically exempt from WCAG contrast minimums but the labels are barely legible.",
-      "files": [
-        "srcs/frontend/src/theme/themes.css:32",
-        "srcs/frontend/src/theme/themes.css:369",
-        "srcs/frontend/src/theme/themes.css:499",
-        "srcs/frontend/src/theme/themes.css:501"
-      ],
-      "contractRef": "srcs/md/project_overview.md",
-      "suggestedFix": "Darken default-theme --muted (e.g. #475569) to clear 4.5:1 on both surface and background, and override disabled button styling in the default light theme instead of opacity .45 so labels stay readable.",
-      "diagnosedAt": "2026-12-17T02:17:05.534Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
     "annotations": [
       {
         "id": "A-01",
@@ -719,6 +728,21 @@
         "h": 0.055,
         "label": "Disabled label ~2:1 in Default theme"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "Default light theme sets --muted #64748b (themes.css:32) on --surface-raised #e9edf5 (4.06:1) and --background #f4f6fb (4.40:1), below WCAG AA 4.5:1 for normal text. :root[data-theme] .primary:disabled applies opacity .45 (themes.css:499-501); in default theme white text on #2563eb composited over a white page yields roughly 1.96:1, while dark/gta themes retain high contrast. Disabled controls are technically exempt from WCAG contrast minimums but the labels are barely legible.",
+      "files": [
+        "srcs/frontend/src/theme/themes.css:32",
+        "srcs/frontend/src/theme/themes.css:369",
+        "srcs/frontend/src/theme/themes.css:499",
+        "srcs/frontend/src/theme/themes.css:501"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Darken default-theme --muted (e.g. #475569) to clear 4.5:1 on both surface and background, and override disabled button styling in the default light theme instead of opacity .45 so labels stay readable.",
+      "diagnosedAt": "2026-12-17T02:17:05.534Z"
+    },
+    "priority": "normal"
   }
 ]

@@ -13,7 +13,8 @@ export function edgeLabelKey(edgeId: string): string {
   return EDGE_LABEL_KEYS[edgeId] ?? 'edgeLabelFallback'
 }
 
-export function screenEdgeLabels(challenge: Challenge): Record<string, string> {
+export function screenEdgeLabels(challenge: Challenge, t?: (key: string) => string): Record<string, string> {
+  const word = (key: string, fallback: string) => (t ? t(key) : fallback)
   const edges = challenge.edges.map(edge => {
     const first = edge.points[0]
     const last = edge.points[edge.points.length - 1]
@@ -30,8 +31,8 @@ export function screenEdgeLabels(challenge: Challenge): Record<string, string> {
   const labels: Record<string, string> = {}
 
   for (const edge of edges) {
-    const horizontal = edge.x < cx - 0.06 ? 'Left' : edge.x > cx + 0.06 ? 'Right' : 'Center'
-    const vertical = edge.y < cy - 0.06 ? 'Top' : edge.y > cy + 0.06 ? 'Bottom' : 'Middle'
+    const horizontal = edge.x < cx - 0.06 ? word('edgeLeft', 'Left') : edge.x > cx + 0.06 ? word('edgeRight', 'Right') : word('edgeCenter', 'Center')
+    const vertical = edge.y < cy - 0.06 ? word('edgeTop', 'Top') : edge.y > cy + 0.06 ? word('edgeBottom', 'Bottom') : word('edgeMiddle', 'Middle')
 
     labels[edge.id] = `${vertical}-${horizontal}`
   }

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "F-mxx6vg4i",
+    "createdAt": "2026-12-21T11:25:55.938Z",
+    "player": "human",
+    "url": "https://localhost:8443/",
+    "title": "Cube Challenge",
+    "reportedSeverity": "cosmetic",
+    "steps": "open website, change to light mode",
+    "expected": "all elements change to light mode",
+    "actual": "the top panel keeps the dark mode coloring",
+    "screenshots": [
+      "F-mxx6vg4i.png"
+    ],
+    "events": [],
+    "status": "fixed",
+    "route": "done",
+    "notes": "figure out the correct light mode color\n[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-6vmtf",
+        "screenshot": "F-mxx6vg4i.png",
+        "kind": "box",
+        "x": 0.09646648459152109,
+        "y": 0,
+        "color": "#ff3b8d",
+        "label": "top box is still dark in light mode",
+        "w": 0.7800459874580846,
+        "h": 0.1644582698524921
+      }
+    ]
+  }
+]

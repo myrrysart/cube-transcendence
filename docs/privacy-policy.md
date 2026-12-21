@@ -1,6 +1,6 @@
 # Privacy Policy
 
-<!-- DOC_META: status=review version=4 -->
+<!-- DOC_META: status=review version=5 -->
 <!-- DOC_SYNC: Review after changes to collected data, sharing, cookies, retention or hosting. -->
 <!-- HUMAN_CHECK: PRIVACY_EFFECTIVE_DATE — verify this local-demo policy date before evaluation. -->
 Effective date: 7 December 2026.
@@ -22,8 +22,10 @@ team on the computer hosting the game. It is not a publicly hosted service.
 
 Authenticated registered players who know a player ID can view that player's
 display name, bio, avatar, joining date and approximate online status. Emails,
-password hashes and session data are excluded. Your friends list is visible only
-to your own account; adding someone does not add you to their list. Online status
+password hashes and session data are excluded. Your friends list shows your
+accepted mutual friendships; pending friend requests appear only in the
+recipient's Notifications, and either player can remove a friendship at any
+time. Online status
 reflects a heartbeat in Multiplayer/profile screens within the last 45 seconds;
 it does not prove a person is actively at the keyboard. Room members can see
 display names, readiness and room presence. Unsubmitted drawing
@@ -38,10 +40,9 @@ messages remain stored but are not browsable in this basic interface. Leaving
 a room or signing out ends chat access. Messages are plain text, with no private
 messaging or attachments. Do not send sensitive personal data in room chat.
 
-Creator studio and browser-only solo practice do not send drawings to the backend.
-The Multiplayer and player-profile screens use the backend. The Backend practice
-testing screen has been removed from the UI; development test endpoints remain
-opt-in. Development
+The Multiplayer and player-profile screens are the end-user application and use
+the backend. Development test endpoints remain opt-in and internal authoring
+tools are excluded from end-user navigation. Development
 guests are disabled in the default HTTPS stack. No advertising trackers or third-party analytics are implemented.
 
 ## Cookies and security

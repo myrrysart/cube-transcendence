@@ -1,0 +1,384 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-21T11:50:28.267Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Join Lobby displays raw 'not_found' error code instead of human-readable message",
+    "reportedSeverity": "ux",
+    "steps": "1. Sign in and go to Multiplayer Lobby. 2. Enter nonexistent room UUID '00000000-0000-4000-8000-000000000000' into Room ID. 3. Click 'Join a lobby'.",
+    "expected": "A clear human-readable message such as 'Room not found. Please check the Room ID and try again.'",
+    "actual": "The alert displays the raw backend error token 'not_found'.",
+    "screenshots": [
+      "002-alice-join-error.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:47:41.001Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:47:41.005Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:49:38.393Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:49:38.395Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T11:50:14.838Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 404 ()"
+      },
+      {
+        "ts": "2026-12-21T11:50:14.839Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 404 https://localhost:8443/api/rooms/00000000-0000-4000-8000-000000000000/join {\"error\":\"not_found\"}"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "002-alice-join-error.png",
+        "kind": "box",
+        "x": 0.056,
+        "y": 0.113,
+        "color": "#ff3b8d",
+        "w": 0.062,
+        "h": 0.028,
+        "label": "Raw 'not_found' token"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "002-alice-join-error.png",
+        "kind": "box",
+        "x": 0.069,
+        "y": 0.467,
+        "color": "#ff3b8d",
+        "w": 0.055,
+        "h": 0.023,
+        "label": "Raw 'not_found' token"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "srcs/backend/src/http.ts:40-44 serializes raw snake_case Outcome codes (not_found, duplicate, closed, challenge_unavailable, full, not_ready, not_host) as { error: outcome.error }, unlike chat.ts:26,44 and profile-http.ts:74 which return human-readable strings. srcs/frontend/src/api.ts:10 forwards payload.error directly, so Multiplayer.tsx renders literal 'not_found' in the alert banner.",
+      "files": [
+        "srcs/frontend/src/api.ts:10",
+        "srcs/backend/src/http.ts:40-44",
+        "srcs/backend/src/rooms.ts:45",
+        "srcs/frontend/src/Multiplayer.tsx:465"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Map the 7 backend Outcome error codes to human-readable (or i18n) messages once in srcs/frontend/src/api.ts (or Multiplayer.tsx via t(...)) before returning Reply.error, keeping backend wire tokens stable for existing API/bot callers.",
+      "diagnosedAt": "2026-12-21T11:57:26.511Z"
+    }
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-21T11:50:28.304Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Join Lobby error renders duplicate alert banners on the page",
+    "reportedSeverity": "ux",
+    "steps": "1. Sign in and go to Multiplayer Lobby. 2. Enter an invalid room ID ('abc' or nonexistent UUID '00000000-0000-4000-8000-000000000000') and click 'Join a lobby'.",
+    "expected": "A single error alert should be shown near the Join a lobby action or page header.",
+    "actual": "Two identical role=alert banners render simultaneously: one full-width banner below the top navbar and a second banner inside the Multiplayer Lobby card.",
+    "screenshots": [
+      "002-alice-join-error.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:47:41.001Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:47:41.005Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:49:38.393Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:49:38.395Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T11:50:14.838Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 404 ()"
+      },
+      {
+        "ts": "2026-12-21T11:50:14.839Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 404 https://localhost:8443/api/rooms/00000000-0000-4000-8000-000000000000/join {\"error\":\"not_found\"}"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "002-alice-join-error.png",
+        "kind": "box",
+        "x": 0.047,
+        "y": 0.099,
+        "color": "#20ddf5",
+        "w": 0.906,
+        "h": 0.057,
+        "label": "Alert #1 (Multiplayer.tsx:609)"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "002-alice-join-error.png",
+        "kind": "box",
+        "x": 0.062,
+        "y": 0.458,
+        "color": "#20ddf5",
+        "w": 0.589,
+        "h": 0.041,
+        "label": "Duplicate alert #2 (Multiplayer.tsx:870)"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "srcs/frontend/src/Multiplayer.tsx renders the exact same error state twice as simultaneous role='alert' regions whenever the lobby panel is visible: a top full-width banner at lines 609-615 and a second inline banner inside .multiplayer-lobby-panel at line 870. Both announce to screen readers and duplicate the message visually.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:609-615",
+        "srcs/frontend/src/Multiplayer.tsx:870",
+        "srcs/frontend/src/index.css:832-840"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Delete the duplicate inline alert at srcs/frontend/src/Multiplayer.tsx:870 and the unused .multiplayer-inline-error rule at srcs/frontend/src/index.css:832-840; the single top alert at lines 609-615 already covers lobby, active round, and profile views.",
+      "diagnosedAt": "2026-12-21T11:57:26.546Z"
+    }
+  },
+  {
+    "id": "F-003",
+    "createdAt": "2026-12-21T11:54:48.208Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Header account dropdown menu stays open after navigating to My Profile",
+    "reportedSeverity": "ux",
+    "steps": "1. Sign in and join or start a round. 2. Click the 'QA' header account avatar button to open the account menu. 3. Click 'My Profile'.",
+    "expected": "The account dropdown menu closes automatically upon selecting 'My Profile'.",
+    "actual": "The account dropdown menu remains open and floats over the top-right corner of the Friends Network card on the Profile page.",
+    "screenshots": [
+      "003-alice-profile-midround.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:47:41.001Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:47:41.005Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:49:38.393Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:49:38.395Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T11:50:14.838Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 404 ()"
+      },
+      {
+        "ts": "2026-12-21T11:50:14.839Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 404 https://localhost:8443/api/rooms/00000000-0000-4000-8000-000000000000/join {\"error\":\"not_found\"}"
+      },
+      {
+        "ts": "2026-12-21T11:50:36.134Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=749199d5-9cc0-4bc3-9576-ae5e7899e851"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-profile-midround.png",
+        "kind": "box",
+        "x": 0.823,
+        "y": 0.054,
+        "color": "#ff3b8d",
+        "w": 0.155,
+        "h": 0.181,
+        "label": "Menu stays open over Friends card"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "003-alice-profile-midround.png",
+        "kind": "circle",
+        "x": 0.957,
+        "y": 0.031,
+        "color": "#20ddf5",
+        "w": 0.021,
+        "h": 0.021,
+        "label": "QA menu trigger (<details>)"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "srcs/frontend/src/ModeNavigation.tsx:67-80 implements the header account dropdown as a native <details> element. The outside-click listener (lines 32-37) ignores clicks inside menu.contains(event.target), and the 'My Profile' button (line 76) calls onProfile without removing the 'open' attribute. Because account stays truthy, <details> remains mounted and open over the Friends Network card on the Profile page. (Log Out only hides it because unsetting account unmounts <details>.) Room connection persistence per srcs/md/player-profiles.md:45-48 works properly.",
+      "files": [
+        "srcs/frontend/src/ModeNavigation.tsx:31-47",
+        "srcs/frontend/src/ModeNavigation.tsx:67-80"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "Remove the 'open' attribute on accountMenuRef.current inside both the My Profile and Log Out click handlers in srcs/frontend/src/ModeNavigation.tsx:76-77.",
+      "diagnosedAt": "2026-12-21T11:57:26.581Z"
+    }
+  },
+  {
+    "id": "F-004",
+    "createdAt": "2026-12-21T11:54:48.246Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Logging out after signup returns to Create Account form with prefilled inputs instead of Sign In",
+    "reportedSeverity": "ux",
+    "steps": "1. Switch to Create Account, sign up as a new user. 2. Open the header account menu and click 'Log Out'.",
+    "expected": "User is returned to the 'Welcome Back' Sign In form with cleared signup state.",
+    "actual": "User is returned to the 'Create Your Profile' registration form with their Display Name and Email still prefilled.",
+    "screenshots": [
+      "001-alice-login-error.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:47:41.001Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:47:41.005Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:49:38.393Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:49:38.395Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"
+      },
+      {
+        "ts": "2026-12-21T11:50:14.838Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 404 ()"
+      },
+      {
+        "ts": "2026-12-21T11:50:14.839Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 404 https://localhost:8443/api/rooms/00000000-0000-4000-8000-000000000000/join {\"error\":\"not_found\"}"
+      },
+      {
+        "ts": "2026-12-21T11:50:36.134Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=749199d5-9cc0-4bc3-9576-ae5e7899e851"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "001-alice-login-error.png",
+        "kind": "box",
+        "x": 0.35,
+        "y": 0.452,
+        "color": "#ff3b8d",
+        "w": 0.299,
+        "h": 0.05,
+        "label": "Shot mismatch: Sign In error (not post-logout signup); email persists"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "srcs/frontend/src/Multiplayer.tsx:252-255 stores signup, email, password, and label in parent Multiplayer state rather than LoginScreen. authenticate() (line 440) clears only password on submit, leaving signup=true, email, and label populated. logout() (lines 541-553) clears account/profile/room state but never resets signup, email, password, label, error, or gameView, returning the user to the Create Account form with prior Display Name and Email still prefilled (minor shared-device data carryover). Note: attached screenshot 001-alice-login-error.png actually shows the Sign In error state, not the post-logout Create Account screen.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:252-255",
+        "srcs/frontend/src/Multiplayer.tsx:440-456",
+        "srcs/frontend/src/Multiplayer.tsx:541-553",
+        "srcs/frontend/src/Multiplayer.tsx:583-604"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "After successful authenticate() (line 444) and in logout() (lines 548-552) in srcs/frontend/src/Multiplayer.tsx, reset signup=false, email='', password='', label='', and on logout also reset error='' and gameView=false.",
+      "diagnosedAt": "2026-12-21T11:57:26.616Z"
+    },
+    "priority": "normal"
+  }
+]

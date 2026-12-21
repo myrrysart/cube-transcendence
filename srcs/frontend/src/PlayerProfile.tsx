@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Account, PlayerProfile as Profile, PlayerStats } from '../../core/protocol'
-import { api } from './api'
+import { api, localizeApiError } from './api'
 import { useLanguage } from './language/LanguageContext'
 
 type Friends = { readonly players: readonly Profile[] }
@@ -28,11 +28,15 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
     const load = async (initial: boolean) => {
       const [person, list] = await Promise.all([api<Profile>(`/players/${playerId}`), api<Friends>('/friends')])
       if (state.stopped) return
-      if (!person.ok) { setError(person.error); return }
+      if (!person.ok) { setError(localizeApiError(person.error, t)); return }
       setProfile(person.data)
+      if (person.data.isFriend) {
+        setRequestSent(false)
+        setMessage(current => current === t('friendRequestSent') ? '' : current)
+      }
       if (initial) { setLabel(person.data.label); setBio(person.data.bio) }
       if (list.ok) setFriends(list.data.players)
-      if (!list.ok) setError(list.error)
+      if (!list.ok) setError(localizeApiError(list.error, t))
     }
     void load(true)
     const timer = window.setInterval(() => { void load(false) }, 15000)
@@ -55,14 +59,14 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
     setBusy(true)
     const reply = await api<Profile>('/profile', 'PUT', { label: label.trim(), bio })
     setBusy(false)
-    if (!reply.ok) { setError(reply.error); return }
+    if (!reply.ok) { setError(localizeApiError(reply.error, t)); return }
     setProfile(reply.data); onUpdated(reply.data); setMessage(t('profileSaved'))
   }
   const avatar = async (method: 'POST' | 'DELETE', body?: unknown) => {
     setBusy(true); setError(''); setMessage('')
     const reply = await api<Profile>('/profile/avatar', method, body)
     setBusy(false)
-    if (!reply.ok) { setError(reply.error); return }
+    if (!reply.ok) { setError(localizeApiError(reply.error, t)); return }
     setProfile(reply.data); onUpdated(reply.data); setMessage(method === 'POST' ? t('avatarUploaded') : t('defaultAvatarRestored'))
   }
   const upload = (file: File | undefined) => {
@@ -80,14 +84,14 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
     if (method === 'request') {
       const reply = await api<unknown>(`/friends/${id}/request`, 'POST')
       setBusy(false)
-      if (!reply.ok) { setError(reply.error); return }
+      if (!reply.ok) { setError(localizeApiError(reply.error, t)); return }
       setRequestSent(true)
       setMessage(t('friendRequestSent'))
       return
     }
     const reply = await api<Friends>(`/friends/${id}`, 'DELETE')
     setBusy(false)
-    if (!reply.ok) { setError(reply.error); return }
+    if (!reply.ok) { setError(localizeApiError(reply.error, t)); return }
     setFriends(reply.data.players)
     onFriendsChanged?.(reply.data.players)
     if (profile?.id === id) setProfile({ ...profile, isFriend: false })
@@ -102,7 +106,7 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
     <div className="profile-layout">
       <article className="card profile-main-card">
         {!profile ? <p>{error ? t('profileUnavailable') : t('loadingProfile')}</p> : <>
-          <header className="player-header profile-hero"><img className="player-avatar" src={profile.avatarUrl} alt={`${profile.label}'s avatar`} width={96} height={96} /><div><h2>{profile.label}</h2><p className={`profile-presence ${profile.online ? 'is-online' : 'is-offline'}`}>
+          <header className="player-header profile-hero"><img className="player-avatar" src={profile.avatarUrl} alt={t('avatarAlt').replace('{player}', profile.label)} width={96} height={96} /><div><h1>{profile.label}</h1><p className={`profile-presence ${profile.online ? 'is-online' : 'is-offline'}`}>
               <span aria-hidden="true" />
               {profile.online ? t('onlineStatus') : t('offlineStatus')}
             </p><p className="helper">{t("joined")} {new Date(profile.joinedAt).toLocaleDateString(locale)}</p></div></header>
@@ -134,9 +138,10 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
             <form className="profile-form" onSubmit={event => { void edit(event) }}>
               <label className="creator-field">{t("displayName")}<input required minLength={2} maxLength={32} value={label} onChange={event => setLabel(event.target.value)} /></label>
               <label className="creator-field">{t("bioOptional")}<textarea maxLength={280} rows={4} value={bio} onChange={event => setBio(event.target.value)} /></label>
+              <p className="helper">{bio.length}/280</p>
               <button className="primary" disabled={busy}>{t("saveProfile")}</button>
             </form>
-            <section className="control-group profile-avatar-settings" aria-label={t("avatarSettings")}><h3>{t("avatar")}</h3><label className="creator-field">{t("uploadImage")}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={event => { upload(event.target.files?.[0]); event.target.value = '' }} /></label><p className="helper">{t("avatarRequirements")}</p><button className="secondary" disabled={busy || profile.avatarUrl === '/default-avatar.svg'} onClick={() => { void avatar('DELETE') }}>{t("useDefaultAvatar")}</button></section>
+            <section className="control-group profile-avatar-settings" aria-label={t("avatarSettings")}><h3>{t("avatar")}</h3><label className="secondary avatar-upload-trigger"><span>{t('uploadImageButton')}</span><input className="sr-only" type="file" aria-label={t("uploadImage")} accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={event => { upload(event.target.files?.[0]); event.target.value = '' }} /></label><p className="helper">{t("avatarRequirements")}</p><button className="secondary" disabled={busy || profile.avatarUrl === '/default-avatar.svg'} onClick={() => { void avatar('DELETE') }}>{t("useDefaultAvatar")}</button></section>
           </> : <><p className="player-bio profile-bio">{profile.bio || t('playerNoBio')}</p><button className={profile.isFriend ? 'secondary' : 'primary'} disabled={busy || (!profile.isFriend && requestSent)} onClick={() => { void friend(profile.id, profile.isFriend ? 'DELETE' : 'request') }}>{profile.isFriend ? t('removeFriend') : requestSent ? t('requestSent') : t('addFriend')}</button></>}
           {busy && <p role="status">{t("saving")}</p>}
         </>}

@@ -51,22 +51,13 @@
         "message": "CLOSE wss://localhost:8443/api/events?roomId=9c996fbc-24b3-4efe-b462-a249a0f7cf0c"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "false_positive",
-      "severity": "low",
-      "rootCause": "The engine deliberately multiplies point accuracy by the average completion multiplier: score = 100 * pointAccuracy * multiplier (game-engine source line 149). Coverage samples target paths near drawn segments, while pointAccuracy only counts drawn vertices within hitTolerance of target segments; cube-rough strokes can cover target paths (nonzero coverage) while none of the drawn vertices land on a target edge, yielding a contract-correct 0% score. The UI presents both values without explaining their relationship.",
-      "files": [
-        "srcs/core/game-engine/index.ts:149",
-        "srcs/frontend/src/RoundBoard.tsx:101",
-        "srcs/frontend/src/RoundBoard.tsx:126",
-        "srcs/frontend/src/RoundBoard.tsx:129"
-      ],
-      "contractRef": "srcs/md/game-engine-api.md",
-      "suggestedFix": "No scoring change: 0% with nonzero coverage is contract-compliant. If clearer UX is desired, label the coverage bars as target completion and add a short note/tooltip that total score combines point accuracy with completion coverage.",
-      "diagnosedAt": "2026-12-17T02:17:05.361Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "Add a blurb explaining the scoring.\n[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -90,7 +81,21 @@
         "h": 0.052,
         "label": "Nonzero per-face target coverage below"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "false_positive",
+      "severity": "low",
+      "rootCause": "The engine deliberately multiplies point accuracy by the average completion multiplier: score = 100 * pointAccuracy * multiplier (game-engine source line 149). Coverage samples target paths near drawn segments, while pointAccuracy only counts drawn vertices within hitTolerance of target segments; cube-rough strokes can cover target paths (nonzero coverage) while none of the drawn vertices land on a target edge, yielding a contract-correct 0% score. The UI presents both values without explaining their relationship.",
+      "files": [
+        "srcs/core/game-engine/index.ts:149",
+        "srcs/frontend/src/RoundBoard.tsx:101",
+        "srcs/frontend/src/RoundBoard.tsx:126",
+        "srcs/frontend/src/RoundBoard.tsx:129"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "No scoring change: 0% with nonzero coverage is contract-compliant. If clearer UX is desired, label the coverage bars as target completion and add a short note/tooltip that total score combines point accuracy with completion coverage.",
+      "diagnosedAt": "2026-12-17T02:17:05.361Z"
+    }
   },
   {
     "id": "F-002",
@@ -143,8 +148,10 @@
         "message": "CLOSE wss://localhost:8443/api/events?roomId=9c996fbc-24b3-4efe-b462-a249a0f7cf0c"
       }
     ],
-    "status": "new",
-    "notes": "",
+    "status": "confirmed",
+    "route": "decided",
+    "notes": "[Pass 1 triaged: false positive]",
+    "tags": [],
     "diagnosis": {
       "classification": "false_positive",
       "severity": "low",
@@ -158,6 +165,8 @@
       "contractRef": "srcs/md/backend-contribution.md",
       "suggestedFix": "No product fix required. Optionally add bounded retry/backoff for 429 responses in the dev-tools QA bot helper ensureBotSignedUp.",
       "diagnosedAt": "2026-12-17T02:17:05.377Z"
-    }
+    },
+    "priority": "normal",
+    "resolutionOutcome": "won_t_fix"
   }
 ]

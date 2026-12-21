@@ -62,7 +62,6 @@ export type Account = { readonly id: string; readonly label: string; readonly av
 export type RoundPrompt = {
   readonly roundId: string; readonly startsAt: string; readonly endsAt: string | null;
   readonly closeRule: RoundCloseRule;
-  readonly cubeEdges: Challenge['edges'];
   readonly referenceEdges: readonly { readonly points: Challenge['edges'][number]['points'] }[];
 };
 export type Publication = { readonly status: 'pending' } | {

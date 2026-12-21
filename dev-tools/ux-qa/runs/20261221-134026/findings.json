@@ -1,0 +1,935 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-21T11:41:18.304Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Landing page provides no explanation of what CubeArena is, how to play, or why to sign up",
+    "reportedSeverity": "ux",
+    "steps": "1. Open https://localhost:8443 as a fresh unauthenticated visitor.",
+    "expected": "Landing page clearly communicates what CubeArena is (a drawing/geometry duel game), how rounds work, and why a visitor should create an account (value proposition / preview / rules summary).",
+    "actual": "Visitor only sees a generic 'Welcome Back' / 'SYSTEM AUTHENTICATION' sign-in wall with 'ENTER THE ARENA' and 'YOUR ARENA AWAITS'—no game description, screenshot/preview, rules, or reason to register.",
+    "screenshots": [
+      "001-alice-ftue-landing.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      }
+    ],
+    "status": "confirmed",
+    "route": "human_decision",
+    "notes": "Small redesign of the front-page.",
+    "tags": [
+      "onboarding",
+      "kind-docs"
+    ],
+    "owner": "owner-jyry",
+    "tatrPriority": 60,
+    "tatrHuid": "20261221-122104-jyniemit",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "001-alice-ftue-landing.png",
+        "kind": "box",
+        "x": 0.37,
+        "y": 0.215,
+        "color": "#fbbf24",
+        "w": 0.26,
+        "h": 0.072,
+        "label": "No game description under brand"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "001-alice-ftue-landing.png",
+        "kind": "box",
+        "x": 0.345,
+        "y": 0.34,
+        "color": "#22d3ee",
+        "w": 0.31,
+        "h": 0.105,
+        "label": "Generic auth copy; no rules/preview"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "medium",
+      "rootCause": "LoginScreen renders only brand emblem and generic authentication copy (systemAuthentication, welcomeBack, signinDescription, arenaAwaits) with no explanation of CubeArena's perspective-drawing gameplay or rules. ModeNavigation.tsx also declares the modes array (Solo practice, Creator studio, Protocol inspector) without rendering it, so visitors cannot preview solo practice either. Note: unauthenticated mount triggers GET /api/profile (401) in events.jsonl.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:45-233",
+        "srcs/frontend/src/Multiplayer.tsx:271",
+        "srcs/frontend/src/ModeNavigation.tsx:49-83",
+        "srcs/frontend/src/language/LanguageContext.tsx:153-172"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Replace signinDescription/signupDescription (or add one short line under login-tagline) with a concise 1-2 sentence explanation of drawing missing cube edges from a reference face in 1-4 player timed rounds. Avoid adding a full marketing landing page.",
+      "diagnosedAt": "2026-12-21T11:49:08.900Z"
+    }
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-21T11:41:52.885Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Initial lobby has no how-to-play guide, rules summary, or onboarding for first-time players",
+    "reportedSeverity": "ux",
+    "steps": "1. Sign up as a new user and enter the Multiplayer Lobby screen.",
+    "expected": "First-time player sees a brief How to Play / rules overview, help button, or interactive onboarding explaining what a challenge involves (drawing cubes/shapes against a timer and scoring).",
+    "actual": "The lobby shows 'Create a lobby', 'Join a lobby' (UUID input only), and a large empty 'Your Game Space' card with zero rules, controls, or game explanation.",
+    "screenshots": [
+      "002-alice-ftue-lobby-empty.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-docs",
+      "kind-chore",
+      "onboarding"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "002-alice-ftue-lobby-empty.png",
+        "kind": "box",
+        "x": 0.05,
+        "y": 0.452,
+        "color": "#fbbf24",
+        "w": 0.61,
+        "h": 0.425,
+        "label": "Large placeholder repeats create/join prompt; no How to Play"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "002-alice-ftue-lobby-empty.png",
+        "kind": "box",
+        "x": 0.062,
+        "y": 0.22,
+        "color": "#22d3ee",
+        "w": 0.588,
+        "h": 0.21,
+        "label": "Create/Join UUID only; no Solo Practice link"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "medium",
+      "rootCause": "Empty lobby renders only Create a lobby, Join a lobby (raw UUID input), and a large placeholder card (Your Game Space) whose copy repeats the create/join prompt with zero rules or controls explanation. Because ModeNavigation.tsx leaves its modes array unrendered, Solo practice is also unreachable as an onboarding step.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:660-713",
+        "srcs/frontend/src/Multiplayer.tsx:873-883",
+        "srcs/frontend/src/ModeNavigation.tsx:49-83",
+        "srcs/frontend/src/language/LanguageContext.tsx:177-210"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Replace the repeated description inside .multiplayer-game-placeholder-content with a concise 3-step How to Play summary (share room ID & ready up, draw the missing cube edges before the timer ends, submit to compare accuracy and coverage). No modal or tour library needed.",
+      "diagnosedAt": "2026-12-21T11:49:08.936Z"
+    }
+  },
+  {
+    "id": "F-003",
+    "createdAt": "2026-12-21T11:42:32.049Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Disabled 'Start round' button gives no explanation of why it cannot be clicked",
+    "reportedSeverity": "ux",
+    "steps": "1. Create a room as host. 2. Have Bot bob join unready (or stay unready as host). 3. Observe the 'Start round' button.",
+    "expected": "UI clearly displays why 'Start round' is disabled (e.g., 'All players must mark Ready before starting' or 'Waiting for QA Alice, Bot bob to ready up').",
+    "actual": "'Start round' is disabled with faded styling, but there is no label, hint, or status message explaining what condition is required to enable it.",
+    "screenshots": [
+      "003-alice-ftue-lobby-disabled.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:42:04.926Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d4b15f6b-a214-4826-925b-8ea660174502"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-chore",
+      "onboarding"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-ftue-lobby-disabled.png",
+        "kind": "box",
+        "x": 0.125,
+        "y": 0.435,
+        "color": "#ff3b8d",
+        "w": 0.066,
+        "h": 0.042,
+        "label": "Disabled with no explanation"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "003-alice-ftue-lobby-disabled.png",
+        "kind": "box",
+        "x": 0.072,
+        "y": 0.305,
+        "color": "#fbbf24",
+        "w": 0.185,
+        "h": 0.052,
+        "label": "Both players not ready"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "medium",
+      "rootCause": "Start round button sets disabled={busy || activeRound || !room.members.every(member => member.ready)} with no adjacent hint, aria-describedby, or tooltip explaining which condition blocks starting (unready players vs. active round vs. pending request).",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:846-866"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Render one short derived status text line under .multiplayer-room-actions whenever Start round is disabled (e.g. 'Round in progress' when activeRound, or 'Waiting for all players to ready up' when someone is not ready).",
+      "diagnosedAt": "2026-12-21T11:49:08.972Z"
+    }
+  },
+  {
+    "id": "F-004",
+    "createdAt": "2026-12-21T11:42:56.353Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Changing room settings silently resets players' Ready state with no notification",
+    "reportedSeverity": "ux",
+    "steps": "1. In a lobby, click 'Ready' as host QA Alice (status becomes 'ready'). 2. Change TIMER dropdown from 15s to 30s.",
+    "expected": "UI displays a clear notice/toast or warning (e.g., 'Settings updated — all players' ready state was reset') so players understand why they are no longer ready.",
+    "actual": "QA Alice's ready state silently reverts to 'not ready' and the button reverts to 'Ready' with zero visual feedback or explanation.",
+    "screenshots": [
+      "004-alice-ftue-timer-reset.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:42:04.926Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d4b15f6b-a214-4826-925b-8ea660174502"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "004-alice-ftue-timer-reset.png",
+        "kind": "box",
+        "x": 0.358,
+        "y": 0.376,
+        "color": "#22d3ee",
+        "w": 0.138,
+        "h": 0.054,
+        "label": "Timer changed 15s -> 30s"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "004-alice-ftue-timer-reset.png",
+        "kind": "box",
+        "x": 0.072,
+        "y": 0.305,
+        "color": "#ff3b8d",
+        "w": 0.185,
+        "h": 0.052,
+        "label": "Ready silently reset to 'not ready'"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "medium",
+      "rootCause": "Clearing ready states on settings change is intentional per contract (rooms.ts:167 updates all RoomParticipant rows to ready: false when any setting changes), but neither the host nor other room members receive any visual explanation or static note in the lobby UI.",
+      "files": [
+        "srcs/backend/src/rooms.ts:152-168",
+        "srcs/frontend/src/Multiplayer.tsx:755-844"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Add a concise static note under .multiplayer-challenge-settings ('Changing settings resets everyone\\'s Ready state.') and optionally a transient role='status' line on settings change instead of a toast system.",
+      "diagnosedAt": "2026-12-21T11:49:09.007Z"
+    }
+  },
+  {
+    "id": "F-005",
+    "createdAt": "2026-12-21T11:43:31.539Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "'Copy ID' fails without selecting the ID and displays duplicate error banners in two places",
+    "reportedSeverity": "medium",
+    "steps": "1. Create a lobby on https://localhost:8443. 2. Click the 'Copy ID' button next to the room UUID.",
+    "expected": "Room ID is copied to clipboard with clear single confirmation feedback (e.g., 'Copied!'), or if clipboard access is blocked, a single alert appears and the UUID text is auto-selected for easy manual copying.",
+    "actual": "Clicking 'Copy ID' displays 'Could not copy the room ID. Please select and copy it manually.' twice simultaneously (once in a top page banner and once inside the lobby card) and does not select the UUID text.",
+    "screenshots": [
+      "005-alice-ftue-copy-id.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:42:04.926Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d4b15f6b-a214-4826-925b-8ea660174502"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "005-alice-ftue-copy-id.png",
+        "kind": "box",
+        "x": 0.048,
+        "y": 0.094,
+        "color": "#ff3b8d",
+        "w": 0.904,
+        "h": 0.046,
+        "label": "Duplicate error banner #1 (top)"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "005-alice-ftue-copy-id.png",
+        "kind": "box",
+        "x": 0.062,
+        "y": 0.504,
+        "color": "#fbbf24",
+        "w": 0.588,
+        "h": 0.042,
+        "label": "Duplicate error banner #2 (inline)"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "Two bugs: (1) error state is rendered simultaneously in both the top page banner (Multiplayer.tsx:609-615) and the inline lobby error element (Multiplayer.tsx:870), duplicating every lobby error with two role='alert' nodes. (2) navigator.clipboard.writeText(roomId) fails in contexts without clipboard permission, and the catch handler only calls setError without selecting the <strong>{roomId}</strong> text node for manual copying.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:609-615",
+        "srcs/frontend/src/Multiplayer.tsx:718-733",
+        "srcs/frontend/src/Multiplayer.tsx:870"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Remove one of the duplicate error renders (keep a single alert slot). Attach a ref to the roomId <strong> element and select its contents via window.getSelection()/Range when clipboard write rejects (also use .then(..., fallback) instead of try/catch per AGENTS.md).",
+      "diagnosedAt": "2026-12-21T11:49:09.043Z"
+    }
+  },
+  {
+    "id": "F-006",
+    "createdAt": "2026-12-21T11:44:21.771Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Active round canvas gives no instructions explaining the green lines or what to draw",
+    "reportedSeverity": "ux",
+    "steps": "1. Start a round from the lobby. 2. Observe the drawing screen after the countdown begins.",
+    "expected": "Clear concise instructions explain what the green lines represent (the given reference face) and what the player must draw (complete the remaining 3D cube edges).",
+    "actual": "The screen only shows a white canvas with four green lines forming a quadrilateral, a timer ('TIME LEFT / 00:30 / REMAINING'), 'Clear drawing', and 'Submit final drawing' with zero task instructions.",
+    "screenshots": [
+      "006-alice-ftue-active-round.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:42:04.926Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d4b15f6b-a214-4826-925b-8ea660174502"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "onboarding",
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "006-alice-ftue-active-round.png",
+        "kind": "box",
+        "x": 0.098,
+        "y": 0.33,
+        "color": "#fbbf24",
+        "w": 0.574,
+        "h": 0.05,
+        "label": "No instructions explaining what to draw"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "006-alice-ftue-active-round.png",
+        "kind": "box",
+        "x": 0.308,
+        "y": 0.528,
+        "color": "#22d3ee",
+        "w": 0.205,
+        "h": 0.168,
+        "label": "Unlabeled green reference face"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "medium",
+      "rootCause": "RoundBoard.tsx renders the timer, bare SVG canvas with prompt.referenceEdges in green (#17775c), action buttons, and UUID metadata with no instruction explaining the reference face or drawing task—even though Solo practice already provides oneFaceKnown/greenSquare copy in App.tsx:263. Separate critical security/contract violation spotted in the same data path: rounds.ts:84 and core/protocol.ts:65 send cubeEdges: challenge.edges (all target/hidden edges) inside active RoundPrompt, violating srcs/md/game-engine-api.md:49-55.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:97-100",
+        "srcs/frontend/src/App.tsx:263",
+        "srcs/backend/src/rounds.ts:78-87",
+        "srcs/core/protocol.ts:62-67"
+      ],
+      "contractRef": "srcs/md/project_overview.md,srcs/md/game-engine-api.md",
+      "suggestedFix": "Add one short localized instruction line above the active SVG in RoundBoard.tsx explaining the green reference face and task (reusing existing solo copy). Separately, remove cubeEdges from RoundPrompt in core/protocol.ts:65 and backend/src/rounds.ts:84.",
+      "diagnosedAt": "2026-12-21T11:49:09.079Z"
+    }
+  },
+  {
+    "id": "F-007",
+    "createdAt": "2026-12-21T11:44:30.911Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Drawing canvas has no Undo button (only full 'Clear drawing')",
+    "reportedSeverity": "ux",
+    "steps": "1. Enter an active round. 2. Draw multiple strokes on the canvas. 3. Look for a way to undo only the last stroke.",
+    "expected": "An 'Undo' button (User Control & Freedom) allows reverting the last stroke without losing the entire drawing.",
+    "actual": "Only 'Clear drawing' (which erases all strokes) and 'Submit final drawing' are provided; there is no Undo control.",
+    "screenshots": [
+      "006-alice-ftue-active-round.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:42:04.926Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d4b15f6b-a214-4826-925b-8ea660174502"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-refactor",
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "006-alice-ftue-active-round.png",
+        "kind": "box",
+        "x": 0.095,
+        "y": 0.829,
+        "color": "#ff3b8d",
+        "w": 0.246,
+        "h": 0.044,
+        "label": "Only 'Clear drawing' — no Undo button"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "RoundBoard.tsx:100 (and Solo practice App.tsx:263) only offer Clear drawing (setStrokes([])) and Submit final drawing; there is no control to remove only the last stroke even though strokes is already an immutable array (readonly Stroke[]).",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:100",
+        "srcs/frontend/src/App.tsx:199",
+        "srcs/frontend/src/App.tsx:263"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Add an Undo button in .action-row (disabled={!canDraw || strokes.length === 0}) calling setStrokes(current => current.slice(0, -1)), with optional Ctrl/Cmd+Z handler. No undo-stack abstraction needed.",
+      "diagnosedAt": "2026-12-21T11:49:09.114Z"
+    }
+  },
+  {
+    "id": "F-008",
+    "createdAt": "2026-12-21T11:44:41.675Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Results score breakdown is unexplained (0% overall despite positive edge percentages, cryptic edge labels)",
+    "reportedSeverity": "ux",
+    "steps": "1. Complete a round with Bot bob and inspect the Final Standings / Player results cards.",
+    "expected": "Score calculation is intuitive or explained (why overall is 0% when edge bars show 4%, 6%, 10%, 17%), tie-breaking between two 0% players is clear, and edge labels map visibly to the diagram.",
+    "actual": "Both QA Alice and Bot bob show 0% overall score even though individual edge bars show 4–22%, QA Alice is ranked #1 over #2 with no tie explanation, and labels like 'Bottom-Left', 'Middle-Left', 'Top-Center' are unexplained.",
+    "screenshots": [
+      "007-alice-ftue-results.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:42:04.926Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d4b15f6b-a214-4826-925b-8ea660174502"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "007-alice-ftue-results.png",
+        "kind": "box",
+        "x": 0.096,
+        "y": 0.215,
+        "color": "#fbbf24",
+        "w": 0.578,
+        "h": 0.295,
+        "label": "0% despite 4-22% bars; 0% tie-break unexplained"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "007-alice-ftue-results.png",
+        "kind": "box",
+        "x": 0.104,
+        "y": 0.283,
+        "color": "#22d3ee",
+        "w": 0.095,
+        "h": 0.082,
+        "label": "Edge labels not mapped to SVG"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "medium",
+      "rootCause": "RoundBoard.tsx displays Math.round(player.score)% (rounding 0.46% to 0%) without surfacing the engine formula (100 * pointAccuracy * avg(min(coverage / 0.8, 1))), target.meetsThreshold, or elapsedMs tie-breaking (evaluateGame lines 146-153). screenEdgeLabels (edgeLabel.ts:16-40) invents heuristic positional names (Bottom-Left, Middle-Left, Top-Center) that are not labeled on the comparison SVG.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:101",
+        "srcs/frontend/src/RoundBoard.tsx:123-139",
+        "srcs/frontend/src/edgeLabel.ts:16-40",
+        "srcs/core/game-engine/index.ts:146-153"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "Add a concise 1-line scoring/tie-break note under Player results (accuracy x target coverage, 80% clears each edge, ties broken by submit time), show elapsedMs when tied, and optionally number target edges 1..N in both list and SVG instead of unmapped positional labels.",
+      "diagnosedAt": "2026-12-21T11:49:09.149Z"
+    }
+  },
+  {
+    "id": "F-009",
+    "createdAt": "2026-12-21T11:44:41.715Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Combined comparison claims 'Dashed lines show the correct target' but renders no dashed target cube or green-line legend",
+    "reportedSeverity": "medium",
+    "steps": "1. Complete a round and inspect the Combined comparison SVG on the results page.",
+    "expected": "Complete reference cube appears in dashed lines as described by the caption, and the legend identifies the green starting lines as well as each player's color.",
+    "actual": "The canvas only shows solid dark green starting lines, pink lines (QA Alice), and blue lines (Bot bob)—no dashed reference cube is visible, and the legend only lists QA Alice and Bot bob without explaining the green lines.",
+    "screenshots": [
+      "007-alice-ftue-results.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:42:04.926Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d4b15f6b-a214-4826-925b-8ea660174502"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "007-alice-ftue-results.png",
+        "kind": "box",
+        "x": 0.096,
+        "y": 0.562,
+        "color": "#ff3b8d",
+        "w": 0.53,
+        "h": 0.02,
+        "label": "Claims dashed target — none rendered"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "007-alice-ftue-results.png",
+        "kind": "box",
+        "x": 0.212,
+        "y": 0.586,
+        "color": "#fbbf24",
+        "w": 0.345,
+        "h": 0.292,
+        "label": "Target #38bdf8 collides with Bot bob; incomplete legend"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "high",
+      "rootCause": "RoundBoard.tsx:154 sets strokeDasharray only when edge.role === 'hidden', yet 0 of the 735 challenges in approved-challenges.json contain any hidden edge—so no dashed target guide ever renders despite LanguageContext.tsx:298 claiming 'Dashed lines show the correct target.' Worse, edge.role === 'target' uses solid #38bdf8, the exact same hex color as Player #2 (Bot bob) in the player palette (lines 113, 156, 184), making target edges indistinguishable from Player #2's strokes. Finally, .results-legend (lines 181-187) omits both green reference edges and target edges (dead CSS .reference-legend already exists at index.css:1430).",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:113",
+        "srcs/frontend/src/RoundBoard.tsx:154-156",
+        "srcs/frontend/src/RoundBoard.tsx:181-187",
+        "srcs/frontend/src/language/LanguageContext.tsx:298",
+        "srcs/frontend/src/index.css:1430",
+        "srcs/backend/prisma/approved-challenges.json"
+      ],
+      "contractRef": "srcs/md/project_overview.md,srcs/md/game-engine-api.md",
+      "suggestedFix": "Render edge.role === 'target' in RoundBoard.tsx:154 with a distinct neutral dashed stroke (e.g. stroke='#475569' strokeDasharray='.016 .010') so it matches correctTargetLegend and never collides with player colors. Add Reference face (#17775c) and Correct target (reusing .reference-legend CSS) entries to .results-legend.",
+      "diagnosedAt": "2026-12-21T11:49:09.184Z"
+    }
+  },
+  {
+    "id": "F-010",
+    "createdAt": "2026-12-21T11:44:41.751Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Results screen has no quick Rematch / Play Again action and shows technical copy",
+    "reportedSeverity": "ux",
+    "steps": "1. Complete a round and look for how to start another round on the results screen.",
+    "expected": "A clear primary 'Play Again' / 'Rematch' or 'Return to Lobby for Next Round' CTA is shown near the standings.",
+    "actual": "Only a small '← BACK TO LOBBY' button at the top exists, and the bottom of the results card shows odd technical copy: 'Refresh to retrieve this same official result.'",
+    "screenshots": [
+      "007-alice-ftue-results.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:42:04.926Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d4b15f6b-a214-4826-925b-8ea660174502"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix",
+      "kind-feat"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "007-alice-ftue-results.png",
+        "kind": "box",
+        "x": 0.096,
+        "y": 0.884,
+        "color": "#fbbf24",
+        "w": 0.26,
+        "h": 0.024,
+        "label": "Technical copy; no Play Again CTA"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "007-alice-ftue-results.png",
+        "kind": "box",
+        "x": 0.096,
+        "y": 0.098,
+        "color": "#22d3ee",
+        "w": 0.128,
+        "h": 0.036,
+        "label": "Only small top 'Back to Lobby' exit"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "RoundBoard.tsx renders no return-to-lobby / next-round CTA at the bottom of the results card; the only navigation control is the small Back to Lobby button at the top (Multiplayer.tsx:634-636). Line 189 displays technical persistence copy ('Refresh to retrieve this same official result.').",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:189",
+        "srcs/frontend/src/Multiplayer.tsx:634-636",
+        "srcs/frontend/src/language/LanguageContext.tsx:301"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Pass onBackToLobby={() => setGameView(false)} to RoundBoard and render a primary 'Back to Lobby' / 'Play Again' button in place of the refreshOfficialResult line (no new rematch API required).",
+      "diagnosedAt": "2026-12-21T11:49:09.219Z"
+    }
+  },
+  {
+    "id": "F-011",
+    "createdAt": "2026-12-21T11:46:14.967Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Clicking '← Back to Lobby' during an active round gives no warning and strands user with disabled controls and no re-entry CTA",
+    "reportedSeverity": "high",
+    "steps": "1. Start a round in a 2-player room. 2. During the active countdown, click '← Back to Lobby'.",
+    "expected": "Either a confirmation warning prevents accidental exit during a live round, or the lobby clearly displays 'Round in progress' with a 'Rejoin round' button.",
+    "actual": "No warning is shown. The user returns to the lobby where all settings, 'Ready', and 'Start round' are disabled with no explanation and no way to re-enter the active round.",
+    "screenshots": [
+      "012-alice-ftue-back-during-round.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:42:04.926Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d4b15f6b-a214-4826-925b-8ea660174502"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "012-alice-ftue-back-during-round.png",
+        "kind": "box",
+        "x": 0.068,
+        "y": 0.376,
+        "color": "#ff3b8d",
+        "w": 0.58,
+        "h": 0.1,
+        "label": "Controls disabled; no 'Rejoin round' CTA"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "012-alice-ftue-back-during-round.png",
+        "kind": "box",
+        "x": 0.05,
+        "y": 0.518,
+        "color": "#fbbf24",
+        "w": 0.61,
+        "h": 0.36,
+        "label": "Stale empty placeholder during live round"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "high",
+      "rootCause": "Clicking Back to Lobby (Multiplayer.tsx:634) sets gameView=false immediately without warning and unmounts RoundBoard (discarding any unsubmitted strokes). The useEffect at lines 569-571 only sets gameView=true when room.prompt.roundId changes, and the lobby renders no button to reopen the active round when room.prompt already exists—stranding the player on disabled settings/Ready/Start buttons until the round finishes or the browser reloads.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:567-571",
+        "srcs/frontend/src/Multiplayer.tsx:631-638",
+        "srcs/frontend/src/Multiplayer.tsx:846-866"
+      ],
+      "contractRef": "srcs/md/project_overview.md,srcs/md/player-profiles.md",
+      "suggestedFix": "Keep RoundBoard mounted with hidden={!gameView} (matching the profile-view pattern so strokes survive), and when room?.prompt exists in the lobby show a prominent 'Rejoin round' (or 'View results' once complete) button calling setGameView(true).",
+      "diagnosedAt": "2026-12-21T11:49:09.254Z"
+    }
+  },
+  {
+    "id": "F-012",
+    "createdAt": "2026-12-21T11:46:15.004Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Stale and redundant UI copy persists across lobby and round screens",
+    "reportedSeverity": "ux",
+    "steps": "1. Create or join a room and observe the lobby card and lower 'Your Game Space' placeholder. 2. Start a round and inspect the timer label. 3. Check Profile lifetime stats after a round.",
+    "expected": "Lobby hides 'Create a lobby or join another player's room' once inside a room, player status tags have consistent spacing, timer avoids redundant wording, and Profile scores match round percentage format.",
+    "actual": "While inside an active room, the lobby still displays 'Welcome, QA Alice. Create a lobby or join a friend.' and the large 'Your Game Space / Create a lobby or join another player's room to start a multiplayer challenge.' card; player status reads 'host· online' (missing space); active round timer says 'TIME LEFT 00:30 REMAINING'; Profile shows 'AVERAGE SCORE 0' and 'BEST SCORE 0.46' (decimal instead of %).",
+    "screenshots": [
+      "003-alice-ftue-lobby-disabled.png",
+      "006-alice-ftue-active-round.png",
+      "008-alice-ftue-account-menu-open.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:41:03.918Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:41:03.922Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:42:04.926Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=d4b15f6b-a214-4826-925b-8ea660174502"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "003-alice-ftue-lobby-disabled.png",
+        "kind": "box",
+        "x": 0.072,
+        "y": 0.305,
+        "color": "#fbbf24",
+        "w": 0.185,
+        "h": 0.052,
+        "label": "Missing space: 'host· online' / 'Bot bob· online'"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "008-alice-ftue-account-menu-open.png",
+        "kind": "box",
+        "x": 0.278,
+        "y": 0.372,
+        "color": "#ff3b8d",
+        "w": 0.172,
+        "h": 0.078,
+        "label": "0 vs 0.46 without '%' (actually 0.46%)"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "Multiple confirmed defects: (1) Multiplayer.tsx:665 (welcomePlayer) and 873-883 (Your Game Space) render unconditionally even inside an active room. (2) Multiplayer.tsx:744-746 omits the leading space before '·', rendering 'host· online' and 'Bot bob· online'. (3) RoundBoard.tsx:92,94 stacks TIME LEFT and REMAINING on the same timer ring. (4) profiles.ts:85 rounds averageScore with Math.round() while returning raw float bestScore (0.46 on a 0-100 scale, not 0-1), and PlayerProfile.tsx:125,129 omits the '%' suffix, making 0.46% appear as decimal 0.46. Bonus drift on screenshot 008: PlayerProfile copy says 'Friend requests must be accepted', contradicting srcs/md/player-profiles.md:29-31 (idempotent directed add without request/accept).",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:665",
+        "srcs/frontend/src/Multiplayer.tsx:744-746",
+        "srcs/frontend/src/Multiplayer.tsx:873-883",
+        "srcs/frontend/src/RoundBoard.tsx:92-94",
+        "srcs/frontend/src/PlayerProfile.tsx:125",
+        "srcs/frontend/src/PlayerProfile.tsx:129",
+        "srcs/backend/src/profiles.ts:85",
+        "srcs/frontend/src/language/LanguageContext.tsx:178",
+        "srcs/frontend/src/language/LanguageContext.tsx:276",
+        "srcs/frontend/src/language/LanguageContext.tsx:278"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md,srcs/md/player-profiles.md",
+      "suggestedFix": "Hide welcomePlayer and Your Game Space when roomId is set; add a leading space inside <span> · {member.connected...}</span>; drop the redundant REMAINING label on the timer ring; append '%' and use consistent rounding for averageScore and bestScore in profiles.ts:85 and PlayerProfile.tsx:125,129.",
+      "diagnosedAt": "2026-12-21T11:49:09.298Z"
+    },
+    "priority": "normal"
+  }
+]

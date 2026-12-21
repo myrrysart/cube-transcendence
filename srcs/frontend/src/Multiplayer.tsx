@@ -9,7 +9,7 @@ import {
   type RoundDurationSeconds,
   type PlayerProfile as Profile,
 } from '../../core/protocol'
-import { api } from './api'
+import { api, localizeApiError } from './api'
 import { RoundBoard } from './RoundBoard'
 import { PlayerProfile } from './PlayerProfile'
 import { RoomChat } from './RoomChat'
@@ -71,7 +71,7 @@ function LoginScreen({
   const { t } = useLanguage()
 
   return (
-    <main className="login-screen relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10 font-sans text-foreground">
+    <main id="main-content" className="login-screen relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10 font-sans text-foreground">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -125,9 +125,12 @@ function LoginScreen({
 
           <form onSubmit={onSubmit} className="login-form grid gap-5">
             {signup && (
-              <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-muted">
-                {t('displayName')}
+              <div className="grid gap-2">
+                <label htmlFor="auth-label" className="text-xs font-bold uppercase tracking-wider text-muted">
+                  {t('displayName')}
+                </label>
                 <input
+                  id="auth-label"
                   type="text"
                   autoComplete="nickname"
                   required
@@ -136,14 +139,22 @@ function LoginScreen({
                   value={label}
                   onChange={event => setLabel(event.target.value)}
                   placeholder={t("arenaName")}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'auth-label-hint auth-error' : 'auth-label-hint'}
                   className="login-input h-11 w-full rounded-md border border-border bg-background/80 px-3 text-sm font-medium normal-case tracking-normal text-foreground outline-none transition placeholder:text-muted/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
-              </label>
+                <span id="auth-label-hint" className="text-[10px] font-medium normal-case tracking-normal text-muted">
+                  {t('displayNameHint')}
+                </span>
+              </div>
             )}
 
-            <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-muted">
-              {t('emailAddress')}
+            <div className="grid gap-2">
+              <label htmlFor="auth-email" className="text-xs font-bold uppercase tracking-wider text-muted">
+                {t('emailAddress')}
+              </label>
               <input
+                id="auth-email"
                 type="email"
                 autoComplete="email"
                 required
@@ -151,14 +162,19 @@ function LoginScreen({
                 value={email}
                 onChange={event => setEmail(event.target.value)}
                 placeholder="you@example.com"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'auth-error' : undefined}
                 className="login-input h-11 w-full rounded-md border border-border bg-background/80 px-3 text-sm font-medium normal-case tracking-normal text-foreground outline-none transition placeholder:text-muted/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
-            </label>
+            </div>
 
-            <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-muted">
-              {t('password')}
+            <div className="grid gap-2">
+              <label htmlFor="auth-password" className="text-xs font-bold uppercase tracking-wider text-muted">
+                {t('password')}
+              </label>
               <div className="relative">
                 <input
+                  id="auth-password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete={signup ? 'new-password' : 'current-password'}
                   required
@@ -167,6 +183,8 @@ function LoginScreen({
                   value={password}
                   onChange={event => setPassword(event.target.value)}
                   placeholder={t("passwordPlaceholder")}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'auth-password-hint auth-error' : 'auth-password-hint'}
                   className="login-input h-11 w-full rounded-md border border-border bg-background/80 px-3 pr-11 text-sm font-medium normal-case tracking-normal text-foreground outline-none transition placeholder:text-muted/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
                 <button
@@ -178,17 +196,18 @@ function LoginScreen({
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              <span className="text-[10px] font-medium normal-case tracking-normal text-muted">
+              <span id="auth-password-hint" className="text-[10px] font-medium normal-case tracking-normal text-muted">
                 {t('passwordRequirement')}
               </span>
-            </label>
+            </div>
 
             {error && (
               <p
+                id="auth-error"
                 role="alert"
                 className="login-error rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs leading-relaxed text-red-400"
               >
-                {error}
+                <strong>⚠ {t('errorPrefix')}:</strong> {error}
               </p>
             )}
 
@@ -264,6 +283,7 @@ export function Multiplayer({
   const [friendsError, setFriendsError] = useState('')
   const [notifications, setNotifications] = useState<NotificationsReply>({ friendRequests: [], roomInvites: [] })
   const [notificationError, setNotificationError] = useState('')
+  const [settingsNotice, setSettingsNotice] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -326,7 +346,7 @@ export function Multiplayer({
         if (state.stopped) return
         setConnection('Reconnecting…')
         if (event.code === 1008) {
-          setError('Your session or room membership ended. Sign in or leave this room.')
+          setError(t('errorSessionEnded'))
           setConnection('Disconnected')
           return
         }
@@ -340,14 +360,28 @@ export function Multiplayer({
     void api<RoomView>(`/rooms/${roomId}`).then(reply => {
       if (state.stopped) return
       if (!reply.ok) {
-        setError(reply.error)
+        setError(localizeApiError(reply.error, t))
         return
       }
       setRoom(reply.data)
       connect()
     })
+    const goOffline = () => {
+      setConnection('Reconnecting…')
+      state.socket?.close()
+    }
+    const goOnline = () => {
+      if (state.socket?.readyState === WebSocket.OPEN) return
+      clearTimeout(state.timer)
+      state.attempts = 0
+      connect()
+    }
+    window.addEventListener('offline', goOffline)
+    window.addEventListener('online', goOnline)
     return () => {
       state.stopped = true
+      window.removeEventListener('offline', goOffline)
+      window.removeEventListener('online', goOnline)
       clearTimeout(state.timer)
       state.socket?.close()
     }
@@ -367,7 +401,7 @@ export function Multiplayer({
         setFriends(reply.data.players)
         setFriendsError('')
       } else {
-        setFriendsError(reply.error)
+        setFriendsError(localizeApiError(reply.error, t))
       }
     }
     void loadFriends()
@@ -393,7 +427,7 @@ export function Multiplayer({
         setNotifications(reply.data)
         setNotificationError('')
       } else {
-        setNotificationError(reply.error)
+        setNotificationError(localizeApiError(reply.error, t))
       }
     }
     void loadNotifications()
@@ -439,7 +473,7 @@ export function Multiplayer({
     setBusy(false)
     setPassword('')
     if (!reply.ok) {
-      setError(reply.error)
+      setError(localizeApiError(reply.error, t))
       return
     }
     const profileReply = await api<Profile>('/profile')
@@ -459,12 +493,14 @@ export function Multiplayer({
   const act = async (path: string, body?: unknown) => {
     setBusy(true)
     setError('')
+    setSettingsNotice('')
     const reply = await api<RoomView>(path, 'POST', body)
     setBusy(false)
     if (!reply.ok) {
-      setError(reply.error)
+      setError(localizeApiError(reply.error, t))
       return
     }
+    if (path.endsWith('/settings')) setSettingsNotice(t('settingsResetReady'))
     setRoom(reply.data)
     setRoomId(reply.data.roomId)
     localStorage.setItem(roomKey, reply.data.roomId)
@@ -479,7 +515,7 @@ export function Multiplayer({
     setBusy(true)
     const reply = await api<unknown>(`/friend-requests/${id}/accept`, 'POST')
     setBusy(false)
-    if (!reply.ok) { setError(reply.error); return }
+    if (!reply.ok) { setError(localizeApiError(reply.error, t)); return }
     const list = await api<FriendsReply>('/friends')
     if (list.ok) setFriends(list.data.players)
     await refreshNotifications()
@@ -489,7 +525,7 @@ export function Multiplayer({
     setBusy(true)
     const reply = await api<unknown>(`/friend-requests/${id}/decline`, 'POST')
     setBusy(false)
-    if (!reply.ok) { setError(reply.error); return }
+    if (!reply.ok) { setError(localizeApiError(reply.error, t)); return }
     await refreshNotifications()
   }
 
@@ -498,7 +534,7 @@ export function Multiplayer({
     setError('')
     const reply = await api<RoomView>(`/room-invitations/${id}/accept`, 'POST')
     setBusy(false)
-    if (!reply.ok) { setError(reply.error); await refreshNotifications(); return }
+    if (!reply.ok) { setError(localizeApiError(reply.error, t)); await refreshNotifications(); return }
     setRoom(reply.data)
     setRoomId(reply.data.roomId)
     localStorage.setItem(roomKey, reply.data.roomId)
@@ -510,7 +546,7 @@ export function Multiplayer({
     setBusy(true)
     const reply = await api<unknown>(`/room-invitations/${id}/decline`, 'POST')
     setBusy(false)
-    if (!reply.ok) { setError(reply.error); return }
+    if (!reply.ok) { setError(localizeApiError(reply.error, t)); return }
     await refreshNotifications()
   }
 
@@ -520,7 +556,7 @@ export function Multiplayer({
     setError('')
     const reply = await api<unknown>(`/rooms/${roomId}/invite`, 'POST', { userId: id })
     setBusy(false)
-    if (!reply.ok) { setError(reply.error); return }
+    if (!reply.ok) { setError(localizeApiError(reply.error, t)); return }
     setError('')
   }
 
@@ -528,7 +564,7 @@ export function Multiplayer({
     if (roomId) {
       const reply = await api(`/rooms/${roomId}/leave`, 'POST')
       if (!reply.ok && reply.status !== 404 && reply.status !== 401) {
-        setError(reply.error)
+        setError(localizeApiError(reply.error, t))
         return
       }
     }
@@ -536,13 +572,14 @@ export function Multiplayer({
     setRoom(undefined)
     localStorage.removeItem(roomKey)
     setError('')
+    setSettingsNotice('')
   }
 
   const logout = async () => {
     if (roomId) await api(`/rooms/${roomId}/leave`, 'POST')
     const reply = await api('/auth/logout', 'POST')
     if (!reply.ok) {
-      setError(reply.error)
+      setError(localizeApiError(reply.error, t))
       return
     }
     setAccount(undefined)
@@ -550,6 +587,12 @@ export function Multiplayer({
     setRoom(undefined)
     setRoomId(null)
     localStorage.removeItem(roomKey)
+    setSignup(false)
+    setEmail('')
+    setPassword('')
+    setLabel('')
+    setError('')
+    setSettingsNotice('')
   }
 
   useEffect(() => {
@@ -565,6 +608,23 @@ export function Multiplayer({
 
   const me = room?.members.find(member => member.userId === account?.id)
   const activeRound = !!room?.prompt && room.publication?.status !== 'complete'
+  const allReady = !!room && room.members.every(member => member.ready)
+  const returnLabel = room?.publication?.status === 'complete' ? t('viewRoundResults') : t('returnToActiveRound')
+
+  const copyRoomId = async (value: string) => {
+    const copied = await (navigator.clipboard?.writeText(value).then(() => true, () => false) ?? Promise.resolve(false))
+    if (copied) return true
+    const area = document.createElement('textarea')
+    area.value = value
+    area.setAttribute('readonly', '')
+    area.style.position = 'fixed'
+    area.style.left = '-9999px'
+    document.body.appendChild(area)
+    area.select()
+    const fallback = document.execCommand('copy')
+    area.remove()
+    return fallback
+  }
 
   useEffect(() => {
     if (room?.prompt) setGameView(true)
@@ -604,12 +664,12 @@ export function Multiplayer({
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6">
+    <main id="main-content" className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6">
       <div className="mx-auto max-w-6xl">
         {error && (
-          <section className="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-4">
+          <section className="multiplayer-error-banner mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-4">
             <p role="alert" className="text-sm text-red-400">
-              {error}
+              <strong>⚠ {t('errorPrefix')}:</strong> {error}
             </p>
           </section>
         )}
@@ -634,7 +694,12 @@ export function Multiplayer({
               <button type="button" onClick={() => setGameView(false)}>
                 {t('backToLobby')}
               </button>
-              <span>{t('multiplayerChallenge')}</span>
+              <h1 className="multiplayer-game-title">{t('multiplayerChallenge')}</h1>
+              {connection !== 'Connected' && (
+                <span className="multiplayer-connection-badge" role="status" aria-live="polite">
+                  {t(connection === 'Connecting…' ? 'connectionConnecting' : connection === 'Reconnecting…' ? 'connectionReconnecting' : 'connectionDisconnected')}
+                </span>
+              )}
             </div>
             <div className="multiplayer-game-content">
               <RoundBoard
@@ -642,6 +707,7 @@ export function Multiplayer({
                 prompt={room.prompt}
                 publication={room.publication}
                 userId={account.id}
+                onBackToLobby={() => setGameView(false)}
               />
               <aside className="multiplayer-game-sidebar" aria-label={t("roomChat")}>
                 <RoomChat
@@ -719,20 +785,21 @@ export function Multiplayer({
                       <button
                         type="button"
                         className="multiplayer-copy-room-id"
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(roomId)
+                        onClick={() => {
+                          void copyRoomId(roomId).then(copied => {
+                            if (!copied) {
+                              setError(t('copyRoomIdError'))
+                              return
+                            }
                             setRoomIdCopied(true)
                             window.setTimeout(() => setRoomIdCopied(false), 1800)
-                          } catch {
-                            setError(t('copyRoomIdError'))
-                          }
+                          })
                         }}
                       >
                         {roomIdCopied ? t('roomIdCopied') : t('copyId')}
                       </button>
                     </div>
-                    <span>{t(connection === 'Connected' ? 'connectionConnected' : connection === 'Connecting…' ? 'connectionConnecting' : connection === 'Reconnecting…' ? 'connectionReconnecting' : 'connectionDisconnected')} · {t('shareRoomId')}</span>
+                    <span role="status" aria-live="polite">{t(connection === 'Connected' ? 'connectionConnected' : connection === 'Connecting…' ? 'connectionConnecting' : connection === 'Reconnecting…' ? 'connectionReconnecting' : 'connectionDisconnected')} · {t('shareRoomId')}</span>
                   </div>
                   <ul>
                     {room?.members.map(member => (
@@ -743,7 +810,7 @@ export function Multiplayer({
                         {member.userId === account.id ? ' (' + t('you') + ')' : ''}
                         {member.userId === room.hostId ? ' · ' + t('host') : ''}
                         <span>
-                          · {member.connected ? t('online') : t('offline')} · {member.ready ? t('ready').toLowerCase() : t('notReadyStatus')}
+                          {' '}· {member.connected ? t('online') : t('offline')} · {member.ready ? t('ready').toLowerCase() : t('notReadyStatus')}
                         </span>
                       </li>
                     ))}
@@ -854,20 +921,27 @@ export function Multiplayer({
                     {room?.hostId === account.id && (
                       <button
                         type="button"
-                        disabled={busy || activeRound || !room.members.every(member => member.ready)}
+                        disabled={busy || activeRound || !allReady}
                         onClick={() => void act(`/rooms/${roomId}/start`)}
                       >
                         {t('startRound')}
+                      </button>
+                    )}
+                    {room?.prompt && !gameView && (
+                      <button type="button" className="multiplayer-return-round" onClick={() => setGameView(true)}>
+                        {returnLabel}
                       </button>
                     )}
                     <button type="button" onClick={() => void leave()}>
                       {t('leaveRoom')}
                     </button>
                   </div>
+                  {room?.hostId === account.id && !activeRound && !allReady && (
+                    <p className="helper">{t('startRoundNeedReady')}</p>
+                  )}
+                  {settingsNotice && <p className="helper" role="status" aria-live="polite">{settingsNotice}</p>}
                 </div>
               )}
-
-              {error && <p className="multiplayer-inline-error" role="alert">{error}</p>}
             </section>
 
             <section className="multiplayer-game-panel" aria-label={t("gameArena")}>
@@ -875,9 +949,27 @@ export function Multiplayer({
                 <div className="multiplayer-game-glow multiplayer-game-glow-one" />
                 <div className="multiplayer-game-glow multiplayer-game-glow-two" />
                 <div className="multiplayer-game-placeholder-content">
-                  <div className="multiplayer-game-mark">✦</div>
-                  <h2>{t('yourGameSpace')}</h2>
-                  <p>{t('gameSpaceDescription')}</p>
+                  <div className="multiplayer-game-mark" aria-hidden="true">✦</div>
+                  {!roomId ? (
+                    <>
+                      <h2>{t('howToPlayTitle')}</h2>
+                      <ol className="multiplayer-how-to-play">
+                        <li>{t('howToPlayStep1')}</li>
+                        <li>{t('howToPlayStep2')}</li>
+                        <li>{t('howToPlayStep3')}</li>
+                      </ol>
+                    </>
+                  ) : (
+                    <>
+                      <h2>{t('yourGameSpace')}</h2>
+                      <p>{activeRound ? t('roomSpaceInProgress') : allReady ? t('roomSpaceAllReady') : t('roomSpaceWaiting')}</p>
+                      {room?.prompt && !gameView && (
+                        <button type="button" className="multiplayer-return-round" onClick={() => setGameView(true)}>
+                          {returnLabel}
+                        </button>
+                      )}
+                    </>
+                  )}
                 </div>
               </div>
             </section>
@@ -886,8 +978,8 @@ export function Multiplayer({
           <aside className="multiplayer-sidebar" aria-label={t("playerActivityChat")}>
             <section className="card multiplayer-notifications" aria-label={t("notifications")}>
               <div className="multiplayer-friends-heading">
-                <h3>{t('notifications')}</h3>
-                <span>{notifications.friendRequests.length + notifications.roomInvites.length}</span>
+                <h2>{t('notifications')}</h2>
+                <span role="status" aria-live="polite">{notifications.friendRequests.length + notifications.roomInvites.length}</span>
               </div>
               {notificationError && <p className="helper" role="status">{notificationError}</p>}
               {notifications.friendRequests.map(item => (
@@ -914,8 +1006,8 @@ export function Multiplayer({
 
             <section className="card multiplayer-activity" aria-label={t("friendsOnline")}>
               <div className="multiplayer-friends-heading">
-                <h3>{t('friendsOnline')}</h3>
-                <span>{friends.filter(person => person.online).length} {t('onlineStatus')}</span>
+                <h2>{t('friendsOnline')}</h2>
+                <span role="status" aria-live="polite">{friends.filter(person => person.online).length} {t('onlineStatus')}</span>
               </div>
               {friendsError && <p className="helper" role="status">{friendsError}</p>}
               {friends.filter(person => person.online).length > 0 ? (
@@ -930,7 +1022,7 @@ export function Multiplayer({
                         </span>
                       )}
                       <button type="button" className="multiplayer-friend-name" onClick={() => setProfileId(person.id)}>{person.label}</button>
-                      {roomId && !gameView
+                      {roomId && !gameView && !room?.members.some(member => member.userId === person.id)
                         ? <button type="button" className="multiplayer-invite-button" disabled={busy} onClick={() => void inviteFriend(person.id)}>{t('invite')}</button>
                         : <span className="is-online">{t('online')}</span>}
                     </li>

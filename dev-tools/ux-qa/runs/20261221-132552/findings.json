@@ -1,0 +1,670 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-21T11:27:09.639Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "No language selector on unauthenticated Login or Create Account screens",
+    "reportedSeverity": "medium",
+    "steps": "1. Navigate to https://localhost:8443 as an unauthenticated user. 2. Inspect header, Login form, Create Account form, and footer for any language switcher (en/fi/zh-CN).",
+    "expected": "Users can discover and switch the UI language (English, Suomi, 简体中文) directly on the unauthenticated Login and Create Account screens before signing in.",
+    "actual": "Only a theme selector (Vice City / Default / Dark) is shown in the top-right header. There is no language selector anywhere on the unauthenticated Login or Create Account screens.",
+    "screenshots": [
+      "001-alice-preauth-no-lang.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:26:22.244Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:26:22.292Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "001-alice-preauth-no-lang.png",
+        "kind": "box",
+        "x": 0.755,
+        "y": 0.015,
+        "color": "#f59e0b",
+        "w": 0.228,
+        "h": 0.05,
+        "label": "No language selector"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "medium",
+      "rootCause": "ModeNavigation.tsx:64-81 renders ThemeSelector unconditionally in .app-header-actions, but gates LanguageSelector inside {account && (<details className='account-menu'>...)} at line 78. themes.css:759-798 also scopes .language-selector/.language-option under .account-menu-panel. Unauthenticated users (and signed-out users whose localStorage['cube-arena-language'] is fi or zh-CN, as seen in 012-alice-zh-login.png) have no language switcher even though LoginScreen uses useLanguage().",
+      "files": [
+        "srcs/frontend/src/ModeNavigation.tsx:64-81",
+        "srcs/frontend/src/theme/themes.css:759-798",
+        "srcs/frontend/src/language/LanguageSelector.tsx:9-23"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Move <LanguageSelector /> out of .account-menu-panel and render it alongside <ThemeSelector /> inside .app-header-actions in ModeNavigation.tsx, and remove the .account-menu-panel prefix from its rules in themes.css.",
+      "diagnosedAt": "2026-12-21T11:35:55.747Z"
+    }
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-21T11:29:09.830Z",
+    "player": "alice",
+    "url": "https://localhost:8443/terms",
+    "title": "Privacy Policy and Terms of Service body text remains in English when language is set to Finnish",
+    "reportedSeverity": "low",
+    "steps": "1. Switch account language to Suomi (fi). 2. Navigate to /privacy and /terms via footer links or URL.",
+    "expected": "Legal pages either render in the selected language (Finnish) or clearly indicate that legal documents are provided in English only rather than mixing Finnish navigation chrome with English content.",
+    "actual": "Navigation link ('← Takaisin peliin') and footer links ('Tietosuojakäytäntö', 'Käyttöehdot') render in Finnish, while the headings and full body text of /privacy and /terms remain completely in English.",
+    "screenshots": [
+      "004-alice-fi-privacy.png",
+      "005-alice-fi-terms.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:26:22.244Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:26:22.292Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:27:39.228Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      }
+    ],
+    "status": "confirmed",
+    "route": "human_decision",
+    "notes": "",
+    "tags": [
+      "kind-fix",
+      "kind-docs",
+      "kind-chore",
+      "onboarding"
+    ],
+    "tatrPriority": 60,
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "004-alice-fi-privacy.png",
+        "kind": "box",
+        "x": 0.195,
+        "y": 0.034,
+        "color": "#f59e0b",
+        "w": 0.56,
+        "h": 0.095,
+        "label": "English body under Finnish chrome"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "005-alice-fi-terms.png",
+        "kind": "box",
+        "x": 0.195,
+        "y": 0.042,
+        "color": "#f59e0b",
+        "w": 0.56,
+        "h": 0.1,
+        "label": "English body under Finnish chrome"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "LegalPage.tsx:1-2,7-18 imports single-language English Markdown (docs/privacy-policy.md?raw and docs/terms-of-service.md?raw) regardless of useLanguage().language, while lines 11-12 and main.tsx:13-15 localize the back link, aria-label, and footer links. Both legal Markdown files carry DOC_META status=review and HUMAN_CHECK markers, so no contract requires auto-translated legal copy, yet mixing Finnish/Chinese chrome with English content without a notice creates UX friction.",
+      "files": [
+        "srcs/frontend/src/LegalPage.tsx:1-21",
+        "srcs/frontend/src/main.tsx:11-17",
+        "docs/privacy-policy.md:1-10",
+        "docs/terms-of-service.md:1-11"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Render a single localized English-only notice above <article> when language !== 'en' (one new LanguageContext key) and add lang='en' to <article> in LegalPage.tsx. Defer full legal translations until the English documents pass HUMAN_CHECK/operator review.",
+      "diagnosedAt": "2026-12-21T11:35:55.783Z"
+    }
+  },
+  {
+    "id": "F-003",
+    "createdAt": "2026-12-21T11:30:20.533Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Offline network error alert renders in English when language is set to Finnish",
+    "reportedSeverity": "medium",
+    "steps": "1. Switch account language to Suomi (fi). 2. Go offline (network disconnected) in a room lobby. 3. Attempt to send a Room Chat message.",
+    "expected": "Error notifications and chat alerts render in Finnish ('Palvelimeen ei saada yhteyttä...' or equivalent).",
+    "actual": "Both the Notifications status text and the Room Chat alert display untranslated English: 'Cannot reach the server. Check your connection and try again.'",
+    "screenshots": [
+      "007-alice-fi-offline-error.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:26:22.244Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:26:22.292Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:27:39.228Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      },
+      {
+        "ts": "2026-12-21T11:29:10.130Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      },
+      {
+        "ts": "2026-12-21T11:29:57.958Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:29:58.353Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:00.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:03.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:06.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "007-alice-fi-offline-error.png",
+        "kind": "box",
+        "x": 0.684,
+        "y": 0.153,
+        "color": "#ff3b8d",
+        "w": 0.24,
+        "h": 0.034,
+        "label": "Hardcoded English error"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "007-alice-fi-offline-error.png",
+        "kind": "box",
+        "x": 0.69,
+        "y": 0.649,
+        "color": "#ff3b8d",
+        "w": 0.236,
+        "h": 0.034,
+        "label": "Hardcoded English error"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "api.ts:14 hardcodes the English fallback 'Cannot reach the server. Check your connection and try again.' in .catch() (and line 10 hardcodes 'Request failed (status).'). Callers (Multiplayer.tsx:396,465 etc., RoomChat.tsx:29, PlayerProfile.tsx:31,35,58,65,83,90, RoundBoard.tsx:74) render reply.error verbatim without t(). Multiplayer.tsx:400 also polls /notifications every 3s, surfacing this English error in the Notifications card while offline. Separately, api.ts:9 calls response.json() inside .then(), so non-JSON HTTP error bodies also hit .catch() and misreport as offline.",
+      "files": [
+        "srcs/frontend/src/api.ts:9-14",
+        "srcs/frontend/src/Multiplayer.tsx:396",
+        "srcs/frontend/src/RoomChat.tsx:29",
+        "srcs/frontend/src/language/LanguageContext.tsx:13-968"
+      ],
+      "contractRef": "srcs/md/room-chat.md,srcs/md/project_overview.md",
+      "suggestedFix": "Return stable error codes ('network_error' / 'request_failed') from api.ts instead of English sentences (and guard JSON parsing on error responses), then map error codes to localized en/fi/zh-CN keys via one shared error-key lookup shared with F-004.",
+      "diagnosedAt": "2026-12-21T11:35:55.819Z"
+    }
+  },
+  {
+    "id": "F-004",
+    "createdAt": "2026-12-21T11:30:57.208Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Joining nonexistent room displays raw backend error code 'not_found' instead of localized message",
+    "reportedSeverity": "medium",
+    "steps": "1. Switch account language to Suomi (fi). 2. Leave any room and enter a nonexistent UUID (00000000-0000-0000-0000-000000000000) in the Join Lobby Room ID field. 3. Click 'Liity aulaan'.",
+    "expected": "A human-readable, localized Finnish error message is shown (e.g., 'Huonetta ei löytynyt.').",
+    "actual": "Both the top banner alert and the Join Lobby inline alert display the raw backend error code 'not_found'.",
+    "screenshots": [
+      "008-alice-fi-join-not-found.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:26:22.244Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:26:22.292Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:27:39.228Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      },
+      {
+        "ts": "2026-12-21T11:29:10.130Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      },
+      {
+        "ts": "2026-12-21T11:29:57.958Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:29:58.353Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:00.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:03.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:06.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:20.631Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      },
+      {
+        "ts": "2026-12-21T11:30:38.087Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 404 ()"
+      },
+      {
+        "ts": "2026-12-21T11:30:38.088Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 404 https://localhost:8443/api/rooms/00000000-0000-0000-0000-000000000000/join {\"error\":\"not_found\"}"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "008-alice-fi-join-not-found.png",
+        "kind": "box",
+        "x": 0.052,
+        "y": 0.104,
+        "color": "#ff3b8d",
+        "w": 0.082,
+        "h": 0.042,
+        "label": "Raw code 'not_found' (banner #1)"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "008-alice-fi-join-not-found.png",
+        "kind": "box",
+        "x": 0.064,
+        "y": 0.46,
+        "color": "#ff3b8d",
+        "w": 0.075,
+        "h": 0.034,
+        "label": "Duplicate raw 'not_found' (#2)"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "srcs/backend/src/http.ts:42-43 returns snake_case error codes ({ error: outcome.error }: not_found, duplicate, closed, challenge_unavailable, full, not_ready, not_host). api.ts:10 forwards payload.error unchanged, and Multiplayer.tsx:465 stores it verbatim without translating via t(). It is then rendered twice simultaneously in two role='alert' regions: the top banner (Multiplayer.tsx:609-615) and the inline lobby alert (Multiplayer.tsx:870).",
+      "files": [
+        "srcs/backend/src/http.ts:40-44",
+        "srcs/frontend/src/api.ts:8-12",
+        "srcs/frontend/src/Multiplayer.tsx:465",
+        "srcs/frontend/src/Multiplayer.tsx:609-615",
+        "srcs/frontend/src/Multiplayer.tsx:870"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md,srcs/md/project_overview.md",
+      "suggestedFix": "Map backend snake_case codes (not_found, duplicate, closed, challenge_unavailable, full, not_ready, not_host, plus network_error from F-003) to localized en/fi/zh-CN strings via a single shared lookup in LanguageContext.tsx, and remove the duplicate role='alert' banner in Multiplayer.tsx (keep either line 609-615 or line 870).",
+      "diagnosedAt": "2026-12-21T11:35:55.854Z"
+    }
+  },
+  {
+    "id": "F-005",
+    "createdAt": "2026-12-21T11:32:59.988Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Results screen edge labels ('Bottom-Right', 'Bottom-Left', 'Middle-Left', 'Top-Left') remain in English when language is set to Simplified Chinese (zh-CN)",
+    "reportedSeverity": "medium",
+    "steps": "1. Switch account language to 简体中文 (zh-CN). 2. Complete a multiplayer round and view the Results screen.",
+    "expected": "All Results screen labels, including per-edge breakdown labels, are localized into Simplified Chinese.",
+    "actual": "Headings, ranks, comparison legend, and helper notes render in Simplified Chinese, but all per-edge breakdown labels ('Bottom-Right', 'Bottom-Left', 'Middle-Left', 'Top-Left') remain in English.",
+    "screenshots": [
+      "011-alice-zh-results.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:26:22.244Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:26:22.292Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:27:39.228Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      },
+      {
+        "ts": "2026-12-21T11:29:10.130Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      },
+      {
+        "ts": "2026-12-21T11:29:57.958Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:29:58.353Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:00.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:03.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:06.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:20.631Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      },
+      {
+        "ts": "2026-12-21T11:30:38.087Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 404 ()"
+      },
+      {
+        "ts": "2026-12-21T11:30:38.088Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 404 https://localhost:8443/api/rooms/00000000-0000-0000-0000-000000000000/join {\"error\":\"not_found\"}"
+      },
+      {
+        "ts": "2026-12-21T11:31:08.338Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=4011bdf8-6c11-4309-8459-fae7423b1f3f"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "011-alice-zh-results.png",
+        "kind": "box",
+        "x": 0.092,
+        "y": 0.27,
+        "color": "#ff3b8d",
+        "w": 0.088,
+        "h": 0.114,
+        "label": "English edge labels (+ dup Bottom-Left)"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "011-alice-zh-results.png",
+        "kind": "box",
+        "x": 0.092,
+        "y": 0.438,
+        "color": "#ff3b8d",
+        "w": 0.088,
+        "h": 0.118,
+        "label": "English edge labels (+ dup Bottom-Left)"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "RoundBoard.tsx:25,132 uses screenEdgeLabels(finished.challenge) before falling back to t(edgeLabelKey(target.edgeId)). edgeLabel.ts:16-40 always returns hardcoded English strings ('Top'|'Bottom'|'Middle' + '-' + 'Left'|'Right'|'Center'), never passed through t(). Note: all 735 catalog challenges in srcs/backend/prisma/approved-challenges.json use coordinate edge IDs (e.g., '0,0,0|0,0,1:0') rather than x:0:0..z:1:1, so edgeLabelKey() cannot simply replace screenEdgeLabels() without falling back to 'edgeLabelFallback' for every row. Also, centroid +/-0.06 bucketing produces duplicate 'Bottom-Left' labels in 011-alice-zh-results.png, and edgeLabel.ts:24 (vertical) is unused.",
+      "files": [
+        "srcs/frontend/src/edgeLabel.ts:16-40",
+        "srcs/frontend/src/RoundBoard.tsx:25",
+        "srcs/frontend/src/RoundBoard.tsx:132",
+        "srcs/frontend/src/language/LanguageContext.tsx:318-330"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "Keep screenEdgeLabels() (needed for coordinate edge IDs in approved-challenges.json), have it emit translation keys (vertical/horizontal tokens or composite keys) instead of English text, localize them in LanguageContext.tsx for en/fi/zh-CN, render through t() in RoundBoard.tsx:132, and drop unused 'vertical' at edgeLabel.ts:24.",
+      "diagnosedAt": "2026-12-21T11:35:55.890Z"
+    }
+  },
+  {
+    "id": "F-006",
+    "createdAt": "2026-12-21T11:33:37.502Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Profile avatar file input displays browser-default English 'Choose File / No file chosen' in Finnish UI",
+    "reportedSeverity": "low",
+    "steps": "1. Switch account language to Suomi (fi). 2. Open 'Oma profiili' (My Profile) and inspect the 'LATAA KUVA' file upload control.",
+    "expected": "The file upload control uses localized Finnish labels/status instead of English text.",
+    "actual": "An unstyled native <input type=\"file\"> renders browser-default English text ('Choose File' and 'No file chosen') inside the Finnish profile form.",
+    "screenshots": [
+      "006-alice-fi-profile.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:26:22.244Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:26:22.292Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:27:39.228Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      },
+      {
+        "ts": "2026-12-21T11:29:10.130Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      },
+      {
+        "ts": "2026-12-21T11:29:57.958Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:29:58.353Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:00.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:03.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:06.950Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "ts": "2026-12-21T11:30:20.631Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"
+      },
+      {
+        "ts": "2026-12-21T11:30:38.087Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 404 ()"
+      },
+      {
+        "ts": "2026-12-21T11:30:38.088Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "POST 404 https://localhost:8443/api/rooms/00000000-0000-0000-0000-000000000000/join {\"error\":\"not_found\"}"
+      },
+      {
+        "ts": "2026-12-21T11:31:08.338Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=4011bdf8-6c11-4309-8459-fae7423b1f3f"
+      },
+      {
+        "ts": "2026-12-21T11:33:00.177Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=4011bdf8-6c11-4309-8459-fae7423b1f3f"
+      },
+      {
+        "ts": "2026-12-21T11:33:10.347Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "CLOSE wss://localhost:8443/api/events?roomId=4011bdf8-6c11-4309-8459-fae7423b1f3f"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "006-alice-fi-profile.png",
+        "kind": "box",
+        "x": 0.072,
+        "y": 0.743,
+        "color": "#f59e0b",
+        "w": 0.136,
+        "h": 0.036,
+        "label": "Browser-locale English file input"
+      }
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "PlayerProfile.tsx:139 renders an unstyled native <input type='file'> inside <label className='creator-field'>{t('uploadImage')}</label>. Native file-input chrome ('Choose File' / 'No file chosen') uses the browser/OS locale and ignores document.documentElement.lang set by LanguageContext.tsx:993.",
+      "files": [
+        "srcs/frontend/src/PlayerProfile.tsx:139",
+        "srcs/frontend/src/language/LanguageContext.tsx:993"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "Keep the native <input type='file'> inside its <label> (preserving accessibility with zero filename state since onChange uploads immediately and clears event.target.value), visually hide it (sr-only), and style a localized secondary-button <span> using t('uploadImage') or one new 'chooseFile' key.",
+      "diagnosedAt": "2026-12-21T11:35:55.925Z"
+    },
+    "priority": "normal"
+  }
+]

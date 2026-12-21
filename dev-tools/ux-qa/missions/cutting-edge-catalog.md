@@ -82,12 +82,51 @@ Instead of testing only "ideal users", run the Black-Box User Pass under distinc
 
 ---
 
-## Category 6 — Accessibility (WCAG 2.2) & Polish Checks
+## Category 6 — Web Accessibility (`a11y`, WCAG 2.2 / WAI-ARIA) & Polish Checks
 
-- [ ] **Keyboard-Only Navigation:** Tab order is logical; focus ring is visible on every button/input/select/SVG interactive highlight; `Enter`/`Space` activates results player highlights.
-- [ ] **ARIA & Live Regions:** Error banners use `role="alert"`, timers expose accurate `aria-label` (including infinite mode), form labels bind cleanly to inputs, icon-only buttons (`Show password`) have accessible names.
+- [ ] **Screen Reader, Landmarks & ARIA Tree (`aria-snapshot` + `a11y-audit`):** Valid `<html lang>` updating on `en`/`fi`/`zh-CN` switch, landmarks (`header`/`nav`/`main`/`footer`/skip link), single `<h1>` & no skipped heading levels, zero duplicate IDs, form `<label>` bindings, icon-only button accessible names (`Show password`), and no nested interactive elements (e.g. `role="button"` inside `svg[role="img"]`).
+- [ ] **ARIA Live Regions & Announcements:** Error banners use `role="alert"` without duplicates, form inputs reference errors via `aria-describedby`/`aria-invalid`, timers expose accurate `aria-label` (including infinite mode) without spamming assistive tech, and chat/connection status announce appropriately.
+- [ ] **Color Vision Deficiency (CVD) & Non-Color Cues (`vision`):** Inspect Lobby, Active Round canvas, Timer states, and Results feedback/comparison SVG under `deuteranopia`, `protanopia`, `tritanopia`, and `achromatopsia` (grayscale) — verify status cues, on-target/off-target feedback, and multi-player colors do not rely on hue alone (WCAG 1.4.1).
+- [ ] **Contrast & Low-Vision Blur (`blurredVision` / `reducedContrast`):** Check subtitles, placeholders, borders, links, and disabled states across `Vice City`, `Dark`, and `Default` themes.
+- [ ] **Keyboard-Only End-to-End Operability & Focus Management:** Full `Tab`/`Shift+Tab`/`Enter`/`Space`/`Escape`/Arrow traversal without mouse across Login → Lobby → Settings → Chat → Active Round → Results highlights → Profile → Legal; logical tab order, visible focus indicators (`outline`/`boxShadow`), zero keyboard traps, `Escape` closes menus with focus restoration, and clear notice/handling for pointer-only canvas.
+- [ ] **Reduced Motion & Forced Colors (`media`):** Verify decorative animations respect `prefers-reduced-motion: reduce` (WCAG 2.3.3), and SVG strokes, buttons, and borders stay visible under `forced-colors: active` (Windows High Contrast).
+- [ ] **Low-Vision Reflow & Minimum Target Size:** Zero horizontal overflow at `640x420` (~200% zoom) and `320x568` (WCAG 1.4.10), and interactive controls meet `>= 24x24px` (WCAG 2.5.8).
 - [ ] **Browser Navigation (`Back` / `Forward` / Deep Links):** Visit `/privacy`, `/terms`, unknown 404 route `/does-not-exist`, hit browser Back/Forward → no white screen, no stuck state.
 - [ ] **Zero Silent Console/Network Noise:** Track uncaught `pageerror`, React hydration/key warnings, failed assets (404 favicons/avatars), and unexpected 5xx responses across every run.
+
+---
+
+## Category 7 — Internationalization (i18n) & Localization (L10n) (`en` / `fi` / `zh-CN`)
+
+- [ ] **Pre-Auth & Post-Logout Language Switching:** Language selector is accessible before signup/login, persists in `localStorage` across reload/logout, and updates `<html lang>`.
+- [ ] **Translation Completeness & Key Leakage:** Zero leftover English strings or raw translation keys across Lobby, Room Settings, Active Round, Room Chat, Results, Profile, Notifications, and Legal pages in `fi` and `zh-CN`.
+- [ ] **Error-Message Localization:** Client/server errors (invalid Room ID, `not_found`, `full`, `closed`, `429` rate limit, offline send, avatar errors) surface localized human-readable messages instead of raw English or backend enum codes.
+- [ ] **Finnish 30–50% Text Expansion Sweep:** Buttons, 4 Room Settings dropdowns, circular SVG countdown ring labels, chat controls, and results cards stay unclipped across `1280x840`, `768x1024`, and `390x844`.
+- [ ] **Simplified Chinese (CJK) Typography & Fallback:** No missing glyphs/tofu (`□`), legible display-font fallback and comfortable line-height across `Vice City`, `Dark`, and `Default` themes.
+- [ ] **Multilingual UGC & UTF-16 Counters:** Finnish umlauts (`äöåÄÖÅ`), Simplified Chinese, emoji, and mixed scripts survive Display Name, Bio (`280`), and Room Chat (`500` UTF-16 units) with accurate counters and cross-player rendering.
+
+---
+
+## Category 8 — First-Time User Experience (FTUE) & Usability Heuristics
+
+- [ ] **First-5-Seconds Onboarding Clarity:** Landing and Lobby immediately communicate what CubeArena is, how to play, and what the reference face / scoring goal are.
+- [ ] **Visibility of System Status & Disabled Affordances:** Disabled controls (`Start round`), ready resets after changing settings, copy confirmations, and active-round connection/scoring transitions clearly explain state.
+- [ ] **Error Prevention, Recovery & State Preservation:** Plain-language inline errors preserve valid form inputs (e.g., email on failed login) and prevent accidental loss of progress.
+- [ ] **Impatient Rage-Clicker Resilience:** Rapid double/triple-clicks on `Ready`, `Submit`, `Send`, and `Accept` settle cleanly with clear busy/disabled states and no confusing `409 duplicate` alerts.
+- [ ] **Active-Round Detours & Browser-Proofing:** Opening `My Profile` mid-round preserves unsubmitted canvas strokes and keeps the room WebSocket alive; `Shift+Enter` vs `Enter` in chat and `Escape` menu dismissal behave predictably.
+- [ ] **WCAG 2.2 Extreme Reflow (`320x568`) & Touch Ergonomics:** Zero horizontal overflow, usable canvas size, and comfortable touch targets (`>= 24x24px` minimum, ideally `44x44px` on mobile).
+
+---
+
+## Category 9 — Mobile Phone, Touch Drawing & Responsive Ergonomics
+
+- [ ] **Real Touch Device Emulation (`device iphone-14|iphone-se|small-android`):** Authentic `hasTouch: true`, `isMobile: true`, mobile User-Agent, and DPR (`2x`–`3x`) across Auth, Lobby, Active Round, Results, Profile, and Legal pages.
+- [ ] **Canvas Touch Drawing vs. Scroll Hijacking (`touch-draw vertical-drag`):** Verify `touch-action: none` on the drawing SVG so vertical finger strokes never scroll the page (`pageScrolledDuringDraw === false`).
+- [ ] **iOS Auto-Zoom & Viewport Hygiene (`mobile-audit`):** Flag inputs/selects/textareas with `font-size < 16px` (triggers automatic zoom on iOS Safari) and check `<meta name="viewport">` does not block pinch-zoom (`user-scalable=no` / `maximum-scale=1`).
+- [ ] **Thumb Targets & Mis-Tap Spacing (`44×44px`, `>= 8px` gap):** Check `smallTouchTargets` and `crowdedTargets` (especially `Clear` vs. `Submit` during active rounds and Lobby action buttons).
+- [ ] **Soft Keyboard Squeeze (`iphone-keyboard`, `390×480`):** Verify Login, Room Chat compose/send, and Profile bio remain reachable when the on-screen keyboard halves vertical space.
+- [ ] **Phone Landscape & Mid-Round Rotation (`iphone-landscape`, `844×390`):** Check canvas `fitsInViewport` in landscape and verify unsubmitted strokes survive portrait ↔ landscape viewport rotation.
+- [ ] **Small Phone + Finnish Expansion (`375×667`, `fi`):** Catch horizontal overflow, clipped labels, and header wrapping when longer Finnish copy hits narrow phone screens.
 
 ---
 

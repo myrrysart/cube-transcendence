@@ -32,8 +32,13 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=378e6a69-275a-4357-89a5-aca371a1f5dc"
       }
     ],
-    "status": "new",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
     "diagnosis": {
       "classification": "contract_violation",
       "severity": "high",
@@ -82,8 +87,11 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=378e6a69-275a-4357-89a5-aca371a1f5dc"
       }
     ],
-    "status": "new",
-    "notes": "",
+    "status": "confirmed",
+    "route": "decided",
+    "notes": "[Pass 1 triaged: false positive]",
+    "tags": [],
+    "priority": "normal",
     "diagnosis": {
       "classification": "false_positive",
       "severity": "low",
@@ -98,7 +106,8 @@
       "contractRef": "srcs/md/player-profiles.md",
       "suggestedFix": "No backend change required. Update avatarFuzz in .scratch/ux-qa/bots.ts:344-359 to send Content-Type: application/json with { dataUrl: 'data:<mime>;base64,<b64>' } so the fuzz harness exercises the actual JSON dataUrl boundary and Sharp validation paths.",
       "diagnosedAt": "2026-12-16T16:00:20.089Z"
-    }
+    },
+    "resolutionOutcome": "won_t_fix"
   },
   {
     "id": "F-003",
@@ -163,8 +172,10 @@
         "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
       }
     ],
-    "status": "new",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
     "diagnosis": {
       "classification": "bug",
       "severity": "low",
@@ -178,6 +189,7 @@
       "contractRef": "srcs/md/player-profiles.md",
       "suggestedFix": "Subtractive fix: move signup, email, password, and label state into LoginScreen (removing 8 drilled props from Multiplayer.tsx:23-48,561-578) so unmounting LoginScreen on auth automatically resets the form to an empty Sign In state on logout. Also reset gameView=false, joinId='', and error='' inside logout() (Multiplayer.tsx:517-529).",
       "diagnosedAt": "2026-12-16T16:00:20.357Z"
-    }
+    },
+    "priority": "normal"
   }
 ]

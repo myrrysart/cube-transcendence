@@ -128,22 +128,11 @@
         "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "contract_violation",
-      "severity": "medium",
-      "rootCause": "Multiplayer.tsx tracks connection state solely via WebSocket lifecycle callbacks (onopen/onclose, lines 285-314) and ignores browser navigator.onLine / window offline and online events. When browser networking drops offline, Chromium keeps an already-open WebSocket half-open without firing onclose immediately (while backend Realtime.tick only detects dead sockets via a 10s ping/pong cycle in srcs/backend/src/realtime.ts:153-161, and the offline client never receives the server's TCP termination). As a result, connection stays 'Connected', RoomChat receives connected=true (Multiplayer.tsx:627) instead of disabling Send and showing 'Reconnecting… Your draft is kept.' (RoomChat.tsx:45-46), directly violating srcs/md/room-chat.md ('The UI disables sending while disconnected'). In addition, the active-round header (.multiplayer-game-view-header, Multiplayer.tsx:609-614) never renders connection status at all (unlike the lobby at Multiplayer.tsx:711).",
-      "files": [
-        "srcs/frontend/src/Multiplayer.tsx:270-330",
-        "srcs/frontend/src/Multiplayer.tsx:609-629",
-        "srcs/frontend/src/RoomChat.tsx:45-46",
-        "srcs/backend/src/realtime.ts:153-161"
-      ],
-      "contractRef": "srcs/md/room-chat.md",
-      "suggestedFix": "In Multiplayer.tsx, listen to window 'offline' and 'online' events inside the room WebSocket effect (and initialize from navigator.onLine): on 'offline', immediately close/pause the socket and set connection to 'Disconnected' (or 'Reconnecting…') so RoomChat receives connected=false and disables Send; on 'online', immediately reconnect. Also render a compact connection status badge in .multiplayer-game-view-header (Multiplayer.tsx:609-614) whenever connection !== 'Connected', reusing the existing connection state.",
-      "diagnosedAt": "2026-12-16T15:55:43.603Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -167,7 +156,21 @@
         "h": 0.042,
         "label": "No offline/reconnecting status in round header"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "contract_violation",
+      "severity": "medium",
+      "rootCause": "Multiplayer.tsx tracks connection state solely via WebSocket lifecycle callbacks (onopen/onclose, lines 285-314) and ignores browser navigator.onLine / window offline and online events. When browser networking drops offline, Chromium keeps an already-open WebSocket half-open without firing onclose immediately (while backend Realtime.tick only detects dead sockets via a 10s ping/pong cycle in srcs/backend/src/realtime.ts:153-161, and the offline client never receives the server's TCP termination). As a result, connection stays 'Connected', RoomChat receives connected=true (Multiplayer.tsx:627) instead of disabling Send and showing 'Reconnecting… Your draft is kept.' (RoomChat.tsx:45-46), directly violating srcs/md/room-chat.md ('The UI disables sending while disconnected'). In addition, the active-round header (.multiplayer-game-view-header, Multiplayer.tsx:609-614) never renders connection status at all (unlike the lobby at Multiplayer.tsx:711).",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:270-330",
+        "srcs/frontend/src/Multiplayer.tsx:609-629",
+        "srcs/frontend/src/RoomChat.tsx:45-46",
+        "srcs/backend/src/realtime.ts:153-161"
+      ],
+      "contractRef": "srcs/md/room-chat.md",
+      "suggestedFix": "In Multiplayer.tsx, listen to window 'offline' and 'online' events inside the room WebSocket effect (and initialize from navigator.onLine): on 'offline', immediately close/pause the socket and set connection to 'Disconnected' (or 'Reconnecting…') so RoomChat receives connected=false and disables Send; on 'online', immediately reconnect. Also render a compact connection status badge in .multiplayer-game-view-header (Multiplayer.tsx:609-614) whenever connection !== 'Connected', reusing the existing connection state.",
+      "diagnosedAt": "2026-12-16T15:55:43.603Z"
+    }
   },
   {
     "id": "F-002",
@@ -336,24 +339,11 @@
         "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "bug",
-      "severity": "high",
-      "rootCause": "In srcs/frontend/src/index.css:1023-1027, .multiplayer-sidebar > .room-chat sets 'flex: 1 1 280px; min-height: 280px;' (with min-height lowered to 240px at @media (max-width: 850px), lines 1044-1047) inside a column flex container (.multiplayer-sidebar, lines 541-548) whose height is content-driven (align-items: start on .multiplayer-dashboard, line 1064). Because an explicit flex-basis (280px) plus an explicit min-height overrides CSS Flexbox's automatic minimum size (min-height: auto), .room-chat is sized strictly to 280px tall instead of its intrinsic ~420px content height. Its lower children (character counter .chat-help and the 'Send message' button) therefore overflow visibly past the bottom of the card border on all viewports; on mobile/tablet (<=850px) where .multiplayer-dashboard collapses to a single column above .legal-footer (main.tsx:17-20), that overflow collides directly with the Privacy Policy / Terms of Service footer.",
-      "files": [
-        "srcs/frontend/src/index.css:541-548",
-        "srcs/frontend/src/index.css:1023-1027",
-        "srcs/frontend/src/index.css:1044-1047",
-        "srcs/frontend/src/index.css:1061-1065",
-        "srcs/frontend/src/RoomChat.tsx:31-50",
-        "srcs/frontend/src/main.tsx:17-20"
-      ],
-      "contractRef": "srcs/md/room-chat.md",
-      "suggestedFix": "Remove the fixed 280px flex-basis on .multiplayer-sidebar > .room-chat in srcs/frontend/src/index.css:1024 by changing 'flex: 1 1 280px;' to 'flex: 1 0 auto;' (or removing the flex shorthand altogether so height is auto with min-height: 280px). The card will then expand to wrap its textarea, counter, and Send button cleanly above .legal-footer across desktop, tablet, and mobile.",
-      "diagnosedAt": "2026-12-16T15:55:43.639Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -377,7 +367,23 @@
         "h": 0.072,
         "label": "Overflowing chat controls collide with footer on tablet"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "high",
+      "rootCause": "In srcs/frontend/src/index.css:1023-1027, .multiplayer-sidebar > .room-chat sets 'flex: 1 1 280px; min-height: 280px;' (with min-height lowered to 240px at @media (max-width: 850px), lines 1044-1047) inside a column flex container (.multiplayer-sidebar, lines 541-548) whose height is content-driven (align-items: start on .multiplayer-dashboard, line 1064). Because an explicit flex-basis (280px) plus an explicit min-height overrides CSS Flexbox's automatic minimum size (min-height: auto), .room-chat is sized strictly to 280px tall instead of its intrinsic ~420px content height. Its lower children (character counter .chat-help and the 'Send message' button) therefore overflow visibly past the bottom of the card border on all viewports; on mobile/tablet (<=850px) where .multiplayer-dashboard collapses to a single column above .legal-footer (main.tsx:17-20), that overflow collides directly with the Privacy Policy / Terms of Service footer.",
+      "files": [
+        "srcs/frontend/src/index.css:541-548",
+        "srcs/frontend/src/index.css:1023-1027",
+        "srcs/frontend/src/index.css:1044-1047",
+        "srcs/frontend/src/index.css:1061-1065",
+        "srcs/frontend/src/RoomChat.tsx:31-50",
+        "srcs/frontend/src/main.tsx:17-20"
+      ],
+      "contractRef": "srcs/md/room-chat.md",
+      "suggestedFix": "Remove the fixed 280px flex-basis on .multiplayer-sidebar > .room-chat in srcs/frontend/src/index.css:1024 by changing 'flex: 1 1 280px;' to 'flex: 1 0 auto;' (or removing the flex shorthand altogether so height is auto with min-height: 280px). The card will then expand to wrap its textarea, counter, and Send button cleanly above .legal-footer across desktop, tablet, and mobile.",
+      "diagnosedAt": "2026-12-16T15:55:43.639Z"
+    }
   },
   {
     "id": "F-003",
@@ -544,20 +550,10 @@
         "message": "[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "bug",
-      "severity": "medium",
-      "rootCause": "Both host room-settings <select> controls (Timer and Close round on) in srcs/frontend/src/Multiplayer.tsx:743 and 762 apply an inline style with a hardcoded dark slate background ('rgba(15, 23, 42, 0.85)') combined with 'color: inherit'. In Dark and Vice City themes --foreground is light, masking the bug; in the Default light theme (srcs/frontend/src/theme/themes.css:26-41), --foreground is dark navy (#172033), resulting in dark text on a dark slate background with severely illegible contrast at every viewport width.",
-      "files": [
-        "srcs/frontend/src/Multiplayer.tsx:728-767",
-        "srcs/frontend/src/theme/themes.css:26-41"
-      ],
-      "contractRef": "srcs/md/project_overview.md",
-      "suggestedFix": "Remove the hardcoded inline dark background/border styles from the Timer and Close round on <select> elements at srcs/frontend/src/Multiplayer.tsx:743,762 and style .multiplayer-room-settings select in srcs/frontend/src/index.css using existing theme CSS variables (background: var(--surface-raised); color: var(--foreground); border: 1px solid var(--border);), matching .theme-selector.",
-      "diagnosedAt": "2026-12-16T15:55:43.675Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
     "annotations": [
       {
         "id": "A-01",
@@ -581,6 +577,19 @@
         "h": 0.026,
         "label": "Hardcoded dark bg + light-theme dark text"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "Both host room-settings <select> controls (Timer and Close round on) in srcs/frontend/src/Multiplayer.tsx:743 and 762 apply an inline style with a hardcoded dark slate background ('rgba(15, 23, 42, 0.85)') combined with 'color: inherit'. In Dark and Vice City themes --foreground is light, masking the bug; in the Default light theme (srcs/frontend/src/theme/themes.css:26-41), --foreground is dark navy (#172033), resulting in dark text on a dark slate background with severely illegible contrast at every viewport width.",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:728-767",
+        "srcs/frontend/src/theme/themes.css:26-41"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Remove the hardcoded inline dark background/border styles from the Timer and Close round on <select> elements at srcs/frontend/src/Multiplayer.tsx:743,762 and style .multiplayer-room-settings select in srcs/frontend/src/index.css using existing theme CSS variables (background: var(--surface-raised); color: var(--foreground); border: 1px solid var(--border);), matching .theme-selector.",
+      "diagnosedAt": "2026-12-16T15:55:43.675Z"
+    },
+    "priority": "normal"
   }
 ]

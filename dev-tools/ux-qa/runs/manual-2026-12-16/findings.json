@@ -13,10 +13,13 @@
       "F-mxqi10yl.png"
     ],
     "events": [],
-    "status": "new",
-    "route": "untriaged",
-    "notes": "",
-    "tags": [],
+    "status": "fixed",
+    "route": "done",
+    "notes": "I believe there is already another similar-ish problem that some automatic testing caught\n[Pass 1 fixed]",
+    "tags": [
+      "duplicate"
+    ],
+    "priority": "normal",
     "annotations": []
   }
 ]

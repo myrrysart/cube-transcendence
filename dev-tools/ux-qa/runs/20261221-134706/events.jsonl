@@ -1,0 +1,12 @@
+{"ts":"2026-12-21T11:47:41.001Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T11:47:41.005Z","player":"alice","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-21T11:49:38.393Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T11:49:38.395Z","player":"alice","kind":"http_error","message":"POST 401 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"}
+{"ts":"2026-12-21T11:50:14.838Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 404 ()"}
+{"ts":"2026-12-21T11:50:14.839Z","player":"alice","kind":"http_error","message":"POST 404 https://localhost:8443/api/rooms/00000000-0000-4000-8000-000000000000/join {\"error\":\"not_found\"}"}
+{"ts":"2026-12-21T11:50:36.134Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=749199d5-9cc0-4bc3-9576-ae5e7899e851"}
+{"ts":"2026-12-21T11:50:49.445Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T11:50:49.449Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T11:50:49.449Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-21T11:50:49.449Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-21T11:50:50.228Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=749199d5-9cc0-4bc3-9576-ae5e7899e851"}

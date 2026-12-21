@@ -1,0 +1,32 @@
+{
+  "runId": "20261221-150946",
+  "startedAt": "2026-12-21T13:09:46.816Z",
+  "baseUrl": "https://localhost:8443",
+  "mission": "11-a11y-screen-reader-and-aria",
+  "accounts": [
+    {
+      "player": "alice",
+      "email": "qa-20261221-150946-alice@qa.local",
+      "password": "QaPass!20261221-150946",
+      "label": "QA Alice"
+    },
+    {
+      "player": "bob",
+      "email": "qa-20261221-150946-bob@qa.local",
+      "password": "QaPass!20261221-150946",
+      "label": "QA Bob"
+    },
+    {
+      "player": "charlie",
+      "email": "qa-20261221-150946-charlie@qa.local",
+      "password": "QaPass!20261221-150946",
+      "label": "QA Charlie"
+    },
+    {
+      "player": "dave",
+      "email": "qa-20261221-150946-dave@qa.local",
+      "password": "QaPass!20261221-150946",
+      "label": "QA Dave"
+    }
+  ]
+}

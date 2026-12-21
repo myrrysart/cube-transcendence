@@ -1,6 +1,6 @@
 # Project Transcendence — Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=7 -->
+<!-- DOC_META: status=review version=8 -->
 <!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, protocols, deployment, or directory ownership. -->
 
 ## 1. Project vision
@@ -22,10 +22,11 @@ curvilinear-fisheye projection, assigns every projected edge a persisted role,
 and saves an editable source draft beside the authoritative `Challenge` JSON
 later stored by the backend. It is not a player-facing drawing mode.
 
-- **Solo practice** is the smallest complete learning loop.
-- **Multiplayer** supports rooms of 1–4 simultaneous players. Every player
+- **Multiplayer** is the sole end-user product interface and supports rooms of 1–4 simultaneous players. Every player
   receives the same prompt and server-controlled timer, but draws on a private
   canvas. The server calculates and publishes the ranked result.
+- **Solo practice**, **Creator studio**, and the **Protocol inspector** are internal
+  developer/authoring tools excluded from end-user navigation.
 - The game has clear rules, a time limit, and a win/loss/tie result. It is not
   a general drawing application or a shared-canvas collaboration tool.
 

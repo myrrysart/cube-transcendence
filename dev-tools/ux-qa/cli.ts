@@ -129,6 +129,15 @@ Usage:
   ./qa start [--mission <name>]
   ./qa [--as alice|bob|charlie|dave] goto [url]
   ./qa [--as alice] snapshot
+  ./qa [--as alice] aria-snapshot
+  ./qa [--as alice] a11y-audit
+  ./qa [--as alice] axe-audit
+  ./qa audit [--lighthouse] [--themes gta,default,dark] [--viewports desktop,iphone-14] [--save-run]
+  ./qa [--as alice] vision <none|deuteranopia|protanopia|tritanopia|achromatopsia|blurredVision|reducedContrast>
+  ./qa [--as alice] media [--reduced-motion reduce|no-preference] [--forced-colors active|none] [--contrast more|no-preference]
+  ./qa [--as alice] device <desktop|iphone-14|iphone-se|small-android|iphone-landscape|iphone-keyboard>
+  ./qa [--as alice] touch-draw [cube-rough|scribble|dot|vertical-drag]
+  ./qa [--as alice] mobile-audit
   ./qa [--as alice] click <e1|selector>
   ./qa [--as alice] fill <e1|selector> <value>
   ./qa [--as alice] select <e1|selector> <value>
@@ -397,6 +406,18 @@ SELECT COUNT(*) AS remaining_qa_users FROM "User" WHERE email LIKE 'qa-%@qa.loca
     return;
   }
 
+  if (cmd === 'audit') {
+    const child = spawn(process.execPath, [path.join(QA_ROOT, 'audit.ts'), ...process.argv.slice(3)], {
+      stdio: 'inherit',
+      env: process.env,
+    });
+    await new Promise<void>((resolve, reject) => {
+      child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`audit exited with ${code}`))));
+      child.on('error', reject);
+    });
+    return;
+  }
+
   // Browser player actions
   const payload: Record<string, unknown> = { player, cmd };
   if (cmd === 'goto') payload.url = positional[1];
@@ -422,6 +443,16 @@ SELECT COUNT(*) AS remaining_qa_users FROM "User" WHERE email LIKE 'qa-%@qa.loca
     payload.file = positional[2];
   } else if (cmd === 'screenshot') payload.label = positional[1] ?? 'view';
   else if (cmd === 'logs') payload.limit = Number(positional[1] ?? 30);
+  else if (cmd === 'vision') payload.type = positional[1] ?? 'none';
+  else if (cmd === 'media') {
+    if (typeof flags['reduced-motion'] === 'string') payload.reducedMotion = flags['reduced-motion'];
+    if (typeof flags['forced-colors'] === 'string') payload.forcedColors = flags['forced-colors'];
+    if (typeof flags.contrast === 'string') payload.contrast = flags.contrast;
+  } else if (cmd === 'device') {
+    payload.preset = positional[1] ?? 'iphone-14';
+  } else if (cmd === 'touch-draw') {
+    payload.strokes = positional[1] ?? 'cube-rough';
+  }
 
   const out = await postDaemon('/action', payload);
   console.log(JSON.stringify(out, null, 2));

@@ -7,7 +7,7 @@ export function LegalPage({ page }: { readonly page: 'privacy' | 'terms' }) {
   const content = page === 'privacy' ? privacy : terms
   const blocks = content.replace(/<!--[\s\S]*?-->/g, '').trim().split(/\n\s*\n/)
 
-  return <main className="legal-page">
+  return <main id="main-content" className="legal-page">
     <a href="/">← {t("backToGame")}</a>
     <article aria-label={page === "privacy" ? t("privacyPolicy") : t("termsOfService")}>
       {blocks.map((block, index) => {

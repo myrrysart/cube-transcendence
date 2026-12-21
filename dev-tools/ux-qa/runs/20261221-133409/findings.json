@@ -1,0 +1,169 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-21T11:38:11.391Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Finnish heading 'Huonekeskustelu' overflows outside Room chat card right border in round and results views",
+    "reportedSeverity": "medium",
+    "steps": "1. Switch language to Suomi (fi) in desktop viewport (1280x840). 2. Start a multiplayer round and view the round canvas and results screens.",
+    "expected": "The 'Huonekeskustelu' heading fits cleanly within the Room chat card padding and border.",
+    "actual": "In the narrower sidebar layout used during the active round and results screens, the long compound word 'Huonekeskustelu' extends past the card padding and its final letter 'u' crosses outside the right border of the Room chat card.",
+    "screenshots": [
+      "005-alice-fi-round-timer.png",
+      "008-alice-fi-results.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:34:52.622Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:34:52.625Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:35:22.221Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=a15e3cd3-bd52-400b-9b5d-eb42861068d8"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "005-alice-fi-round-timer.png",
+        "kind": "box",
+        "x": 0.718,
+        "y": 0.173,
+        "color": "#ff3b8d",
+        "w": 0.227,
+        "h": 0.026,
+        "label": "Huonekeskustelu +21px past border"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "008-alice-fi-results.png",
+        "kind": "box",
+        "x": 0.718,
+        "y": 0.158,
+        "color": "#ff3b8d",
+        "w": 0.227,
+        "h": 0.023,
+        "label": "Huonekeskustelu +21px past border"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "RoomChat.tsx:34 renders <h2 id='chat-heading'>{t('roomChat')}</h2> ('Huonekeskustelu' in fi, LanguageContext.tsx:540) using global h2 { font-size: 28px } (index.css:8) with wide geometric Orbitron + letter-spacing .025em (theme/themes.css:23,82-87,313-319), giving ~273px non-breaking text width. In active-round and results views (Multiplayer.tsx:639), .multiplayer-game-content (index.css:1444) uses grid-template-columns: minmax(0, 1fr) minmax(280px, 0.34fr), clamping the sidebar to 280px at 1280px viewport (230px inner width after .card padding: 24px and 1px borders). With overflow: visible on .multiplayer-game-sidebar > .room-chat (index.css:1888-1894) and no heading size/wrap override, 'Huonekeskustelu' overflows 46px past inner padding and 21px past the right card border (seen in 005, 006, 007, 008). Lobby view (002) is 353px wide at 1280px so it barely fits (27px clearance), but .multiplayer-dashboard (index.css:540, minmax(280px, 0.9fr)) hits the same overflow on narrower desktop widths (~851px-1060px).",
+      "files": [
+        "srcs/frontend/src/RoomChat.tsx:34",
+        "srcs/frontend/src/index.css:8-9",
+        "srcs/frontend/src/index.css:540",
+        "srcs/frontend/src/index.css:1444",
+        "srcs/frontend/src/index.css:1888-1894",
+        "srcs/frontend/src/theme/themes.css:23",
+        "srcs/frontend/src/theme/themes.css:313-319",
+        "srcs/frontend/src/language/LanguageContext.tsx:540"
+      ],
+      "contractRef": "srcs/md/room-chat.md",
+      "suggestedFix": "Add a scoped CSS rule in srcs/frontend/src/index.css for .room-chat h2: font-size: clamp(18px, 1.5vw, 22px); line-height: 1.2; overflow-wrap: anywhere; matching the compact heading scale of .multiplayer-lobby-heading h1 (21px) and .multiplayer-game-placeholder h2 (19px). Keeps 'Huonekeskustelu' cleanly inside the 230px content box of a 280px sidebar across round, results, and narrow-desktop lobby views without changing grid proportions or adding new abstractions.",
+      "diagnosedAt": "2026-12-21T11:42:27.667Z"
+    }
+  },
+  {
+    "id": "F-002",
+    "createdAt": "2026-12-21T11:38:11.428Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Cube segment labels remain untranslated in English on Finnish results screen",
+    "reportedSeverity": "low",
+    "steps": "1. Switch language to Suomi (fi). 2. Complete a multiplayer round and inspect the Pelaajien tulokset breakdown.",
+    "expected": "All segment labels under each player's breakdown are translated into Finnish.",
+    "actual": "Segment labels render in English ('Bottom-Left', 'Middle-Left', 'Top-Left', 'Top-Center', 'Top-Right') while the rest of the results page is in Finnish.",
+    "screenshots": [
+      "008-alice-fi-results.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-21T11:34:52.622Z",
+        "player": "alice",
+        "kind": "console",
+        "message": "[error] Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "ts": "2026-12-21T11:34:52.625Z",
+        "player": "alice",
+        "kind": "http_error",
+        "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
+      },
+      {
+        "ts": "2026-12-21T11:35:22.221Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=a15e3cd3-bd52-400b-9b5d-eb42861068d8"
+      }
+    ],
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "008-alice-fi-results.png",
+        "kind": "box",
+        "x": 0.107,
+        "y": 0.29,
+        "color": "#ff3b8d",
+        "w": 0.064,
+        "h": 0.076,
+        "label": "English edge labels (#1)"
+      },
+      {
+        "id": "A-02",
+        "screenshot": "008-alice-fi-results.png",
+        "kind": "box",
+        "x": 0.107,
+        "y": 0.424,
+        "color": "#ff3b8d",
+        "w": 0.064,
+        "h": 0.076,
+        "label": "English edge labels (#2)"
+      }
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "RoundBoard.tsx:25 builds edgeNames = finished ? screenEdgeLabels(finished.challenge) : {} and line 132 renders {edgeNames[target.edgeId] ?? t(edgeLabelKey(target.edgeId))}. However, screenEdgeLabels (edgeLabel.ts:16-40) hardcodes English 'Left'/'Right'/'Center' and 'Top'/'Bottom'/'Middle' and assigns a string for every edge in challenge.edges, making the localized t(edgeLabelKey(target.edgeId)) fallback unreachable dead code. Translated edge_* keys already exist for en, fi, and zh-CN in LanguageContext.tsx (lines 318-330, 636-648, 954-966), so this affects zh-CN results views too. Note coupled CSS risk: .result-coverage-row fixes the label column at 90px (index.css:1419) with white-space: nowrap; overflow: visible (index.css:1896-1901).",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:25",
+        "srcs/frontend/src/RoundBoard.tsx:132",
+        "srcs/frontend/src/edgeLabel.ts:16-40",
+        "srcs/frontend/src/language/LanguageContext.tsx:318-330",
+        "srcs/frontend/src/language/LanguageContext.tsx:636-648",
+        "srcs/frontend/src/language/LanguageContext.tsx:954-966",
+        "srcs/frontend/src/index.css:1419",
+        "srcs/frontend/src/index.css:1896-1901"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "Subtractive fix (preferred): remove screenEdgeLabels from edgeLabel.ts (only imported by RoundBoard.tsx) and render {t(edgeLabelKey(target.edgeId))} directly, reusing the existing translated edge_* keys for en/fi/zh-CN. If 2D screen-relative labels are intentionally required instead of 3D edge names, replace the hardcoded English strings in screenEdgeLabels with LanguageContext keys and widen .result-coverage-row's 90px column (index.css:1419) to minmax(90px, auto) to prevent bar collision.",
+      "diagnosedAt": "2026-12-21T11:42:27.774Z"
+    },
+    "priority": "normal"
+  }
+]

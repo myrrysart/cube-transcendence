@@ -26,20 +26,11 @@
         "message": "GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "ux_friction",
-      "severity": "low",
-      "rootCause": "The bio textarea sets maxLength={280} (PlayerProfile.tsx:136). HTML maxLength silently truncates pasted text at 280 characters; the label only says 'Bio (optional, 280 characters)' and there is no live counter or over-limit warning, so the user cannot see that input was cut before Save profile succeeds.",
-      "files": [
-        "srcs/frontend/src/PlayerProfile.tsx:136",
-        "srcs/frontend/src/language/LanguageContext.tsx:264"
-      ],
-      "contractRef": "srcs/md/player-profiles.md",
-      "suggestedFix": "Show a live character counter (bio.length/280) next to the bio field and/or a concise validation hint when input would exceed 280 characters so truncation is visible rather than silent.",
-      "diagnosedAt": "2026-12-17T02:17:05.392Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -52,7 +43,19 @@
         "h": 0.066,
         "label": "Silent truncation at 280 chars; no counter"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "The bio textarea sets maxLength={280} (PlayerProfile.tsx:136). HTML maxLength silently truncates pasted text at 280 characters; the label only says 'Bio (optional, 280 characters)' and there is no live counter or over-limit warning, so the user cannot see that input was cut before Save profile succeeds.",
+      "files": [
+        "srcs/frontend/src/PlayerProfile.tsx:136",
+        "srcs/frontend/src/language/LanguageContext.tsx:264"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "Show a live character counter (bio.length/280) next to the bio field and/or a concise validation hint when input would exceed 280 characters so truncation is visible rather than silent.",
+      "diagnosedAt": "2026-12-17T02:17:05.392Z"
+    }
   },
   {
     "id": "F-002",
@@ -87,22 +90,11 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "bug",
-      "severity": "low",
-      "rootCause": "PlayerProfile sets message to 'Friend request sent...' when the request POST succeeds (PlayerProfile.tsx around lines 72-80). Its 15s polling load(false) updates profile/friends but never clears message or requestSent when profile.isFriend becomes true; after the recipient accepts, the stale status remains above the new 'Remove friend' button. Note the profile contract still describes idempotent immediate adds while backend/frontend implement request/accept.",
-      "files": [
-        "srcs/frontend/src/PlayerProfile.tsx:22",
-        "srcs/frontend/src/PlayerProfile.tsx:43",
-        "srcs/frontend/src/PlayerProfile.tsx:72",
-        "srcs/frontend/src/language/LanguageContext.tsx:270"
-      ],
-      "contractRef": "srcs/md/player-profiles.md",
-      "suggestedFix": "Clear message (and requestSent) when the polled profile's isFriend changes to true, or derive the status from current profile state instead of keeping a one-shot message string. Reconcile the request/accept wording with player-profiles.md.",
-      "diagnosedAt": "2026-12-17T02:17:05.408Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -126,7 +118,21 @@
         "h": 0.044,
         "label": "Already friends"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "PlayerProfile sets message to 'Friend request sent...' when the request POST succeeds (PlayerProfile.tsx around lines 72-80). Its 15s polling load(false) updates profile/friends but never clears message or requestSent when profile.isFriend becomes true; after the recipient accepts, the stale status remains above the new 'Remove friend' button. Note the profile contract still describes idempotent immediate adds while backend/frontend implement request/accept.",
+      "files": [
+        "srcs/frontend/src/PlayerProfile.tsx:22",
+        "srcs/frontend/src/PlayerProfile.tsx:43",
+        "srcs/frontend/src/PlayerProfile.tsx:72",
+        "srcs/frontend/src/language/LanguageContext.tsx:270"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "Clear message (and requestSent) when the polled profile's isFriend changes to true, or derive the status from current profile state instead of keeping a one-shot message string. Reconcile the request/accept wording with player-profiles.md.",
+      "diagnosedAt": "2026-12-17T02:17:05.408Z"
+    }
   },
   {
     "id": "F-003",
@@ -263,21 +269,16 @@
         "message": "CLOSE wss://localhost:8443/api/events?roomId=d866b0aa-5d44-488e-866c-9f4d3aa77548"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "bug",
-      "severity": "medium",
-      "rootCause": "ModeNavigation.tsx defines the modes array with Home, Practice, Creator and Protocol (lines 47-53) but never renders it in the component's JSX; App.tsx still keeps screen state and routes for practice/creator/protocol, so those views are unreachable from the logged-in UI.",
-      "files": [
-        "srcs/frontend/src/ModeNavigation.tsx:47",
-        "srcs/frontend/src/App.tsx:186",
-        "srcs/frontend/src/App.tsx:221"
-      ],
-      "contractRef": "srcs/md/project_overview.md",
-      "suggestedFix": "Render the existing modes array in ModeNavigation as accessible mode buttons/links with the active state (reusing the existing onNavigate prop) so Solo Practice, Creator and Protocol Inspector are reachable again.",
-      "diagnosedAt": "2026-12-17T02:17:05.423Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "This has been documented in another issue: The solo mode and studio (and the protocol checker) were dev tools only, not for userspace. The contract needs fixing.\n[Pass 2 fixed]",
+    "tags": [
+      "duplicate",
+      "kind-docs",
+      "contract-error",
+      "dev-tool-leak-to-userspace"
+    ],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -290,7 +291,20 @@
         "h": 0.055,
         "label": "No Solo/Creator/Protocol navigation"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "ModeNavigation.tsx defines the modes array with Home, Practice, Creator and Protocol (lines 47-53) but never renders it in the component's JSX; App.tsx still keeps screen state and routes for practice/creator/protocol, so those views are unreachable from the logged-in UI.",
+      "files": [
+        "srcs/frontend/src/ModeNavigation.tsx:47",
+        "srcs/frontend/src/App.tsx:186",
+        "srcs/frontend/src/App.tsx:221"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "Render the existing modes array in ModeNavigation as accessible mode buttons/links with the active state (reusing the existing onNavigate prop) so Solo Practice, Creator and Protocol Inspector are reachable again.",
+      "diagnosedAt": "2026-12-17T02:17:05.423Z"
+    }
   },
   {
     "id": "F-004",
@@ -457,20 +471,10 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=e999b4ff-135e-4a5c-ba23-75944e1451a4"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "false_positive",
-      "severity": "low",
-      "rootCause": "LegalFooter in main.tsx renders the Privacy Policy and Terms of Service anchors with target=\"_blank\" rel=\"noopener\" (lines 15-16). Clicking opens the legal page in a new browser tab while the original QA tab stays on the same URL; the snapshot check only observed the original tab, so navigation was not actually broken.",
-      "files": [
-        "srcs/frontend/src/main.tsx:15",
-        "srcs/frontend/src/main.tsx:16"
-      ],
-      "contractRef": "srcs/md/project_overview.md",
-      "suggestedFix": "No product fix required; QA should verify the popup tab. If same-tab navigation is preferred, remove target=\"_blank\" from the legal footer links.",
-      "diagnosedAt": "2026-12-17T02:17:05.439Z"
-    },
+    "status": "confirmed",
+    "route": "decided",
+    "notes": "[Pass 1 triaged: false positive]",
+    "tags": [],
     "annotations": [
       {
         "id": "A-01",
@@ -483,6 +487,20 @@
         "h": 0.035,
         "label": "Footer links open in new tab"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "false_positive",
+      "severity": "low",
+      "rootCause": "LegalFooter in main.tsx renders the Privacy Policy and Terms of Service anchors with target=\"_blank\" rel=\"noopener\" (lines 15-16). Clicking opens the legal page in a new browser tab while the original QA tab stays on the same URL; the snapshot check only observed the original tab, so navigation was not actually broken.",
+      "files": [
+        "srcs/frontend/src/main.tsx:15",
+        "srcs/frontend/src/main.tsx:16"
+      ],
+      "contractRef": "srcs/md/project_overview.md",
+      "suggestedFix": "No product fix required; QA should verify the popup tab. If same-tab navigation is preferred, remove target=\"_blank\" from the legal footer links.",
+      "diagnosedAt": "2026-12-17T02:17:05.439Z"
+    },
+    "priority": "normal",
+    "resolutionOutcome": "won_t_fix"
   }
 ]

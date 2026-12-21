@@ -33,21 +33,11 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=dc9253d2-78ef-4148-9362-4400fac896e0"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "ux_friction",
-      "severity": "low",
-      "rootCause": "RoundBoard.tsx renders target.edgeId verbatim from EnginePlayerResult.feedback.targets. The game engine compiler (srcs/core/game-engine/index.ts:21) and seeded challenge (srcs/backend/src/seed.ts:12,26) use fixed internal coordinate IDs (x:0:0, x:0:1, etc.) for stable authoring references, so those internal keys leak directly into the player-facing results breakdown.",
-      "files": [
-        "srcs/frontend/src/RoundBoard.tsx:125-133",
-        "srcs/backend/src/seed.ts:12-26",
-        "srcs/core/game-engine/index.ts:21"
-      ],
-      "contractRef": "srcs/md/game-engine-api.md",
-      "suggestedFix": "Format target labels in RoundBoard.tsx (e.g. 'Target 1', 'Target 2' or human-readable axis labels) while keeping target.edgeId as the React key and preserving the engine's fixed edgeId contract.",
-      "diagnosedAt": "2026-12-16T14:41:39.821Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -60,7 +50,20 @@
         "color": "#fbbf24",
         "label": "Raw internal edge IDs"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "ux_friction",
+      "severity": "low",
+      "rootCause": "RoundBoard.tsx renders target.edgeId verbatim from EnginePlayerResult.feedback.targets. The game engine compiler (srcs/core/game-engine/index.ts:21) and seeded challenge (srcs/backend/src/seed.ts:12,26) use fixed internal coordinate IDs (x:0:0, x:0:1, etc.) for stable authoring references, so those internal keys leak directly into the player-facing results breakdown.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:125-133",
+        "srcs/backend/src/seed.ts:12-26",
+        "srcs/core/game-engine/index.ts:21"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "Format target labels in RoundBoard.tsx (e.g. 'Target 1', 'Target 2' or human-readable axis labels) while keeping target.edgeId as the React key and preserving the engine's fixed edgeId contract.",
+      "diagnosedAt": "2026-12-16T14:41:39.821Z"
+    }
   },
   {
     "id": "F-002",
@@ -95,21 +98,11 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=dc9253d2-78ef-4148-9362-4400fac896e0"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "bug",
-      "severity": "medium",
-      "rootCause": "Bot bob genuinely submitted zero strokes (strokes: []). The two solid cyan-blue segments in Combined comparison are actually the challenge's target edges (x:0:0, x:0:1). RoundBoard.tsx:149 strokes edge.role === 'target' in solid #38bdf8 — the exact same hex color used for rank #2's player palette slot (RoundBoard.tsx:108,151,179) — while applying strokeDasharray only to edge.role === 'hidden' (#94a3b8), contradicting line 146 ('Dashed lines show the correct target') and making target edges indistinguishable from Player #2's strokes.",
-      "files": [
-        "srcs/frontend/src/RoundBoard.tsx:108",
-        "srcs/frontend/src/RoundBoard.tsx:146-152",
-        "srcs/frontend/src/RoundBoard.tsx:176-182"
-      ],
-      "contractRef": "srcs/md/project_overview.md,srcs/md/game-engine-api.md",
-      "suggestedFix": "In RoundBoard.tsx:146-182, render edge.role === 'target' as dashed lines in a guide color not present in the 4-player palette (e.g. dashed #17775c or #0f172a) matching the 'Dashed lines show the correct target' caption, visually separate hidden edges (faint dotted or omitted), and add reference/target swatches to .results-legend.",
-      "diagnosedAt": "2026-12-16T14:41:40.089Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -133,7 +126,20 @@
         "color": "#38bdf8",
         "label": "Solid cyan, not dashed"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "Bot bob genuinely submitted zero strokes (strokes: []). The two solid cyan-blue segments in Combined comparison are actually the challenge's target edges (x:0:0, x:0:1). RoundBoard.tsx:149 strokes edge.role === 'target' in solid #38bdf8 — the exact same hex color used for rank #2's player palette slot (RoundBoard.tsx:108,151,179) — while applying strokeDasharray only to edge.role === 'hidden' (#94a3b8), contradicting line 146 ('Dashed lines show the correct target') and making target edges indistinguishable from Player #2's strokes.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:108",
+        "srcs/frontend/src/RoundBoard.tsx:146-152",
+        "srcs/frontend/src/RoundBoard.tsx:176-182"
+      ],
+      "contractRef": "srcs/md/project_overview.md,srcs/md/game-engine-api.md",
+      "suggestedFix": "In RoundBoard.tsx:146-182, render edge.role === 'target' as dashed lines in a guide color not present in the 4-player palette (e.g. dashed #17775c or #0f172a) matching the 'Dashed lines show the correct target' caption, visually separate hidden edges (faint dotted or omitted), and add reference/target swatches to .results-legend.",
+      "diagnosedAt": "2026-12-16T14:41:40.089Z"
+    }
   },
   {
     "id": "F-003",
@@ -168,21 +174,11 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=dc9253d2-78ef-4148-9362-4400fac896e0"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "bug",
-      "severity": "low",
-      "rootCause": "srcs/backend/src/rounds.ts:74 unconditionally computes timedOut: !p.submission without checking whether the round actually closed by timer expiration (endsAt !== null) versus early closure via closeRule === 'first_submission' (including infinite rounds where endsAt === null), conflicting with game-engine-api.md's rule that timed_out derives from the server clock and challenge rules. RoundBoard.tsx:123 then renders literal 'Timed out' whenever participant.timedOut is true. Note: srcs/backend/test/multiplayer.integration.ts:165 currently asserts timedOut === true for non-submitters in an infinite first_submission round.",
-      "files": [
-        "srcs/backend/src/rounds.ts:74",
-        "srcs/frontend/src/RoundBoard.tsx:123",
-        "srcs/backend/test/multiplayer.integration.ts:165"
-      ],
-      "contractRef": "srcs/md/game-engine-api.md",
-      "suggestedFix": "Subtractive UI fix: in RoundBoard.tsx:123, display 'Did not submit' when prompt.endsAt === null || prompt.closeRule === 'first_submission' and 'Timed out' only when a timed round expires. Deeper semantic fix: in rounds.ts:74, set timedOut true only when !p.submission && round.endsAt !== null && (round.closedAt === null || round.closedAt >= round.endsAt), or expose submitted vs timedOut and update multiplayer.integration.ts:165 and RoundBoard.tsx:123.",
-      "diagnosedAt": "2026-12-16T14:41:40.365Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -195,7 +191,20 @@
         "color": "#ff3b8d",
         "label": "Timed out in Infinite mode"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "low",
+      "rootCause": "srcs/backend/src/rounds.ts:74 unconditionally computes timedOut: !p.submission without checking whether the round actually closed by timer expiration (endsAt !== null) versus early closure via closeRule === 'first_submission' (including infinite rounds where endsAt === null), conflicting with game-engine-api.md's rule that timed_out derives from the server clock and challenge rules. RoundBoard.tsx:123 then renders literal 'Timed out' whenever participant.timedOut is true. Note: srcs/backend/test/multiplayer.integration.ts:165 currently asserts timedOut === true for non-submitters in an infinite first_submission round.",
+      "files": [
+        "srcs/backend/src/rounds.ts:74",
+        "srcs/frontend/src/RoundBoard.tsx:123",
+        "srcs/backend/test/multiplayer.integration.ts:165"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "Subtractive UI fix: in RoundBoard.tsx:123, display 'Did not submit' when prompt.endsAt === null || prompt.closeRule === 'first_submission' and 'Timed out' only when a timed round expires. Deeper semantic fix: in rounds.ts:74, set timedOut true only when !p.submission && round.endsAt !== null && (round.closedAt === null || round.closedAt >= round.endsAt), or expose submitted vs timedOut and update multiplayer.integration.ts:165 and RoundBoard.tsx:123.",
+      "diagnosedAt": "2026-12-16T14:41:40.365Z"
+    }
   },
   {
     "id": "F-004",
@@ -228,8 +237,10 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=dc9253d2-78ef-4148-9362-4400fac896e0"
       }
     ],
-    "status": "new",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [],
     "diagnosis": {
       "classification": "false_positive",
       "severity": "low",
@@ -243,6 +254,7 @@
       "contractRef": "srcs/md/player-profiles.md,srcs/md/backend-contribution.md",
       "suggestedFix": "No code change needed; keep GET /api/profile returning 401 when unauthenticated to preserve contract compliance and avoid adding speculative endpoints. In QA runs, treat expected initial unauthenticated 401 session-restore probes as benign.",
       "diagnosedAt": "2026-12-16T14:41:40.656Z"
-    }
+    },
+    "priority": "normal"
   }
 ]

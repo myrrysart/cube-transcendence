@@ -1,6 +1,6 @@
 # Player profiles and friends
 
-<!-- DOC_META: status=review version=2 -->
+<!-- DOC_META: status=review version=3 -->
 <!-- DOC_SYNC: Review after profile, avatar, friendship, session-presence or player navigation changes. -->
 
 This increment targets the subject's two-point standard user-management module:
@@ -26,11 +26,11 @@ into PostgreSQL, avoiding another file-storage service or volume. A bundled SVG
 is the default avatar. Avatar removal restores the default. Client validation
 assists the user; server validation is authoritative at the HTTP boundary.
 
-Friend rows are directed user→friend pairs with a composite primary key and
-foreign keys; self-friending is forbidden. Adding is idempotent and does not
-require a request/accept workflow. Each user manages only their own list. There
-is no email lookup or public user directory: open profiles from room members,
-friends or a shared player ID.
+Friendships use a mutual friend-request workflow: sending a request notifies
+the recipient, who can accept or decline it in Notifications. Accepting creates
+a mutual friendship; self-friending is forbidden, and either player can remove
+the friendship at any time. There is no email lookup or public user directory:
+open profiles from room members, friends or a shared player ID.
 
 ## Presence and UI
 
@@ -46,8 +46,9 @@ Profile pages are reachable through My profile, room member links, friends, and
 an enter-player-ID field. Editing or viewing a profile keeps the multiplayer room
 connection mounted and hides its board, preserving unsubmitted strokes. Return
 to the game to continue. Backend practice is removed from the product UI; its
-HTTP test routes remain opt-in for automated developer tests. Creator/solo and
-the protocol inspector are unchanged.
+HTTP test routes remain opt-in for automated developer tests. Creator studio,
+Solo practice, and the Protocol inspector are internal developer/authoring tools
+excluded from end-user navigation.
 
 ## Verification
 
@@ -63,8 +64,10 @@ idempotent friends, self/unknown IDs, multiple sessions, logout and presence exp
   /api/profile/avatar restores the bundled default.
 - GET /api/players/:id and GET /api/players/:id/avatar require a registered session
   and expose public profile/image data only.
-- GET /api/friends lists the caller's saved players; PUT/DELETE /api/friends/:id
-  idempotently adds/removes only the caller's directed relationship.
+- GET /api/friends lists the caller's mutual friends; POST /api/friends/:id/request
+  sends a friend request; GET /api/notifications returns pending requests and
+  room invites; POST /api/friend-requests/:id/accept and /decline resolve a
+  request; DELETE /api/friends/:id removes a friendship.
 - POST /api/profile/presence touches only the authenticated, unexpired session.
 
 ## Implementation verification — December 7, 2026

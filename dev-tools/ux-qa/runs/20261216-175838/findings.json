@@ -40,21 +40,13 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=40f4aa59-d495-44d7-b269-dce456f25b09"
       }
     ],
-    "status": "new",
-    "notes": "",
-    "diagnosis": {
-      "classification": "bug",
-      "severity": "medium",
-      "rootCause": "Three compounded defects in RoundBoard.tsx and its CSS cause the unreadable, ambiguous focus indicator: (1) RoundBoard.tsx:155-166 puts role='button' tabIndex={0} on SVG <g> elements inside <svg viewBox='0 0 1 1' role='img'> with no custom :focus-visible styling. Because 1 SVG user unit maps to ~438px and themes.css:5 sets color-scheme: dark while index.css:1366 hardcodes a light #f7faf8 canvas background, Chromium scales its dark-mode UA focus ring into an oversized circular #eeeeee/#b9b9b9 artifact (1.87:1 contrast against #f7faf8, failing WCAG 2.1 SC 1.4.11 >= 3:1) that looks nearly identical across players (only 236 pixels differ between Bot bob and QA Alice focus). (2) The <g> elements wire onMouseEnter/onMouseLeave to hoveredResultId but omit onFocus/onBlur and aria-pressed, so keyboard Tab focus never previews the focused player's strokes or highlights their .result-player-card. (3) Nesting interactive role='button' children inside <svg role='img'> also violates ARIA children-presentational semantics.",
-      "files": [
-        "srcs/frontend/src/RoundBoard.tsx:105-182",
-        "srcs/frontend/src/index.css:1350-1370",
-        "srcs/frontend/src/theme/themes.css:3-15"
-      ],
-      "contractRef": "srcs/md/project_overview.md, srcs/md/game-engine-api.md, srcs/md/backend-contribution.md",
-      "suggestedFix": "Subtractive fix: move keyboard focus and toggle control out of SVG <g> onto native HTML buttons. Convert each .result-player-card (RoundBoard.tsx:111-117) or .results-legend item (lines 176-182) into a native <button type='button' aria-pressed={selectedResultId === result.participantId}> wired to onClick, onFocus={() => setHoveredResultId(result.participantId)}, and onBlur={() => setHoveredResultId(null)}, with a high-contrast theme focus ring (:focus-visible { outline: 2px solid var(--secondary); outline-offset: 3px; } matching themes.css:814-817). Remove role='button', tabIndex={0}, and onKeyDown from the SVG <g> elements so the SVG stays a clean role='img' graphic without viewBox-distorted UA focus rings.",
-      "diagnosedAt": "2026-12-16T16:10:25.308Z"
-    },
+    "status": "fixed",
+    "route": "done",
+    "notes": "[Pass 1 fixed]",
+    "tags": [
+      "kind-fix"
+    ],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -78,7 +70,20 @@
         "h": 0.092,
         "label": "No onFocus preview: QA Alice focused on SVG, card & drawing unchanged"
       }
-    ]
+    ],
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "medium",
+      "rootCause": "Three compounded defects in RoundBoard.tsx and its CSS cause the unreadable, ambiguous focus indicator: (1) RoundBoard.tsx:155-166 puts role='button' tabIndex={0} on SVG <g> elements inside <svg viewBox='0 0 1 1' role='img'> with no custom :focus-visible styling. Because 1 SVG user unit maps to ~438px and themes.css:5 sets color-scheme: dark while index.css:1366 hardcodes a light #f7faf8 canvas background, Chromium scales its dark-mode UA focus ring into an oversized circular #eeeeee/#b9b9b9 artifact (1.87:1 contrast against #f7faf8, failing WCAG 2.1 SC 1.4.11 >= 3:1) that looks nearly identical across players (only 236 pixels differ between Bot bob and QA Alice focus). (2) The <g> elements wire onMouseEnter/onMouseLeave to hoveredResultId but omit onFocus/onBlur and aria-pressed, so keyboard Tab focus never previews the focused player's strokes or highlights their .result-player-card. (3) Nesting interactive role='button' children inside <svg role='img'> also violates ARIA children-presentational semantics.",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:105-182",
+        "srcs/frontend/src/index.css:1350-1370",
+        "srcs/frontend/src/theme/themes.css:3-15"
+      ],
+      "contractRef": "srcs/md/project_overview.md, srcs/md/game-engine-api.md, srcs/md/backend-contribution.md",
+      "suggestedFix": "Subtractive fix: move keyboard focus and toggle control out of SVG <g> onto native HTML buttons. Convert each .result-player-card (RoundBoard.tsx:111-117) or .results-legend item (lines 176-182) into a native <button type='button' aria-pressed={selectedResultId === result.participantId}> wired to onClick, onFocus={() => setHoveredResultId(result.participantId)}, and onBlur={() => setHoveredResultId(null)}, with a high-contrast theme focus ring (:focus-visible { outline: 2px solid var(--secondary); outline-offset: 3px; } matching themes.css:814-817). Remove role='button', tabIndex={0}, and onKeyDown from the SVG <g> elements so the SVG stays a clean role='img' graphic without viewBox-distorted UA focus rings.",
+      "diagnosedAt": "2026-12-16T16:10:25.308Z"
+    }
   },
   {
     "id": "F-002",
@@ -125,8 +130,26 @@
         "message": "OPEN wss://localhost:8443/api/events?roomId=40f4aa59-d495-44d7-b269-dce456f25b09"
       }
     ],
-    "status": "new",
-    "notes": "",
+    "status": "fixed",
+    "route": "done",
+    "notes": "Simple 404 page with a circle with question mark in it, as a funny gag for \"this is a cube challenge page, why is there a ball here?\"\n[Pass 1 fixed]",
+    "tags": [
+      "kind-fix",
+      "kind-feat"
+    ],
+    "annotations": [
+      {
+        "id": "A-01",
+        "screenshot": "009-alice-unknown-route.png",
+        "kind": "box",
+        "x": 0.075,
+        "y": 0.09,
+        "color": "#ff3b8d",
+        "w": 0.85,
+        "h": 0.155,
+        "label": "Unknown route /does-not-exist-404 silently renders Results view (no 404)"
+      }
+    ],
     "diagnosis": {
       "classification": "ux_friction",
       "severity": "low",
@@ -141,18 +164,6 @@
       "suggestedFix": "Subtractive fix without adding a router library: in srcs/frontend/src/main.tsx:9-16, render <App /> only when path === '/' (or '/index.html'), <LegalPage /> for '/privacy' and '/terms', and a minimal inline 404 <main className='legal-page'> page with <a href='/'>← Back to the game</a> for any other pathname so unknown routes do not mount <App /> or open WebSockets. Optionally narrow setup/Caddyfile:18-22 so unknown non-file routes serve /index.html with HTTP status 404.",
       "diagnosedAt": "2026-12-16T16:10:25.579Z"
     },
-    "annotations": [
-      {
-        "id": "A-01",
-        "screenshot": "009-alice-unknown-route.png",
-        "kind": "box",
-        "x": 0.075,
-        "y": 0.09,
-        "color": "#ff3b8d",
-        "w": 0.85,
-        "h": 0.155,
-        "label": "Unknown route /does-not-exist-404 silently renders Results view (no 404)"
-      }
-    ]
+    "priority": "normal"
   }
 ]

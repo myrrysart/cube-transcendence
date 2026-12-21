@@ -1,0 +1,22 @@
+{"ts":"2026-12-21T11:26:22.244Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T11:26:22.292Z","player":"alice","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-21T11:27:39.228Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"}
+{"ts":"2026-12-21T11:27:52.338Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T11:27:52.340Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-21T11:27:52.340Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/profile {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-21T11:27:52.364Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-21T11:27:52.869Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"}
+{"ts":"2026-12-21T11:29:10.130Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"}
+{"ts":"2026-12-21T11:29:57.958Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-21T11:29:58.353Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-21T11:30:00.950Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-21T11:30:03.950Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-21T11:30:06.950Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-21T11:30:20.631Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"}
+{"ts":"2026-12-21T11:30:38.087Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 404 ()"}
+{"ts":"2026-12-21T11:30:38.088Z","player":"alice","kind":"http_error","message":"POST 404 https://localhost:8443/api/rooms/00000000-0000-0000-0000-000000000000/join {\"error\":\"not_found\"}"}
+{"ts":"2026-12-21T11:31:08.338Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=4011bdf8-6c11-4309-8459-fae7423b1f3f"}
+{"ts":"2026-12-21T11:31:08.442Z","player":"bob","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=758c5665-98d3-4752-9b99-bf11d44a4ecd"}
+{"ts":"2026-12-21T11:31:28.055Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=4011bdf8-6c11-4309-8459-fae7423b1f3f"}
+{"ts":"2026-12-21T11:33:00.177Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=4011bdf8-6c11-4309-8459-fae7423b1f3f"}
+{"ts":"2026-12-21T11:33:10.347Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=4011bdf8-6c11-4309-8459-fae7423b1f3f"}

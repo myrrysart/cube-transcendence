@@ -11,5 +11,21 @@ export async function api<T>(path: string, method = 'GET', body?: unknown, signa
       return { ok: false as const, error: message, status: response.status };
     }
     return { ok: true as const, data: await response.json() as T };
-  }).catch(() => ({ ok: false as const, error: 'Cannot reach the server. Check your connection and try again.', status: 0 }));
+  }).catch(() => ({ ok: false as const, error: 'network_offline', status: 0 }));
+}
+
+const ERROR_KEYS: Readonly<Record<string, string>> = {
+  not_found: 'errorNotFound',
+  full: 'errorFull',
+  closed: 'errorClosed',
+  duplicate: 'errorDuplicate',
+  not_ready: 'errorNotReady',
+  not_host: 'errorNotHost',
+  challenge_unavailable: 'errorChallengeUnavailable',
+  network_offline: 'errorNetworkOffline',
+};
+
+export function localizeApiError(error: string, t: (key: string) => string): string {
+  const key = ERROR_KEYS[error];
+  return key ? t(key) : error;
 }

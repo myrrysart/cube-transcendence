@@ -1,6 +1,6 @@
 # Terms of Service
 
-<!-- DOC_META: status=review version=4 -->
+<!-- DOC_META: status=review version=5 -->
 <!-- DOC_SYNC: Review after changes to gameplay, account handling, hosting or moderation capabilities. -->
 <!-- HUMAN_CHECK: TERMS_EFFECTIVE_DATE — verify this local-demo terms date before evaluation. -->
 Effective date: 7 December 2026.
@@ -16,8 +16,9 @@ Use an account you control, keep its password private and sign out on shared
 computers. Do not impersonate others, harass players, submit unlawful material,
 attack the service, bypass access controls or interfere with other players.
 Follow the school's network and acceptable-use rules. Display names, bios and avatars are visible to signed-in registered players who
-know your player ID. Add/remove friends through your personal list; adding someone
-does not create a mutual friendship or require their acceptance. Online status is
+know your player ID. Send friend requests to connect with other players; a
+mutual friendship is created only after the recipient accepts your request in
+Notifications, and either player can remove the friendship at any time. Online status is
 approximate. Avatar uploads must be non-animated PNG, JPEG or WebP of at most
 256 KiB and four million pixels. Do not upload sensitive
 personal information or use a password you use elsewhere.
@@ -54,7 +55,6 @@ and to resize/re-encode avatars to operate the service. You permit the project t
 evaluate and display those drawings to the round's participants as needed to run
 the game. Submitted drawings stay private while the round is active; final drawings,
 feedback, scores and rankings are published to authorized participants afterward.
-Browser-only creator/solo drawings are not uploaded by those tools.
 
 ## Availability and operator actions
 

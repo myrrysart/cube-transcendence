@@ -1,12 +1,13 @@
 # Game engine API boundary
 
-<!-- DOC_META: status=ready version=5 -->
+<!-- DOC_META: status=ready version=6 -->
 <!-- DOC_SYNC: Review after changes to game rules, challenge geometry, submission protocol, scoring, ranking, or result visibility. -->
 
 ## Purpose and ownership
 
 This document defines the boundary around the deterministic TypeScript game
-engine. Solo practice may call the dependency-free evaluator locally against a
+engine. Solo practice (an internal developer tool excluded from end-user
+navigation) may call the dependency-free evaluator locally against a
 saved compiled challenge; it has no room state, persistence, or authority over
 another player. For multiplayer, the NestJS backend validates client input,
 owns round state and timestamps, persists submissions, and calls the engine

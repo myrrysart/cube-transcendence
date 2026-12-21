@@ -1,0 +1,672 @@
+{
+  "runId": "audit-20261221T161108",
+  "baseUrl": "https://localhost:8443",
+  "auditedAt": "2026-12-21T16:11:49.925Z",
+  "securityChecks": {
+    "notFoundPageRenders": true,
+    "roundPromptLeaksCubeEdges": false
+  },
+  "summary": {
+    "screensAudited": 16,
+    "totalAxeViolationGroups": 0,
+    "overflowScreens": [],
+    "footerOverlapScreens": [],
+    "cvdStrokeCollisionScreens": []
+  },
+  "lighthouse": [
+    {
+      "url": "https://localhost:8443/",
+      "scores": {
+        "performance": 96,
+        "accessibility": 100,
+        "bestPractices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1665.347,
+        "lcpMs": 2732.268,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "failingAudits": [
+        {
+          "id": "largest-contentful-paint",
+          "title": "Largest Contentful Paint",
+          "score": 0.85
+        },
+        {
+          "id": "errors-in-console",
+          "title": "Browser errors were logged to the console",
+          "score": 0
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "title": "Elements with visible text labels do not have matching accessible names.",
+          "score": 0
+        },
+        {
+          "id": "unused-css-rules",
+          "title": "Reduce unused CSS",
+          "score": 0.5
+        },
+        {
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0
+        },
+        {
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "score": 0
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0
+        },
+        {
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "url": "https://localhost:8443/privacy",
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1660.897,
+        "lcpMs": 1660.897,
+        "cls": 0.021,
+        "tbtMs": 0
+      },
+      "failingAudits": [
+        {
+          "id": "unused-css-rules",
+          "title": "Reduce unused CSS",
+          "score": 0.5
+        },
+        {
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5
+        },
+        {
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "score": 0
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0
+        },
+        {
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "url": "https://localhost:8443/terms",
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1658.051,
+        "lcpMs": 1658.051,
+        "cls": 0.02,
+        "tbtMs": 0
+      },
+      "failingAudits": [
+        {
+          "id": "unused-css-rules",
+          "title": "Reduce unused CSS",
+          "score": 0.5
+        },
+        {
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5
+        },
+        {
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "score": 0
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0
+        },
+        {
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "screen": "cold:/",
+      "theme": "gta",
+      "viewport": "desktop",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 840
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [
+          "div.pointer-events-none.absolute [-160..288]",
+          "div.pointer-events-none.absolute [896..1408]"
+        ],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 8,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": null
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "cold:/privacy",
+      "theme": "default",
+      "viewport": "desktop",
+      "url": "https://localhost:8443/privacy",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 840
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 3,
+        "iosAutoZoomInputs": [],
+        "blocksZoom": false,
+        "canvasMetrics": null
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "cold:/terms",
+      "theme": "default",
+      "viewport": "desktop",
+      "url": "https://localhost:8443/terms",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 840
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 3,
+        "iosAutoZoomInputs": [],
+        "blocksZoom": false,
+        "canvasMetrics": null
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "cold:/does-not-exist-404",
+      "theme": "default",
+      "viewport": "desktop",
+      "url": "https://localhost:8443/does-not-exist-404",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 840
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 3,
+        "iosAutoZoomInputs": [],
+        "blocksZoom": false,
+        "canvasMetrics": null
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "lobby",
+      "theme": "gta",
+      "viewport": "desktop",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 840
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [
+          "div.multiplayer-game-glow.multiplayer-game-glow-two [-15..225]"
+        ],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 15,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": null
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "lobby",
+      "theme": "gta",
+      "viewport": "iphone-14",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [
+          "div.multiplayer-game-glow.multiplayer-game-glow-one [203..443]",
+          "div.multiplayer-game-glow.multiplayer-game-glow-two [-63..177]"
+        ],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 15,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": null
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "lobby",
+      "theme": "default",
+      "viewport": "desktop",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 840
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [
+          "div.multiplayer-game-glow.multiplayer-game-glow-two [-15..225]"
+        ],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 15,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": null
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "lobby",
+      "theme": "default",
+      "viewport": "iphone-14",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [
+          "div.multiplayer-game-glow.multiplayer-game-glow-one [203..443]",
+          "div.multiplayer-game-glow.multiplayer-game-glow-two [-63..177]"
+        ],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 15,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": null
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "round",
+      "theme": "gta",
+      "viewport": "desktop",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 840
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 6,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": {
+          "width": 736,
+          "height": 736,
+          "fitsInViewport": false,
+          "touchAction": "none"
+        }
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "round",
+      "theme": "gta",
+      "viewport": "iphone-14",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 6,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": {
+          "width": 292,
+          "height": 292,
+          "fitsInViewport": true,
+          "touchAction": "none"
+        }
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "round",
+      "theme": "default",
+      "viewport": "desktop",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 840
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 6,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": {
+          "width": 736,
+          "height": 736,
+          "fitsInViewport": false,
+          "touchAction": "none"
+        }
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "round",
+      "theme": "default",
+      "viewport": "iphone-14",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 6,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": {
+          "width": 292,
+          "height": 292,
+          "fitsInViewport": true,
+          "touchAction": "none"
+        }
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "results",
+      "theme": "gta",
+      "viewport": "desktop",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 840
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 8,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": {
+          "width": 440,
+          "height": 440,
+          "fitsInViewport": false,
+          "touchAction": "auto"
+        }
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "results",
+      "theme": "gta",
+      "viewport": "iphone-14",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 8,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": {
+          "width": 292,
+          "height": 292,
+          "fitsInViewport": false,
+          "touchAction": "auto"
+        }
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "results",
+      "theme": "default",
+      "viewport": "desktop",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 840
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 8,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": {
+          "width": 440,
+          "height": 440,
+          "fitsInViewport": false,
+          "touchAction": "auto"
+        }
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    },
+    {
+      "screen": "results",
+      "theme": "default",
+      "viewport": "iphone-14",
+      "url": "https://localhost:8443/",
+      "axeViolations": [],
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "horizontalOverflow": false,
+        "overflowElements": [],
+        "footerOverlaps": [],
+        "siblingOverlaps": [],
+        "clippedText": [],
+        "smallTargets24": [],
+        "smallTargets44": 8,
+        "iosAutoZoomInputs": [
+          "select.theme-selector(\"Choose theme\") (13px)"
+        ],
+        "blocksZoom": false,
+        "canvasMetrics": {
+          "width": 292,
+          "height": 292,
+          "fitsInViewport": false,
+          "touchAction": "auto"
+        }
+      },
+      "cvd": {
+        "lowContrastPairs": [],
+        "strokeCollisions": []
+      }
+    }
+  ]
+}

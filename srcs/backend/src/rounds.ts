@@ -81,7 +81,6 @@ export class Rounds {
       startsAt: round.startsAt.toISOString(),
       endsAt: round.endsAt ? round.endsAt.toISOString() : null,
       closeRule: round.closeRule,
-      cubeEdges: challenge.edges,
       referenceEdges: challenge.edges.filter(edge => edge.role === 'reference').map(({ points }) => ({ points })),
     };
   }

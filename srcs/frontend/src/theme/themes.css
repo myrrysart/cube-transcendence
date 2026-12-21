@@ -9,10 +9,10 @@
   --foreground: #f8efff;
   --muted: #a18aa9;
   --border: #49305e;
-  --primary: #ff2d95;
+  --primary: #c9186f;
   --primary-foreground: #ffffff;
   --secondary: #20ddf5;
-  --accent: #ff55ad;
+  --accent: #e02482;
   --page-background:
     radial-gradient(ellipse at 85% 0%, rgba(255, 45, 149, .10), transparent 38%),
     radial-gradient(ellipse at 5% 100%, rgba(32, 221, 245, .07), transparent 35%),
@@ -29,11 +29,11 @@
   --surface: #ffffff;
   --surface-raised: #e9edf5;
   --foreground: #172033;
-  --muted: #64748b;
+  --muted: #475569;
   --border: #d7deea;
   --primary: #2563eb;
   --primary-foreground: #ffffff;
-  --secondary: #0891b2;
+  --secondary: #0e6b85;
   --accent: #4f46e5;
   --page-background: var(--background);
   --selection: rgba(37, 99, 235, .2);
@@ -135,10 +135,15 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 28px;
-  background: rgba(16, 9, 31, .88);
-  border-bottom: 1px solid rgba(255, 45, 149, .28);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, .22);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .14);
   backdrop-filter: blur(16px);
+}
+
+[data-theme="gta"] .app-header {
+  border-bottom-color: rgba(255, 45, 149, .28);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .22);
 }
 
 .app-brand {
@@ -146,7 +151,7 @@ select {
   align-items: center;
   flex: 0 0 auto;
   gap: 11px;
-  color: #fff;
+  color: var(--foreground);
   text-decoration: none;
   font-family: var(--font-display);
   font-size: 15px;
@@ -290,19 +295,19 @@ select {
   --reference-color: var(--secondary);
   --player-color: var(--foreground);
   --success-color: #35d69a;
-  --error-color: #ff6b86;
+  --error-color: #ff8fa3;
   --control-background: var(--background);
   --control-border: color-mix(in srgb, var(--primary) 24%, var(--border));
 }
 
 :root[data-theme="default"] {
   --success-color: #16845b;
-  --error-color: #c2413b;
+  --error-color: #b91c1c;
 }
 
 :root[data-theme="dark"] {
   --success-color: #34d399;
-  --error-color: #fb7185;
+  --error-color: #ff8fa3;
 }
 
 :root[data-theme] body {
@@ -713,6 +718,10 @@ select {
   display: none;
 }
 
+.account-menu:not([open]) .account-menu-panel {
+  display: none;
+}
+
 .account-menu-panel {
   position: absolute;
   top: calc(100% + 10px);
@@ -753,7 +762,56 @@ select {
 }
 
 .account-menu-panel .account-signout {
-  color: #ff79a9;
+  color: #ff8fa3;
+}
+
+[data-theme="default"] .account-menu-panel .account-signout {
+  color: #be123c;
+}
+
+.app-header-actions > .language-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-header-actions > .language-selector .language-option {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.app-header-actions > .language-selector .language-option.is-active,
+.app-header-actions > .language-selector .language-option:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface-raised));
+}
+
+:root[data-theme="default"] .multiplayer-challenge-settings select,
+:root[data-theme="default"] .multiplayer-challenge-settings select option {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+:root[data-theme] .multiplayer-error-banner,
+:root[data-theme] .login-error {
+  border-color: var(--error-color);
+  background: color-mix(in srgb, var(--error-color) 12%, var(--surface));
+  color: var(--error-color);
+}
+
+:root[data-theme] .multiplayer-error-banner [role="alert"],
+:root[data-theme] .login-error[role="alert"] {
+  color: var(--error-color);
 }
 
 .account-menu-panel .language-selector {
@@ -857,10 +915,12 @@ select {
   outline-offset: 3px;
 }
 
-.multiplayer-game-view-header > span {
+.multiplayer-game-view-header > h1,
+.multiplayer-game-view-header > .multiplayer-game-title {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  margin: 0;
   color: var(--foreground);
   font-family: var(--font-display);
   font-size: 12px;
@@ -870,13 +930,26 @@ select {
   text-transform: uppercase;
 }
 
-.multiplayer-game-view-header > span::before {
+.multiplayer-game-view-header > h1::before,
+.multiplayer-game-view-header > .multiplayer-game-title::before {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--secondary);
   box-shadow: 0 0 12px var(--secondary);
   content: "";
+}
+
+.multiplayer-connection-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--error-color);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--error-color) 14%, var(--surface));
+  color: var(--error-color);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 @media (max-width: 560px) {
@@ -887,7 +960,8 @@ select {
     padding: 14px;
   }
 
-  .multiplayer-game-view-header > span {
+  .multiplayer-game-view-header > h1,
+  .multiplayer-game-view-header > .multiplayer-game-title {
     font-size: 10px;
     text-align: left;
   }
