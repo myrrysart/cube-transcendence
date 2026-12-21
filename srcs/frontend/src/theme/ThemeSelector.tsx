@@ -1,20 +1,23 @@
 import { useTheme, type Theme } from './ThemeContext'
 import { useLanguage } from '../language/LanguageContext'
+import { SelectMenu } from '../SelectMenu'
 
 export function ThemeSelector() {
   const { theme, setTheme } = useTheme()
   const { t } = useLanguage()
 
   return (
-    <select
-      aria-label={t("chooseTheme")}
+    <SelectMenu<Theme>
       value={theme}
-      onChange={event => setTheme(event.target.value as Theme)}
+      onChange={setTheme}
+      ariaLabel={t('chooseTheme')}
       className="theme-selector"
-    >
-      <option value="gta">{t('themeViceCity')}</option>
-      <option value="default">{t('themeDefault')}</option>
-      <option value="dark">{t('themeDark')}</option>
-    </select>
+      align="right"
+      options={[
+        { value: 'gta', label: t('themeViceCity') },
+        { value: 'default', label: t('themeDefault') },
+        { value: 'dark', label: t('themeDark') },
+      ]}
+    />
   )
 }

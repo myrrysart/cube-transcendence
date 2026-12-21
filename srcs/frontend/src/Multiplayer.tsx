@@ -14,6 +14,7 @@ import { RoundBoard } from './RoundBoard'
 import { PlayerProfile } from './PlayerProfile'
 import { RoomChat } from './RoomChat'
 import { LoginCubeArtwork } from './LoginCubeArtwork'
+import { SelectMenu } from './SelectMenu'
 import { useLanguage } from './language/LanguageContext'
 
 const roomKey = 'cube-room'
@@ -85,11 +86,13 @@ function LoginScreen({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-primary/20 blur-[120px]"
+        className="pointer-events-none absolute -left-40 -top-40 h-[36rem] w-[36rem] rounded-full"
+        style={{ background: 'radial-gradient(circle, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%)' }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-48 -right-32 h-[32rem] w-[32rem] rounded-full bg-secondary/15 blur-[130px]"
+        className="pointer-events-none absolute -bottom-48 -right-32 h-[40rem] w-[40rem] rounded-full"
+        style={{ background: 'radial-gradient(circle, color-mix(in srgb, var(--secondary) 14%, transparent), transparent 70%)' }}
       />
 
       <div className="login-layout relative z-10 grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[minmax(0,1fr)_440px_minmax(0,1fr)]">
@@ -121,7 +124,7 @@ function LoginScreen({
             </p>
           </div>
 
-          <section className="login-card rounded-xl border border-primary/20 bg-surface/90 p-6 shadow-[0_4px_25px_rgba(0,0,0,0.2)] backdrop-blur-sm sm:p-8">
+          <section className="login-card rounded-xl border border-primary/20 bg-surface p-6 shadow-[0_4px_25px_rgba(0,0,0,0.2)] sm:p-8">
             <div className="mb-6">
               <p className="login-eyebrow mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">
                 {t('systemAuthentication')}
@@ -415,7 +418,7 @@ export function Multiplayer({
       const reply = await api<FriendsReply>('/friends')
       if (stopped) return
       if (reply.ok) {
-        setFriends(reply.data.players)
+        setFriends(prev => JSON.stringify(prev) === JSON.stringify(reply.data.players) ? prev : reply.data.players)
         setFriendsError('')
       } else {
         setFriendsError(localizeApiError(reply.error, t))
@@ -441,7 +444,7 @@ export function Multiplayer({
       const reply = await api<NotificationsReply>('/notifications')
       if (stopped) return
       if (reply.ok) {
-        setNotifications(reply.data)
+        setNotifications(prev => JSON.stringify(prev) === JSON.stringify(reply.data) ? prev : reply.data)
         setNotificationError('')
       } else {
         setNotificationError(localizeApiError(reply.error, t))
@@ -525,7 +528,26 @@ export function Multiplayer({
 
   const refreshNotifications = async () => {
     const reply = await api<NotificationsReply>('/notifications')
-    if (reply.ok) setNotifications(reply.data)
+    if (reply.ok) setNotifications(prev => JSON.stringify(prev) === JSON.stringify(reply.data) ? prev : reply.data)
+  }
+
+  const updateSettings = async (
+    body: Record<string, unknown>,
+    optimistic: Partial<Pick<RoomView, 'challengeStyle' | 'challengeProjection' | 'roundDurationSeconds' | 'roundCloseRule'>>,
+  ) => {
+    if (!roomId || !room) return
+    const previous = room
+    setRoom({ ...room, ...optimistic })
+    setError('')
+    setSettingsNotice('')
+    const reply = await api<RoomView>(`/rooms/${roomId}/settings`, 'POST', body)
+    if (!reply.ok) {
+      setRoom(previous)
+      setError(localizeApiError(reply.error, t))
+      return
+    }
+    setRoom(reply.data)
+    setSettingsNotice(t('settingsResetReady'))
   }
 
   const acceptFriendRequest = async (id: string) => {
@@ -837,92 +859,94 @@ export function Multiplayer({
                   {room && (
                     <div className="multiplayer-challenge-settings">
                     <div>
-                      <label htmlFor="room-challenge-style">{t("challengeStyle")}</label>
+                      <label id="room-challenge-style-label" htmlFor="room-challenge-style">{t("challengeStyle")}</label>
                       {room.hostId === account.id ? (
-                        <select
+                        <SelectMenu<RoomView['challengeStyle']>
                           id="room-challenge-style"
+                          labelledBy="room-challenge-style-label"
+                          ariaLabel={t("challengeStyle")}
                           value={room.challengeStyle}
-                          disabled={busy || roundInProgress}
-                          onChange={event => void act(`/rooms/${roomId}/settings`, {
-                            style: event.target.value,
-                            projection: room.challengeProjection,
-                          })}
-                        >
-                          <option value="any">{t("anyStyle")}</option>
-                          {CHALLENGE_STYLES.map(style => (
-                            <option key={style} value={style}>{challengeSettingLabel(style, t, 'anyStyle')}</option>
-                          ))}
-                        </select>
+                          disabled={roundInProgress}
+                          options={[
+                            { value: 'any', label: t("anyStyle") },
+                            ...CHALLENGE_STYLES.map(style => ({
+                              value: style,
+                              label: challengeSettingLabel(style, t, 'anyStyle'),
+                            })),
+                          ]}
+                          onChange={style => {
+                            void updateSettings({ style, projection: room.challengeProjection }, { challengeStyle: style })
+                          }}
+                        />
                       ) : (
                         <strong>{challengeSettingLabel(room.challengeStyle, t, 'anyStyle')}</strong>
                       )}
                     </div>
                     <div>
-                      <label htmlFor="room-challenge-projection">{t("projection")}</label>
+                      <label id="room-challenge-projection-label" htmlFor="room-challenge-projection">{t("projection")}</label>
                       {room.hostId === account.id ? (
-                        <select
+                        <SelectMenu<RoomView['challengeProjection']>
                           id="room-challenge-projection"
+                          labelledBy="room-challenge-projection-label"
+                          ariaLabel={t("projection")}
                           value={room.challengeProjection}
-                          disabled={busy || roundInProgress}
-                          onChange={event => void act(`/rooms/${roomId}/settings`, {
-                            style: room.challengeStyle,
-                            projection: event.target.value,
-                          })}
-                        >
-                          <option value="any">{t("anyProjection")}</option>
-                          {CHALLENGE_PROJECTIONS.map(projection => (
-                            <option key={projection} value={projection}>
-                              {challengeSettingLabel(projection, t, 'anyProjection')}
-                            </option>
-                          ))}
-                        </select>
+                          disabled={roundInProgress}
+                          options={[
+                            { value: 'any', label: t("anyProjection") },
+                            ...CHALLENGE_PROJECTIONS.map(projection => ({
+                              value: projection,
+                              label: challengeSettingLabel(projection, t, 'anyProjection'),
+                            })),
+                          ]}
+                          onChange={projection => {
+                            void updateSettings({ style: room.challengeStyle, projection }, { challengeProjection: projection })
+                          }}
+                        />
                       ) : (
                         <strong>{challengeSettingLabel(room.challengeProjection, t, 'anyProjection')}</strong>
                       )}
                     </div>
                     <div>
-                      <label htmlFor="room-round-timer">{t("roundTimer")}</label>
+                      <label id="room-round-timer-label" htmlFor="room-round-timer">{t("roundTimer")}</label>
                       {room.hostId === account.id ? (
-                        <select
+                        <SelectMenu<'15' | '30' | '60' | 'infinite'>
                           id="room-round-timer"
-                          value={room.roundDurationSeconds === null ? 'infinite' : String(room.roundDurationSeconds)}
-                          disabled={busy || roundInProgress}
-                          onChange={event => {
-                            const raw = event.target.value
+                          labelledBy="room-round-timer-label"
+                          ariaLabel={t("roundTimer")}
+                          value={room.roundDurationSeconds === null ? 'infinite' : String(room.roundDurationSeconds) as '15' | '30' | '60'}
+                          disabled={roundInProgress}
+                          options={[
+                            { value: '15', label: '15s' },
+                            { value: '30', label: '30s' },
+                            { value: '60', label: '60s' },
+                            { value: 'infinite', label: t("timerInfinite") },
+                          ]}
+                          onChange={raw => {
                             const durationSeconds: RoundDurationSeconds = raw === 'infinite' ? null : (Number(raw) as 15 | 30 | 60)
-                            void act(`/rooms/${roomId}/settings`, {
-                              durationSeconds,
-                              closeRule: room.roundCloseRule,
-                            })
+                            void updateSettings({ durationSeconds, closeRule: room.roundCloseRule }, { roundDurationSeconds: durationSeconds })
                           }}
-                        >
-                          <option value="15">15s</option>
-                          <option value="30">30s</option>
-                          <option value="60">60s</option>
-                          <option value="infinite">{t("timerInfinite")}</option>
-                        </select>
+                        />
                       ) : (
                         <strong>{room.roundDurationSeconds === null ? t("timerInfinite") : `${room.roundDurationSeconds}s`}</strong>
                       )}
                     </div>
                     <div>
-                      <label htmlFor="room-close-rule">{t("closeRoundOn")}</label>
+                      <label id="room-close-rule-label" htmlFor="room-close-rule">{t("closeRoundOn")}</label>
                       {room.hostId === account.id ? (
-                        <select
+                        <SelectMenu<RoundCloseRule>
                           id="room-close-rule"
+                          labelledBy="room-close-rule-label"
+                          ariaLabel={t("closeRoundOn")}
                           value={room.roundCloseRule}
-                          disabled={busy || roundInProgress}
-                          onChange={event => {
-                            const closeRule = event.target.value as RoundCloseRule
-                            void act(`/rooms/${roomId}/settings`, {
-                              durationSeconds: room.roundDurationSeconds,
-                              closeRule,
-                            })
+                          disabled={roundInProgress}
+                          options={[
+                            { value: 'last_submission', label: t("closeRuleAllSubmitted") },
+                            { value: 'first_submission', label: t("closeRuleFirstSubmission") },
+                          ]}
+                          onChange={closeRule => {
+                            void updateSettings({ durationSeconds: room.roundDurationSeconds, closeRule }, { roundCloseRule: closeRule })
                           }}
-                        >
-                          <option value="last_submission">{t("closeRuleAllSubmitted")}</option>
-                          <option value="first_submission">{t("closeRuleFirstSubmission")}</option>
-                        </select>
+                        />
                       ) : (
                         <strong>{room.roundCloseRule === 'first_submission' ? t("closeRuleFirstSubmission") : t("closeRuleAllSubmitted")}</strong>
                       )}
