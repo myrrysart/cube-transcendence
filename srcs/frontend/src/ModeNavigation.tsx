@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Box } from 'lucide-react'
 import { ThemeSelector } from './theme/ThemeSelector'
 import { LanguageSelector } from './language/LanguageSelector'
 import { useLanguage } from './language/LanguageContext'
@@ -56,7 +57,12 @@ export function ModeNavigation({
   return (
     <header className="app-header">
       <a className="app-brand" href="/" aria-label="Cube Arena home" onClick={(event) => { event.preventDefault(); onNavigate("home") }}>
-        <span className="app-brand-mark">C</span>
+        <span className="app-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 80 80" className="app-brand-c">
+            <path d="M66 13H21Q13 13 13 21V59Q13 67 21 67H66" />
+          </svg>
+          <Box className="app-brand-cube" strokeWidth={1.7} />
+        </span>
         <span>CUBE<span className="app-brand-accent">.ARENA</span></span>
       </a>
 

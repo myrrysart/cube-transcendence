@@ -158,6 +158,7 @@ select {
 .app-brand-mark {
   width: 38px;
   height: 38px;
+  position: relative;
   display: grid;
   place-items: center;
   border: 1px solid var(--primary);
@@ -895,4 +896,26 @@ select {
   .multiplayer-game-view-header > button {
     width: 100%;
   }
+}
+
+
+
+.app-brand-c {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.app-brand-cube {
+  width: 17px;
+  height: 17px;
+  color: var(--secondary);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--secondary) 35%, transparent));
 }
