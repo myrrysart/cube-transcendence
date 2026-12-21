@@ -33,7 +33,7 @@ export function RoundBoard({ prompt, publication, userId, onBackToLobby }: { pro
   const [selectedResultId, setSelectedResultId] = useState<string | null>(null)
   const activeResultId = selectedResultId ?? hoveredResultId
   const [now, setNow] = useState(Date.now())
-  const [timerStoppedAt, setTimerStoppedAt] = useState<number>()
+  const [submittedAt, setSubmittedAt] = useState<number>()
   const active = useRef(false)
   const submissionStarted = useRef(false)
   const autoSubmissionAttempted = useRef(false)
@@ -56,7 +56,7 @@ export function RoundBoard({ prompt, publication, userId, onBackToLobby }: { pro
   const isInfinite = prompt.endsAt === null
   const endMs = prompt.endsAt === null ? null : Date.parse(prompt.endsAt)
   const totalSeconds = endMs === null ? 0 : Math.max(1, Math.ceil((endMs - Date.parse(prompt.startsAt)) / 1000))
-  const seconds = endMs === null ? Number.POSITIVE_INFINITY : Math.max(0, Math.ceil((endMs - (timerStoppedAt ?? now)) / 1000))
+  const seconds = endMs === null ? Number.POSITIVE_INFINITY : Math.max(0, Math.ceil((endMs - (submittedAt ?? now)) / 1000))
   const started = now >= Date.parse(prompt.startsAt)
   const displaySeconds = started ? seconds : totalSeconds
   const canDraw = started && (isInfinite || seconds > 0) && !accepted && !busy && !finished
@@ -82,7 +82,7 @@ export function RoundBoard({ prompt, publication, userId, onBackToLobby }: { pro
     if (submissionStarted.current || accepted || finished) return
     submissionStarted.current = true
     autoSubmissionAttempted.current = true
-    setTimerStoppedAt(Date.now())
+    setSubmittedAt(Date.now())
     active.current = false
     setBusy(true)
     setError('')
@@ -95,7 +95,7 @@ export function RoundBoard({ prompt, publication, userId, onBackToLobby }: { pro
         return
       }
       submissionStarted.current = false
-      setTimerStoppedAt(undefined)
+      setSubmittedAt(undefined)
       setError(localizeApiError(reply.error, t))
       return
     }
@@ -125,6 +125,11 @@ export function RoundBoard({ prompt, publication, userId, onBackToLobby }: { pro
         <span className="round-timer-label">{!started ? t('getReady') : isInfinite ? t('noLimit') : seconds <= 10 ? t('hurryUp') : t('timeLeft')}</span>
         <strong>{isInfinite ? '∞' : `${String(Math.floor(displaySeconds / 60)).padStart(2, '0')}:${String(displaySeconds % 60).padStart(2, '0')}`}</strong>
         <span className="round-timer-unit">{accepted ? t('drawingSaved') : isInfinite ? (prompt.closeRule === 'first_submission' ? t('firstSubmit') : t('untimed')) : t('remaining')}</span>
+        {submittedAt !== undefined && (
+          <span className="round-timer-unit">
+            {t('submittedIn')}: {String(Math.floor(Math.max(0, submittedAt - Date.parse(prompt.startsAt)) / 60000)).padStart(2, '0')}:{String(Math.floor(Math.max(0, submittedAt - Date.parse(prompt.startsAt)) / 1000) % 60).padStart(2, '0')}
+          </span>
+        )}
       </div>
     </div>
     <p className="keyboard-note">{t('canvasGuideHint')}</p>

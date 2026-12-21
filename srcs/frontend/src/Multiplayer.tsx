@@ -13,6 +13,7 @@ import { api, localizeApiError } from './api'
 import { RoundBoard } from './RoundBoard'
 import { PlayerProfile } from './PlayerProfile'
 import { RoomChat } from './RoomChat'
+import { LoginCubeArtwork } from './LoginCubeArtwork'
 import { useLanguage } from './language/LanguageContext'
 
 const roomKey = 'cube-room'
@@ -91,161 +92,177 @@ function LoginScreen({
         className="pointer-events-none absolute -bottom-48 -right-32 h-[32rem] w-[32rem] rounded-full bg-secondary/15 blur-[130px]"
       />
 
-      <div className="login-content relative z-10 w-full max-w-md">
-        <div className="login-brand mb-8 text-center">
-          <div className="login-emblem mx-auto mb-5 grid h-20 w-20 place-items-center rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/25 to-secondary/20 shadow-[0_0_45px_rgba(255,45,149,0.2)]">
-            <div className="grid h-14 w-14 place-items-center rounded-xl border border-border bg-surface/90">
+      <div className="login-layout relative z-10 grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[minmax(0,1fr)_440px_minmax(0,1fr)]">
+        <div className="login-cube login-cube-left" aria-hidden="true">
+          <LoginCubeArtwork variant="single" />
+        </div>
+        <div className="login-content relative z-10 w-full max-w-md">
+          <div className="login-brand mb-8 text-center">
+            <div className="login-emblem relative mx-auto mb-5 grid h-20 w-20 place-items-center rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/25 to-secondary/20 shadow-[0_0_45px_rgba(255,45,149,0.2)]">
+              <svg
+                className="login-emblem-c"
+                viewBox="0 0 80 80"
+                aria-hidden="true"
+              >
+                <path d="M66 13H21Q13 13 13 21V59Q13 67 21 67H66" />
+              </svg>
               <Box className="h-9 w-9 text-secondary" strokeWidth={1.7} />
             </div>
-          </div>
-          <h1 className="login-title font-display text-3xl font-black tracking-wider text-foreground sm:text-4xl">
-            Cube<span className="text-primary">Arena</span>
-          </h1>
-          <p className="login-tagline mt-3 flex items-center justify-center gap-2 font-display text-xs font-bold tracking-[0.24em] text-secondary">
-            <Sparkles className="h-4 w-4" />
-            {t('enterArena')}
-            <Sparkles className="h-4 w-4" />
-          </p>
-        </div>
-
-        <section className="login-card rounded-xl border border-primary/20 bg-surface/90 p-6 shadow-[0_4px_25px_rgba(0,0,0,0.2)] backdrop-blur-sm sm:p-8">
-          <div className="mb-6">
-            <p className="login-eyebrow mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">
-              {t('systemAuthentication')}
+            <h1 className="login-title font-display text-3xl font-black tracking-wider text-foreground sm:text-4xl">
+              CUBE<span className="text-primary">.ARENA</span>
+            </h1>
+            <p className="login-tagline mt-3 flex items-center justify-center gap-2 font-display text-xs font-bold tracking-[0.24em] text-secondary">
+              <Sparkles className="h-4 w-4" />
+              {t('loginTagline')}
+              <Sparkles className="h-4 w-4" />
             </p>
-            <h2 className="login-heading text-xl font-bold tracking-wide text-foreground">
-              {signup ? t('createProfile') : t('welcomeBack')}
-            </h2>
-            <p className="login-description mt-2 text-sm leading-relaxed text-muted">
-              {signup
-                ? t('signupDescription')
-                : t('signinDescription')}
+            <p className="login-supporting-text mt-3 text-center text-xs leading-relaxed text-muted">
+              {t('loginSupportingText')}
             </p>
           </div>
 
-          <form onSubmit={onSubmit} className="login-form grid gap-5">
-            {signup && (
+          <section className="login-card rounded-xl border border-primary/20 bg-surface/90 p-6 shadow-[0_4px_25px_rgba(0,0,0,0.2)] backdrop-blur-sm sm:p-8">
+            <div className="mb-6">
+              <p className="login-eyebrow mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">
+                {t('systemAuthentication')}
+              </p>
+              <h2 className="login-heading text-xl font-bold tracking-wide text-foreground">
+                {signup ? t('createProfile') : t('welcomeBack')}
+              </h2>
+              <p className="login-description mt-2 text-sm leading-relaxed text-muted">
+                {signup
+                  ? t('signupDescription')
+                  : t('signinDescription')}
+              </p>
+            </div>
+
+            <form onSubmit={onSubmit} className="login-form grid gap-5">
+              {signup && (
+                <div className="grid gap-2">
+                  <label htmlFor="auth-label" className="text-xs font-bold uppercase tracking-wider text-muted">
+                    {t('displayName')}
+                  </label>
+                  <input
+                    id="auth-label"
+                    type="text"
+                    autoComplete="nickname"
+                    required
+                    minLength={2}
+                    maxLength={32}
+                    value={label}
+                    onChange={event => setLabel(event.target.value)}
+                    placeholder={t("arenaName")}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? 'auth-label-hint auth-error' : 'auth-label-hint'}
+                    className="login-input h-11 w-full rounded-md border border-border bg-background/80 px-3 text-sm font-medium normal-case tracking-normal text-foreground outline-none transition placeholder:text-muted/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+                  <span id="auth-label-hint" className="text-[10px] font-medium normal-case tracking-normal text-muted">
+                    {t('displayNameHint')}
+                  </span>
+                </div>
+              )}
+
               <div className="grid gap-2">
-                <label htmlFor="auth-label" className="text-xs font-bold uppercase tracking-wider text-muted">
-                  {t('displayName')}
+                <label htmlFor="auth-email" className="text-xs font-bold uppercase tracking-wider text-muted">
+                  {t('emailAddress')}
                 </label>
                 <input
-                  id="auth-label"
-                  type="text"
-                  autoComplete="nickname"
+                  id="auth-email"
+                  type="email"
+                  autoComplete="email"
                   required
-                  minLength={2}
-                  maxLength={32}
-                  value={label}
-                  onChange={event => setLabel(event.target.value)}
-                  placeholder={t("arenaName")}
+                  maxLength={254}
+                  value={email}
+                  onChange={event => setEmail(event.target.value)}
+                  placeholder="you@example.com"
                   aria-invalid={Boolean(error)}
-                  aria-describedby={error ? 'auth-label-hint auth-error' : 'auth-label-hint'}
+                  aria-describedby={error ? 'auth-error' : undefined}
                   className="login-input h-11 w-full rounded-md border border-border bg-background/80 px-3 text-sm font-medium normal-case tracking-normal text-foreground outline-none transition placeholder:text-muted/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
-                <span id="auth-label-hint" className="text-[10px] font-medium normal-case tracking-normal text-muted">
-                  {t('displayNameHint')}
+              </div>
+
+              <div className="grid gap-2">
+                <label htmlFor="auth-password" className="text-xs font-bold uppercase tracking-wider text-muted">
+                  {t('password')}
+                </label>
+                <div className="relative">
+                  <input
+                    id="auth-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={signup ? 'new-password' : 'current-password'}
+                    required
+                    minLength={8}
+                    maxLength={128}
+                    value={password}
+                    onChange={event => setPassword(event.target.value)}
+                    placeholder={t("passwordPlaceholder")}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? 'auth-password-hint auth-error' : 'auth-password-hint'}
+                    className="login-input h-11 w-full rounded-md border border-border bg-background/80 px-3 pr-11 text-sm font-medium normal-case tracking-normal text-foreground outline-none transition placeholder:text-muted/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(value => !value)}
+                    aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition hover:text-primary"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                <span id="auth-password-hint" className="text-[10px] font-medium normal-case tracking-normal text-muted">
+                  {t('passwordRequirement')}
                 </span>
               </div>
-            )}
 
-            <div className="grid gap-2">
-              <label htmlFor="auth-email" className="text-xs font-bold uppercase tracking-wider text-muted">
-                {t('emailAddress')}
-              </label>
-              <input
-                id="auth-email"
-                type="email"
-                autoComplete="email"
-                required
-                maxLength={254}
-                value={email}
-                onChange={event => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                aria-invalid={Boolean(error)}
-                aria-describedby={error ? 'auth-error' : undefined}
-                className="login-input h-11 w-full rounded-md border border-border bg-background/80 px-3 text-sm font-medium normal-case tracking-normal text-foreground outline-none transition placeholder:text-muted/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-
-            <div className="grid gap-2">
-              <label htmlFor="auth-password" className="text-xs font-bold uppercase tracking-wider text-muted">
-                {t('password')}
-              </label>
-              <div className="relative">
-                <input
-                  id="auth-password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete={signup ? 'new-password' : 'current-password'}
-                  required
-                  minLength={8}
-                  maxLength={128}
-                  value={password}
-                  onChange={event => setPassword(event.target.value)}
-                  placeholder={t("passwordPlaceholder")}
-                  aria-invalid={Boolean(error)}
-                  aria-describedby={error ? 'auth-password-hint auth-error' : 'auth-password-hint'}
-                  className="login-input h-11 w-full rounded-md border border-border bg-background/80 px-3 pr-11 text-sm font-medium normal-case tracking-normal text-foreground outline-none transition placeholder:text-muted/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(value => !value)}
-                  aria-label={showPassword ? t('hidePassword') : t('showPassword')}
-                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition hover:text-primary"
+              {error && (
+                <p
+                  id="auth-error"
+                  role="alert"
+                  className="login-error rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs leading-relaxed text-red-400"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-              <span id="auth-password-hint" className="text-[10px] font-medium normal-case tracking-normal text-muted">
-                {t('passwordRequirement')}
-              </span>
-            </div>
+                  <strong>⚠ {t('errorPrefix')}:</strong> {error}
+                </p>
+              )}
 
-            {error && (
-              <p
-                id="auth-error"
-                role="alert"
-                className="login-error rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs leading-relaxed text-red-400"
+              <button
+                type="submit"
+                disabled={busy}
+                className="login-submit mt-1 inline-flex h-12 items-center justify-center rounded-md bg-primary px-6 text-sm font-bold tracking-wider text-primary-foreground shadow-[0_0_20px_rgba(255,45,149,0.16)] transition-all duration-200 hover:bg-accent hover:shadow-[0_0_26px_rgba(255,45,149,0.28)] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
               >
-                <strong>⚠ {t('errorPrefix')}:</strong> {error}
-              </p>
-            )}
+                {busy
+                  ? t('pleaseWait')
+                  : signup
+                    ? t('createAccount')
+                    : t('signIn')}
+              </button>
+            </form>
+
+            <div className="login-divider relative my-6 flex items-center">
+              <div className="h-px flex-1 bg-border" />
+              <span className="px-3 font-mono text-[10px] uppercase tracking-widest text-muted">
+                {t('or')}
+              </span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
 
             <button
-              type="submit"
-              disabled={busy}
-              className="login-submit mt-1 inline-flex h-12 items-center justify-center rounded-md bg-primary px-6 text-sm font-bold tracking-wider text-primary-foreground shadow-[0_0_20px_rgba(255,45,149,0.16)] transition-all duration-200 hover:bg-accent hover:shadow-[0_0_26px_rgba(255,45,149,0.28)] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
+              type="button"
+              onClick={() => setSignup(!signup)}
+              className="login-switch w-full rounded-md border border-border bg-surface-raised px-4 py-3 text-xs font-bold tracking-wide text-foreground transition hover:border-primary hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40"
             >
-              {busy
-                ? t('pleaseWait')
-                : signup
-                  ? t('createAccount')
-                  : t('signIn')}
+              {signup
+                ? t('existingAccount')
+                : t('newAccount')}
             </button>
-          </form>
+          </section>
 
-          <div className="login-divider relative my-6 flex items-center">
-            <div className="h-px flex-1 bg-border" />
-            <span className="px-3 font-mono text-[10px] uppercase tracking-widest text-muted">
-              {t('or')}
-            </span>
-            <div className="h-px flex-1 bg-border" />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setSignup(!signup)}
-            className="login-switch w-full rounded-md border border-border bg-surface-raised px-4 py-3 text-xs font-bold tracking-wide text-foreground transition hover:border-primary hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40"
-          >
-            {signup
-              ? t('existingAccount')
-              : t('newAccount')}
-          </button>
-        </section>
-
-        <p className="login-footnote mt-6 text-center font-mono text-[10px] uppercase tracking-widest text-muted/70">
-          {t('arenaAwaits')}
-        </p>
+          <p className="login-footnote mt-6 text-center font-mono text-[10px] uppercase tracking-widest text-muted/70">
+            {t('arenaAwaits')}
+          </p>
+        </div>
+        <div aria-hidden="true" className="login-cube login-cube-right">
+          <LoginCubeArtwork variant="stacked" />
+        </div>
       </div>
     </main>
   )
@@ -584,6 +601,7 @@ export function Multiplayer({
     }
     setAccount(undefined)
     setProfileId(undefined)
+    setGameView(false)
     setRoom(undefined)
     setRoomId(null)
     localStorage.removeItem(roomKey)
@@ -607,7 +625,8 @@ export function Multiplayer({
   }, [account, onAccountActionsChange, roomId])
 
   const me = room?.members.find(member => member.userId === account?.id)
-  const activeRound = !!room?.prompt && room.publication?.status !== 'complete'
+  const activeRound = !!room?.prompt
+  const roundInProgress = activeRound && room?.publication?.status !== 'complete'
   const allReady = !!room && room.members.every(member => member.ready)
   const returnLabel = room?.publication?.status === 'complete' ? t('viewRoundResults') : t('returnToActiveRound')
 
@@ -627,8 +646,8 @@ export function Multiplayer({
   }
 
   useEffect(() => {
-    if (room?.prompt) setGameView(true)
-  }, [room?.prompt?.roundId])
+    setGameView(activeRound)
+  }, [activeRound, room?.prompt?.roundId])
 
   if (!checked) {
     return (
@@ -823,7 +842,7 @@ export function Multiplayer({
                         <select
                           id="room-challenge-style"
                           value={room.challengeStyle}
-                          disabled={busy || activeRound}
+                          disabled={busy || roundInProgress}
                           onChange={event => void act(`/rooms/${roomId}/settings`, {
                             style: event.target.value,
                             projection: room.challengeProjection,
@@ -844,7 +863,7 @@ export function Multiplayer({
                         <select
                           id="room-challenge-projection"
                           value={room.challengeProjection}
-                          disabled={busy || activeRound}
+                          disabled={busy || roundInProgress}
                           onChange={event => void act(`/rooms/${roomId}/settings`, {
                             style: room.challengeStyle,
                             projection: event.target.value,
@@ -867,7 +886,7 @@ export function Multiplayer({
                         <select
                           id="room-round-timer"
                           value={room.roundDurationSeconds === null ? 'infinite' : String(room.roundDurationSeconds)}
-                          disabled={busy || activeRound}
+                          disabled={busy || roundInProgress}
                           onChange={event => {
                             const raw = event.target.value
                             const durationSeconds: RoundDurationSeconds = raw === 'infinite' ? null : (Number(raw) as 15 | 30 | 60)
@@ -892,7 +911,7 @@ export function Multiplayer({
                         <select
                           id="room-close-rule"
                           value={room.roundCloseRule}
-                          disabled={busy || activeRound}
+                          disabled={busy || roundInProgress}
                           onChange={event => {
                             const closeRule = event.target.value as RoundCloseRule
                             void act(`/rooms/${roomId}/settings`, {
@@ -913,7 +932,7 @@ export function Multiplayer({
                   <div className="multiplayer-room-actions">
                     <button
                       type="button"
-                      disabled={busy || activeRound || !room}
+                      disabled={busy || roundInProgress || !room}
                       onClick={() => void act(`/rooms/${roomId}/ready`, { ready: !me?.ready })}
                     >
                       {me?.ready ? t('notReady') : t('ready')}
@@ -921,7 +940,7 @@ export function Multiplayer({
                     {room?.hostId === account.id && (
                       <button
                         type="button"
-                        disabled={busy || activeRound || !allReady}
+                        disabled={busy || roundInProgress || !allReady}
                         onClick={() => void act(`/rooms/${roomId}/start`)}
                       >
                         {t('startRound')}
@@ -936,7 +955,7 @@ export function Multiplayer({
                       {t('leaveRoom')}
                     </button>
                   </div>
-                  {room?.hostId === account.id && !activeRound && !allReady && (
+                  {room?.hostId === account.id && !roundInProgress && !allReady && (
                     <p className="helper">{t('startRoundNeedReady')}</p>
                   )}
                   {settingsNotice && <p className="helper" role="status" aria-live="polite">{settingsNotice}</p>}
@@ -962,7 +981,7 @@ export function Multiplayer({
                   ) : (
                     <>
                       <h2>{t('yourGameSpace')}</h2>
-                      <p>{activeRound ? t('roomSpaceInProgress') : allReady ? t('roomSpaceAllReady') : t('roomSpaceWaiting')}</p>
+                      <p>{roundInProgress ? t('roomSpaceInProgress') : allReady ? t('roomSpaceAllReady') : t('roomSpaceWaiting')}</p>
                       {room?.prompt && !gameView && (
                         <button type="button" className="multiplayer-return-round" onClick={() => setGameView(true)}>
                           {returnLabel}
