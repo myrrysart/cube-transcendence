@@ -1,0 +1,32 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-22T14:45:36.464Z",
+    "player": "eve",
+    "url": "https://localhost:8443/",
+    "title": "Lighthouse reports errors-in-console (score 0) on cold unauthenticated / load",
+    "reportedSeverity": "high",
+    "steps": "1. Run qa audit --lighthouse on https://localhost:8443/ with no session cookie.",
+    "expected": "Zero browser console errors or warnings on cold load (ft_transcendence III.2).",
+    "actual": "Lighthouse reports errors-in-console score=0 on / (while /privacy and /terms score 100 on Best Practices).",
+    "screenshots": [
+      "001-eve-finding-Lighthouse-reports-error.png"
+    ],
+    "events": [],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "bug",
+      "severity": "high",
+      "rootCause": "Multiplayer.tsx calls GET /api/profile on unauthenticated mount, producing an HTTP 401 and browser console error. dev-tools/ux-qa/daemon.ts suppresses GET /api/profile 401 events, which masked it from qa logs while Lighthouse caught errors-in-console (score 0).",
+      "files": [
+        "srcs/frontend/src/Multiplayer.tsx:308-323",
+        "srcs/backend/src/profile-http.ts:12-15",
+        "dev-tools/ux-qa/daemon.ts:168-190"
+      ],
+      "contractRef": "docs/subject-requirements.md",
+      "suggestedFix": "Return 200 { authenticated: false, user: null } (or a dedicated session check endpoint) instead of 401 on initial session probe so cold unauthenticated load emits zero console errors in Chrome and Lighthouse.",
+      "diagnosedAt": "2026-12-22T14:46:47.662Z"
+    }
+  }
+]

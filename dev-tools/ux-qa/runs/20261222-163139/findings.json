@@ -1,0 +1,39 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-22T14:34:32.873Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Three players with different submission times all tied at Rank #2 (0%)",
+    "reportedSeverity": "medium",
+    "steps": "1. Start 4-player infinite/last_submission round. 2. Submit alice (cube-rough), bob (normal, earlier), charlie (normal, later), dave (empty, last).",
+    "expected": "Per game-engine-api.md, elapsedMs breaks score ties (expecting distinct ranks #2, #3, #4 if submission times differed).",
+    "actual": "QA Alice is #1 (2%), while Bot bob (0%), Bot charlie (0%), and Bot dave (0%) are all displayed as #2 despite submitting at different wall-clock times.",
+    "screenshots": [
+      "001-alice-4p-results.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-22T14:32:34.219Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=f94118d0-9677-4379-8656-8c1500132a0f"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "contract_violation",
+      "severity": "high",
+      "rootCause": "RoundBoard.tsx recomputes displayRanks client-side by comparing Math.round(result.score), overriding server-authoritative result.rank (which ranks by unrounded score and elapsedMs tie-break). In Mission 18 this caused alice (raw score 0.09, rank 1, counted as a win in profile stats) to appear tied #1 with timed-out bob (0, rank 2).",
+      "files": [
+        "srcs/frontend/src/RoundBoard.tsx:113-116",
+        "srcs/frontend/src/RoundBoard.tsx:144",
+        "srcs/frontend/src/RoundBoard.tsx:168"
+      ],
+      "contractRef": "srcs/md/game-engine-api.md",
+      "suggestedFix": "Render result.rank directly from finished.result.players instead of recomputing displayRanks from Math.round(result.score), and optionally display decimal precision when scores differ below 1%.",
+      "diagnosedAt": "2026-12-22T14:46:47.596Z"
+    }
+  }
+]

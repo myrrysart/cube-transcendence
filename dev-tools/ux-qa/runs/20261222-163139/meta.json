@@ -1,0 +1,32 @@
+{
+  "runId": "20261222-163139",
+  "startedAt": "2026-12-22T14:31:39.492Z",
+  "baseUrl": "https://localhost:8443",
+  "mission": "17-subject-game-multiplayer-and-customization",
+  "accounts": [
+    {
+      "player": "alice",
+      "email": "qa-20261222-163139-alice@qa.local",
+      "password": "QaPass!20261222-163139",
+      "label": "QA Alice"
+    },
+    {
+      "player": "bob",
+      "email": "qa-20261222-163139-bob@qa.local",
+      "password": "QaPass!20261222-163139",
+      "label": "QA Bob"
+    },
+    {
+      "player": "charlie",
+      "email": "qa-20261222-163139-charlie@qa.local",
+      "password": "QaPass!20261222-163139",
+      "label": "QA Charlie"
+    },
+    {
+      "player": "dave",
+      "email": "qa-20261222-163139-dave@qa.local",
+      "password": "QaPass!20261222-163139",
+      "label": "QA Dave"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{"ts":"2026-12-22T14:45:51.634Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=1b602ad1-afb4-415b-bf76-963fdcd048f7"}
+{"ts":"2026-12-22T14:46:10.671Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-22T14:46:11.110Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=1b602ad1-afb4-415b-bf76-963fdcd048f7"}
+{"ts":"2026-12-22T14:46:12.388Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 401 ()"}
+{"ts":"2026-12-22T14:46:12.390Z","player":"eve","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-22T14:46:12.731Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 404 ()"}
+{"ts":"2026-12-22T14:46:12.732Z","player":"eve","kind":"http_error","message":"GET 404 https://localhost:8443/api/rooms/1b602ad1-afb4-415b-bf76-963fdcd048f7 {\"error\":\"not_found\"}"}
+{"ts":"2026-12-22T14:46:12.744Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 404 ()"}
+{"ts":"2026-12-22T14:46:12.745Z","player":"eve","kind":"http_error","message":"POST 404 https://localhost:8443/api/rooms/1b602ad1-afb4-415b-bf76-963fdcd048f7/messages {\"error\":\"Room not found.\"}"}
+{"ts":"2026-12-22T14:46:12.760Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 404 ()"}
+{"ts":"2026-12-22T14:46:12.761Z","player":"eve","kind":"http_error","message":"POST 404 https://localhost:8443/api/rooms/1b602ad1-afb4-415b-bf76-963fdcd048f7/settings {\"error\":\"not_found\"}"}
+{"ts":"2026-12-22T14:46:12.776Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 404 ()"}
+{"ts":"2026-12-22T14:46:12.777Z","player":"eve","kind":"http_error","message":"POST 404 https://localhost:8443/api/rooms/1b602ad1-afb4-415b-bf76-963fdcd048f7/start {\"error\":\"not_found\"}"}
+{"ts":"2026-12-22T14:46:12.792Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 404 ()"}
+{"ts":"2026-12-22T14:46:12.793Z","player":"eve","kind":"http_error","message":"POST 404 https://localhost:8443/api/rooms/1b602ad1-afb4-415b-bf76-963fdcd048f7/ready {\"error\":\"not_found\"}"}
+{"ts":"2026-12-22T14:46:12.809Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 403 ()"}
+{"ts":"2026-12-22T14:46:12.810Z","player":"bob","kind":"http_error","message":"POST 403 https://localhost:8443/api/rooms/1b602ad1-afb4-415b-bf76-963fdcd048f7/settings {\"error\":\"not_host\"}"}
+{"ts":"2026-12-22T14:46:12.825Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 403 ()"}
+{"ts":"2026-12-22T14:46:12.826Z","player":"bob","kind":"http_error","message":"POST 403 https://localhost:8443/api/rooms/1b602ad1-afb4-415b-bf76-963fdcd048f7/start {\"error\":\"not_host\"}"}
+{"ts":"2026-12-22T14:46:12.830Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-22T14:46:12.849Z","player":"bob","kind":"http_error","message":"POST 400 https://localhost:8443/api/profile/avatar {\"error\":\"Choose a valid, non-animated PNG, JPEG or WebP of at most 256 KiB and four million pixels.\"}"}
+{"ts":"2026-12-22T14:46:12.849Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-22T14:46:12.850Z","player":"bob","kind":"http_error","message":"POST 400 https://localhost:8443/api/profile/avatar {\"error\":\"Choose a valid, non-animated PNG, JPEG or WebP of at most 256 KiB and four million pixels.\"}"}
+{"ts":"2026-12-22T14:46:12.876Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-22T14:46:12.876Z","player":"bob","kind":"http_error","message":"POST 400 https://localhost:8443/api/profile/avatar {\"error\":\"Choose a valid, non-animated PNG, JPEG or WebP of at most 256 KiB and four million pixels.\"}"}

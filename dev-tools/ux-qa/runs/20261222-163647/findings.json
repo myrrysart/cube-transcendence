@@ -1,0 +1,39 @@
+[
+  {
+    "id": "F-001",
+    "createdAt": "2026-12-22T14:37:59.084Z",
+    "player": "alice",
+    "url": "https://localhost:8443/",
+    "title": "Player ID is not shown on My Profile despite README/Privacy instructions",
+    "reportedSeverity": "low",
+    "steps": "1. Sign in and open My Profile.",
+    "expected": "Player ID is displayed on own profile so players can share it, matching README.md and Privacy Policy.",
+    "actual": "Profile displays display name, ONLINE status, join date, stats, edit form, avatar settings, and Friends Network — no Player ID appears anywhere.",
+    "screenshots": [
+      "001-alice-finding-Player-ID-is-not-shown-o.png"
+    ],
+    "events": [
+      {
+        "ts": "2026-12-22T14:37:23.854Z",
+        "player": "alice",
+        "kind": "ws",
+        "message": "OPEN wss://localhost:8443/api/events?roomId=67ff35b3-a978-43ae-a495-a9b8910266e4"
+      }
+    ],
+    "status": "new",
+    "notes": "",
+    "diagnosis": {
+      "classification": "contract_violation",
+      "severity": "low",
+      "rootCause": "PlayerProfile.tsx never renders profile.id anywhere in the profile UI, even though README.md and docs/privacy-policy.md instruct users to share their Player ID from their profile.",
+      "files": [
+        "srcs/frontend/src/PlayerProfile.tsx:108-146",
+        "README.md:62-68",
+        "docs/privacy-policy.md:22-28"
+      ],
+      "contractRef": "srcs/md/player-profiles.md",
+      "suggestedFix": "Either display profile.id with a copy button on the own profile card (matching README/Privacy) or update README/Privacy/contracts if Player ID sharing was intentionally removed.",
+      "diagnosedAt": "2026-12-22T14:46:47.629Z"
+    }
+  }
+]

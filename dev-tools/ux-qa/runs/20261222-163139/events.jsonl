@@ -1,0 +1,25 @@
+{"ts":"2026-12-22T14:32:34.219Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=f94118d0-9677-4379-8656-8c1500132a0f"}
+{"ts":"2026-12-22T14:32:50.854Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-22T14:32:51.308Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=f94118d0-9677-4379-8656-8c1500132a0f"}
+{"ts":"2026-12-22T14:32:51.989Z","player":"charlie","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-22T14:32:52.438Z","player":"charlie","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=f94118d0-9677-4379-8656-8c1500132a0f"}
+{"ts":"2026-12-22T14:32:52.956Z","player":"dave","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-22T14:32:53.403Z","player":"dave","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=f94118d0-9677-4379-8656-8c1500132a0f"}
+{"ts":"2026-12-22T14:34:00.579Z","player":"eve","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-22T14:34:00.963Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-22T14:34:00.964Z","player":"charlie","kind":"http_error","message":"PUT 400 https://localhost:8443/api/profile {\"error\":\"Use a 2–32 character display name and a bio of at most 280 characters.\"}"}
+{"ts":"2026-12-22T14:34:00.968Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-22T14:34:00.969Z","player":"charlie","kind":"http_error","message":"PUT 400 https://localhost:8443/api/profile {\"error\":\"Use a 2–32 character display name and a bio of at most 280 characters.\"}"}
+{"ts":"2026-12-22T14:34:01.054Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-22T14:34:01.054Z","player":"charlie","kind":"http_error","message":"POST 400 https://localhost:8443/api/rooms/f94118d0-9677-4379-8656-8c1500132a0f/messages {\"error\":\"Write a message of 1–500 characters.\"}"}
+{"ts":"2026-12-22T14:34:01.058Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-22T14:34:01.059Z","player":"charlie","kind":"http_error","message":"POST 400 https://localhost:8443/api/rooms/f94118d0-9677-4379-8656-8c1500132a0f/messages {\"error\":\"Write a message of 1–500 characters.\"}"}
+{"ts":"2026-12-22T14:34:02.263Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-22T14:34:02.264Z","player":"charlie","kind":"http_error","message":"POST 400 https://localhost:8443/api/rooms/f94118d0-9677-4379-8656-8c1500132a0f/settings {\"error\":\"Expected valid room settings (style, projection, durationSeconds, or closeRule).\"}"}
+{"ts":"2026-12-22T14:34:02.268Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-22T14:34:02.268Z","player":"charlie","kind":"http_error","message":"POST 400 https://localhost:8443/api/rounds/c2d5bbce-2591-4bbb-8950-abcde9d0c24c/submission {\"error\":\"Points must contain only finite x/y coordinates between 0 and 1.\"}"}
+{"ts":"2026-12-22T14:34:02.272Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 400 ()"}
+{"ts":"2026-12-22T14:34:02.272Z","player":"eve","kind":"http_error","message":"POST 400 https://localhost:8443/api/auth/login {\"error\":\"Invalid email or password.\"}"}
+{"ts":"2026-12-22T14:34:02.278Z","player":"eve","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 403 ()"}
+{"ts":"2026-12-22T14:34:02.278Z","player":"eve","kind":"http_error","message":"GET 403 https://localhost:8443/api/players/e3ba7e7a-6de4-4980-a8d4-bad6df802f22/stats {\"error\":\"Statistics are available to friends only.\"}"}
+{"ts":"2026-12-22T14:36:26.004Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=f94118d0-9677-4379-8656-8c1500132a0f"}

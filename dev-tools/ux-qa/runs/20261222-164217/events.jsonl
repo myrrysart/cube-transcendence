@@ -1,0 +1,129 @@
+{"ts":"2026-12-22T14:42:30.424Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:42:47.320Z","player":"bob","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-22T14:42:47.783Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:42:48.325Z","player":"charlie","kind":"http_error","message":"GET 401 https://localhost:8443/api/auth/me {\"message\":\"Unauthorized\",\"statusCode\":401}"}
+{"ts":"2026-12-22T14:42:48.771Z","player":"charlie","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:10.350Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:10.851Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:10.852Z","player":"alice","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:10.852Z","player":"alice","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:10.852Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:11.409Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:11.852Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:11.852Z","player":"alice","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:11.852Z","player":"alice","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:11.853Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:13.354Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:13.354Z","player":"alice","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:13.354Z","player":"alice","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:13.354Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:14.408Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:14.409Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:14.409Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:15.355Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:15.355Z","player":"alice","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:15.355Z","player":"alice","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:15.355Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:17.408Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:17.856Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:17.856Z","player":"alice","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:17.856Z","player":"alice","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:17.856Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:20.408Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:20.857Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:20.857Z","player":"alice","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:20.857Z","player":"alice","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:20.857Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:23.408Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:24.358Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:24.359Z","player":"alice","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:24.359Z","player":"alice","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:24.359Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:26.408Z","player":"alice","kind":"console","message":"[error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"}
+{"ts":"2026-12-22T14:43:27.516Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:31.366Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:43:48.436Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:31.741Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:31.742Z","player":"charlie","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:31.742Z","player":"bob","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:32.254Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:32.272Z","player":"charlie","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:32.296Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:32.840Z","player":"bob","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:32.841Z","player":"bob","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:32.841Z","player":"alice","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:32.841Z","player":"alice","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:32.841Z","player":"charlie","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:32.841Z","player":"charlie","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:32.841Z","player":"bob","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:32.841Z","player":"charlie","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:32.842Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:32.853Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:32.853Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:32.853Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:32.854Z","player":"bob","kind":"http_error","message":"GET 502 https://localhost:8443/api/friends"}
+{"ts":"2026-12-22T14:44:32.854Z","player":"bob","kind":"http_error","message":"POST 502 https://localhost:8443/api/profile/presence"}
+{"ts":"2026-12-22T14:44:32.854Z","player":"bob","kind":"http_error","message":"GET 502 https://localhost:8443/api/notifications"}
+{"ts":"2026-12-22T14:44:33.410Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:33.411Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:33.411Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:33.411Z","player":"alice","kind":"http_error","message":"GET 502 https://localhost:8443/api/friends"}
+{"ts":"2026-12-22T14:44:33.412Z","player":"alice","kind":"http_error","message":"GET 502 https://localhost:8443/api/notifications"}
+{"ts":"2026-12-22T14:44:33.412Z","player":"alice","kind":"http_error","message":"POST 502 https://localhost:8443/api/profile/presence"}
+{"ts":"2026-12-22T14:44:33.822Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:33.823Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:33.823Z","player":"charlie","kind":"http_error","message":"POST 502 https://localhost:8443/api/profile/presence"}
+{"ts":"2026-12-22T14:44:33.823Z","player":"charlie","kind":"http_error","message":"GET 502 https://localhost:8443/api/friends"}
+{"ts":"2026-12-22T14:44:33.847Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:33.847Z","player":"charlie","kind":"http_error","message":"GET 502 https://localhost:8443/api/notifications"}
+{"ts":"2026-12-22T14:44:33.917Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:33.918Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:33.918Z","player":"charlie","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:35.757Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:35.757Z","player":"bob","kind":"http_error","message":"GET 502 https://localhost:8443/api/notifications"}
+{"ts":"2026-12-22T14:44:36.747Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:36.748Z","player":"charlie","kind":"http_error","message":"GET 502 https://localhost:8443/api/notifications"}
+{"ts":"2026-12-22T14:44:36.919Z","player":"alice","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:36.919Z","player":"alice","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:36.919Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:36.920Z","player":"bob","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:36.920Z","player":"bob","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:36.921Z","player":"bob","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:36.921Z","player":"charlie","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:36.921Z","player":"charlie","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:36.921Z","player":"charlie","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:37.445Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:37.446Z","player":"alice","kind":"http_error","message":"GET 502 https://localhost:8443/api/notifications"}
+{"ts":"2026-12-22T14:44:38.434Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:38.435Z","player":"alice","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:38.435Z","player":"alice","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:38.435Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:38.437Z","player":"charlie","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:38.438Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:38.438Z","player":"bob","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:38.438Z","player":"bob","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:38.438Z","player":"bob","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:38.438Z","player":"charlie","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:38.438Z","player":"charlie","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:38.438Z","player":"charlie","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:38.755Z","player":"bob","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:38.756Z","player":"bob","kind":"http_error","message":"GET 502 https://localhost:8443/api/notifications"}
+{"ts":"2026-12-22T14:44:39.410Z","player":"alice","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:39.411Z","player":"alice","kind":"http_error","message":"GET 502 https://localhost:8443/api/notifications"}
+{"ts":"2026-12-22T14:44:39.747Z","player":"charlie","kind":"console","message":"[error] Failed to load resource: the server responded with a status of 502 ()"}
+{"ts":"2026-12-22T14:44:39.748Z","player":"charlie","kind":"http_error","message":"GET 502 https://localhost:8443/api/notifications"}
+{"ts":"2026-12-22T14:44:40.450Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:40.451Z","player":"alice","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:40.451Z","player":"alice","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:40.453Z","player":"charlie","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:40.453Z","player":"alice","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:40.454Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:40.454Z","player":"charlie","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:40.454Z","player":"charlie","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:40.454Z","player":"bob","kind":"ws","message":"ERROR wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002 Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:40.454Z","player":"bob","kind":"console","message":"[error] WebSocket connection to 'wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002' failed: Error during WebSocket handshake: Unexpected response code: 502"}
+{"ts":"2026-12-22T14:44:40.454Z","player":"charlie","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:40.454Z","player":"bob","kind":"ws","message":"CLOSE wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:41.661Z","player":"alice","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:42.967Z","player":"charlie","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
+{"ts":"2026-12-22T14:44:42.968Z","player":"bob","kind":"ws","message":"OPEN wss://localhost:8443/api/events?roomId=039e7f7e-66e5-4cd9-9682-94d9e232e002"}
