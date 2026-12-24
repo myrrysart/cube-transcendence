@@ -1,6 +1,6 @@
 # Container and developer operations
 
-<!-- DOC_META: status=review version=6 -->
+<!-- DOC_META: status=review version=7 -->
 <!-- DOC_SYNC: Review after container, configuration, startup, migration or deployment changes. -->
 
 ## Default: complete local application
@@ -20,7 +20,9 @@ failed service. Existing database data remains in the project named volume.
 Node.js 24 builds/runs the backend. Frontend installation uses Bun 1.4.4 with the
 committed frozen lockfile, then a Node build produces static assets. Caddy serves
 those assets over HTTPS and forwards /api and /api/*, including WebSocket upgrades, to the
-internal API. The frontend runtime is non-root and has no Node dependency.
+internal API. The frontend build also bundles the English, Finnish and Simplified
+Chinese legal Markdown; edits to these files require rebuilding the frontend.
+The frontend runtime is non-root and has no Node dependency.
 
 The first build needs image/package registry access. Teammates need only Git and
 Docker on the host. See the root [README](../README.md) for LAN configuration.

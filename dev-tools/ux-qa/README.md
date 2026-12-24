@@ -1,6 +1,6 @@
 # CubeArena Bug Studio — UX-QA Suite (`dev-tools/ux-qa/`)
 
-<!-- DOC_META: status=review version=1 -->
+<!-- DOC_META: status=review version=2 -->
 
 Local QA harness for `https://localhost:8443` combining an automated **three-pass** AI workflow (**Black-Box User Pass → White-Box Diagnosis Pass → Human Pass Triage Dashboard**) with **one-shortcut manual browser capture** via a local Chromium extension.
 
@@ -81,3 +81,12 @@ Run `dev-tools/ux-qa/qa help` for the full flag list:
 - **Session & browser actions (`--as alice|bob|charlie|dave`):** `start`, `stop`, `goto`, `snapshot`, `aria-snapshot`, `a11y-audit`, `axe-audit`, `vision` (`none|deuteranopia|protanopia|tritanopia|achromatopsia|blurredVision|reducedContrast`), `media` (`--reduced-motion`, `--forced-colors`, `--contrast`), `device` (`desktop|iphone-14|iphone-se|small-android|iphone-landscape|iphone-keyboard`), `touch-draw` (`cube-rough|scribble|dot|vertical-drag`), `mobile-audit`, `click`, `fill`, `select`, `press`, `draw` (`cube-rough|scribble|dot|outside|empty|<json>`), `offline`, `back`, `forward`, `cookies`, `reload`, `viewport`, `wait`, `upload`, `screenshot`, `logs`.
 - **Zero-token bots (`bot <action>`):** `signup-join`, `ready`, `play` (`normal|empty|double-submit|chaos|disconnect`), `chat-spam`, `race-join`, `security-fuzz`, `subject-fuzz`, `leave`.
 - **Findings, triage & maintenance:** `finding`, `diagnose`, `annotate`, `queue`, `export-tatr`, `capture-docker-logs`, `cleanup`, `dashboard [--port 4177]`.
+
+## Shareable evidence
+
+Run metadata stores synthetic account labels and emails, never passwords. Keep
+any temporary password needed for a manual second-session check outside run
+outputs. The daemon reports HTTP/console failures without hiding profile 401s.
+Historical password fields have been removed from the current run metadata; this
+does not erase Git history or revoke those old disposable accounts.
+<!-- DOC_TODO: QA_LEGACY_ACCOUNTS — have the operator invalidate historical disposable QA accounts in each database where they were used before sharing evaluation access; changing evidence does not revoke credentials. -->

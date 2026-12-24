@@ -102,6 +102,7 @@ test('player profiles, safe avatars and session-aware friends', { timeout: 30000
     assert.equal(uploaded.status, 201);
     const profile = await uploaded.json() as PlayerProfile;
     assert.match(profile.avatarUrl, /^\/api\/players\/.*\/avatar\?v=/);
+    assert.deepEqual(await (await call('/auth/session', alice.cookie)).json(), { authenticated: true, account: { id: profile.id, label: profile.label, avatarUrl: profile.avatarUrl } });
     assert.equal((await call(`/players/${alice.account.id}/avatar`)).status, 401);
     const image = await fetch(base + profile.avatarUrl, { headers: { Cookie: bob.cookie } });
     assert.equal(image.headers.get('content-type'), 'image/webp'); assert.equal(image.headers.get('x-content-type-options'), 'nosniff');

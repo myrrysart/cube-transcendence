@@ -1,6 +1,6 @@
 # Project Transcendence — Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=8 -->
+<!-- DOC_META: status=review version=9 -->
 <!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, protocols, deployment, or directory ownership. -->
 
 ## 1. Project vision
@@ -156,7 +156,7 @@ the winner.
 
 ## Implementation checkpoint — November 17, 2026
 
-The local creator and solo tools remain available. The Backend practice testing
+Creator and solo tools are internal and excluded from end-user navigation. The Backend practice testing
 screen has been removed from product navigation; persisted practice APIs remain
 for developer regression tests. The Prisma migrations and account/room flow are implemented. See
 [the backend contribution](backend-contribution.md) and
@@ -181,7 +181,10 @@ that CA. SITE_HOST selects the certificate address; APP_ORIGIN matches the HTTPS
 browser address. API/database transport stays inside the Docker network. The
 default API runs in production mode with Secure cookies and guests disabled.
 The global footer exposes /privacy and /terms, rendered from the repository legal
-Markdown documents; their operator review remains open.
+Markdown documents in English, Finnish and Simplified Chinese, selected with the
+UI language. Translation and operator review remain open. Anonymous startup uses
+a public session-status endpoint; profile/game endpoints retain their access
+checks. Result screens display server ranks without recalculating ties.
 <!-- DOC_TODO: OVERVIEW_LOCAL_TLS — verify trusted HTTPS/WSS on every school evaluation device before claiming secure-connection compliance. -->
 <!-- DOC_TODO: OVERVIEW_RELEASE_VERIFICATION — complete manual browser and separate-machine tests, evaluation-module review, legal policy review and local TLS acceptance before claiming a finished deliverable. -->
 

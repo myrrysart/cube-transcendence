@@ -5,7 +5,7 @@ COPY srcs/frontend/package.json srcs/frontend/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY srcs/frontend/ ./
 COPY srcs/core/ /app/srcs/core/
-COPY docs/privacy-policy.md docs/terms-of-service.md /app/docs/
+COPY docs/privacy-policy*.md docs/terms-of-service*.md /app/docs/
 RUN npm run build
 
 FROM caddy:2-alpine

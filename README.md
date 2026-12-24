@@ -2,7 +2,7 @@
 
 # Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=6 -->
+<!-- DOC_META: status=review version=7 -->
 <!-- DOC_SYNC: Review after changes to scope, architecture, gameplay, stack, startup, protocols or deployment. -->
 
 ## Description
@@ -40,29 +40,33 @@ on their computers. Check Docker with `docker info` and `docker compose version`
 3. Build and start everything with one command:
 
    ```console
-   docker compose --env-file .env -f setup/compose.yaml up -d --build --wait
+   ./start.sh
    ```
+
+   This wraps `docker compose --env-file .env -f setup/compose.yaml up --build --wait -d`. Stop with `./stop.sh`; ordinary shutdown preserves saved data.
 
 4. Export and trust the local CA certificate using the next section.
 
-5. Open **https://localhost:8443** and select **Multiplayer**. Create an account,
+5. Open **https://localhost:8443** and sign in or create an account. Then
    create/join a room, mark players ready, and let the host start the round.
 
 The first build needs registry/internet access to download images and dependencies.
 The running game can then be used on the local network. Migrations and the seeded
-challenge are installed automatically. Do not run a separate Vite server for this
+catalog of 735 approved challenges are installed automatically. Do not run a separate Vite server for this
 containerized setup.
 
 ### Player profiles and friends
 
-Open **Multiplayer**, sign in, then choose **My profile / Friends**. Edit your
+Sign in, open the account menu (your avatar), then choose **My Profile**. Edit your
 display name and optional bio, upload a PNG/JPEG/WebP avatar (up to 256 KiB and
 four million pixels), or restore the default avatar. Share the Player ID shown
 on your profile; it is different from a Room ID.
 
-Click a room member's name or enter their Player ID to view a profile and add
-that player to your friends list. Adding is personal: it does not automatically
-add you to their list. You can view and remove friends from the same screen.
+Click a room member's name or use **Find player by ID** in your profile to open a
+player's profile and send a friend request. The recipient accepts or declines it
+in **Notifications**. Acceptance creates a mutual friendship; either player can
+remove it. Friends can be invited into your room; the recipient accepts the room
+invite in Notifications. Invites do not bypass membership or room-capacity checks.
 Online status refreshes every 15 seconds and expires after 45 seconds without
 an authenticated Multiplayer/profile heartbeat. Logout revokes that session
 immediately; another active session can keep a player online.
@@ -162,7 +166,7 @@ computer, use independent browser profiles or normal/private browsing contexts.
 | api | NestJS accounts, sessions, room rules, validation and accepted submissions. |
 | worker | Scores closed rounds using the shared engine and saves the official result. |
 | db | PostgreSQL accounts, rooms, drawings, jobs and results. |
-| migrate | Applies committed Prisma migrations and seeds a challenge, then exits successfully. |
+| migrate | Applies committed Prisma migrations and seeds the approved challenge catalog, then exits successfully. |
 
 Only the frontend port is published by default. The API and database remain
 inside Docker's network. The default host binding is loopback; LAN binding is an
@@ -236,7 +240,11 @@ guest-flow tests; the running API remains in production mode. Integration tests
 use unique temporary database schemas and remove only those
 schemas. They do not reset the application's saved rooms or results. See
 [setup/README.md](setup/README.md) for host development, diagnosis and migration
-notes. A real Chrome/mobile/multi-computer walkthrough is still required in
+notes. For the frontend build and rendered regression tests, install its locked
+Bun dependencies, then run `npm run build` and `npm test` from `srcs/frontend`.
+The frontend suite covers official ranks, real ties, fractional score differences,
+legal-page language selection and dark-theme primary contrast.
+A real Chrome/mobile/multi-computer walkthrough is still required in
 addition to automated tests.
 
 ## Technical Stack
@@ -259,6 +267,8 @@ keeps closed-round scoring outside the request path without adding a queue servi
 ```text
 User ──< Session
 User ──< Friend >── User
+User ──< FriendRequest >── User
+User ──< RoomInvitation >── Room
 User ──< RoomParticipant >── Room ──< Round ──> Challenge
 User ──< RoundParticipant >── Round
 RoundParticipant ── Submission
@@ -272,11 +282,13 @@ Room ──< RoomMessage >── User
 | User | `id UUID`, `label text`, `email text?`, `passwordHash text?`, `bio text`, `avatar bytea?`, `avatarUpdatedAt timestamptz?` | Unique email for accounts; nullable credentials also support development guests. |
 | Session | `tokenHash text` primary key, `userId UUID`, `kind enum`, `expiresAt timestamptz`, `lastSeenAt timestamptz?` | Expiring account/guest session belonging to a user. |
 | RoomMessage | `id UUID`, `roomId/authorId UUID`, `text varchar(500)`, `createdAt timestamptz` | Persisted room chat, indexed latest-window reads and per-sender throttling. |
-| Friend | composite key `userId UUID, friendId UUID` | Directed personal list; foreign keys and no self-friending. |
-| Challenge | `id text`, `geometry JSONB` | Engine geometry reused by rounds. |
-| Room | `id UUID`, `hostId UUID`, `activeRoundId UUID?` | Host and current round; membership is stored separately. |
+| Friend | composite key `userId UUID, friendId UUID` | Two reciprocal rows per accepted friendship; foreign keys and no self-friending. |
+| FriendRequest | `id UUID`, `senderId/recipientId UUID`, `createdAt timestamptz` | Pending request, unique sender/recipient pair; acceptance creates reciprocal Friend rows. |
+| RoomInvitation | `id UUID`, `roomId/senderId/recipientId UUID`, `createdAt/acceptedAt/declinedAt timestamptz?` | Room invite notification and resolution state; unique room/recipient pair. |
+| Challenge | `id text`, `geometry JSONB`, catalog metadata | Approved engine geometry reused by rounds and selected using host filters. |
+| Room | `id UUID`, `hostId UUID`, `activeRoundId UUID?`, style/projection filters, optional duration and close rule | Host, current round and settings; membership is stored separately. |
 | RoomParticipant | composite key `roomId UUID, userId UUID`, `ready boolean`, `lastSeenAt timestamptz?` | Room membership, readiness and presence. |
-| Round | `id UUID`, `challengeId text`, `roomId UUID?`, `startsAt/endsAt timestamptz` | Server-owned challenge and time window. |
+| Round | `id UUID`, `challengeId text`, `roomId UUID?`, `startsAt timestamptz`, `endsAt/closedAt timestamptz?`, `closeRule enum` | Server-owned challenge, optional deadline and early closure. |
 | RoundParticipant | `id UUID`, `roundId UUID`, `userId UUID` | Unique user/round pair; freezes participating users. |
 | Submission | `participantId UUID` primary key, `drawing JSONB`, `receivedAt timestamptz` | At most one accepted drawing per participant. |
 | ScoringJob | `roundId UUID` primary key, `status enum`, `claimToken UUID?`, `leaseUntil timestamptz?`, `attempts integer` | Durable work with expiring claims and retry protection. |
@@ -303,7 +315,7 @@ relationships shown above.
 <!-- DOC_TODO: README_PROJECT_PROCESS — record the team's actual meeting cadence, communication and review process before evaluation. -->
 
 Tasks use Tatr in `tasks/`; see [the task workflow](srcs/md/tatr-how-to.md).
-The implementation includes engine/creator/solo tooling, accounts and sessions,
+The implementation includes internal engine/creator/solo tooling, accounts and sessions,
 rooms/readiness, private drawings, scoring jobs, ranked results and live snapshots.
 The [backend contribution summary](srcs/md/backend-contribution.md) explains the
 backend increment. Confirm contributor attribution in the roster before evaluation.
@@ -319,15 +331,16 @@ work distribution still require the team confirmation marked above.
 
 | Implemented feature | What it does | Contribution area |
 | --- | --- | --- |
-| Engine and authoring tools | Cube geometry, challenge creation/import, stroke feedback, scoring and ranking; browser creator and solo tools. | Engine/frontend tooling |
+| Engine and authoring tools | Cube geometry, challenge creation/import, stroke feedback, scoring and ranking; internal creator and solo tools, excluded from player navigation. | Engine/frontend tooling |
 | Accounts and sessions | Email/password registration and login, logout, expiring cookie sessions and authentication limits. | Backend/data |
-| Player profiles and friends | Editable display name/bio, uploaded/default avatar, account-only player pages, personal friends add/remove and session-aware online status. | Backend/data + frontend integration |
+| Player profiles and friends | Editable display name/bio, uploaded/default avatar, account-only player pages, mutual friend requests, notifications, room invites and session-aware online status; aggregate game statistics for yourself and friends. | Backend/data + frontend integration |
 | Multiplayer interface | Account forms, room controls, drawing canvas, timer and result display connected to the API. | Frontend/backend integration |
-| Rooms and timed rounds | Up to four members, readiness, host-only start and a shared server-owned deadline. | Backend/data + frontend integration |
+| Rooms and timed rounds | Up to four members, readiness, host-only start, 735 approved challenges, style/projection filters, 15/30/60-second or untimed rounds and first/all-submission close rules. | Backend/data + frontend integration |
 | Private submissions | Boundary validation, one accepted drawing per player and no live sharing of strokes. | Backend/data + engine |
 | Room chat | Plain-text messages during play, membership checks, server-side rate limit, latest-50 live/reconnect window and sender profile links. | Backend/data + frontend integration |
 | Live state and results | Authenticated WebSocket snapshots, presence, reconnect and persisted ranked results. | Backend/data + frontend integration |
 | Durable scoring | PostgreSQL job claims, retry leases and a separate scoring worker. | Backend/infrastructure + engine |
+| Presentation | Three selectable themes and English, Finnish and Simplified Chinese UI and legal pages. Translation review remains required. | Frontend |
 | Local/LAN containers | React/Caddy, API, worker, migrations and PostgreSQL started together; persistent database volume. | Backend/infrastructure |
 
 These are contribution areas, not verified individual attribution. The unchanged
@@ -352,20 +365,18 @@ complete demonstration against the supplied subject can establish module credit.
 | Major: standard user management | 2 | Profile editing, validated avatar upload/default, friends and online status are implemented; complete the two-account browser demonstration. | Backend/data + frontend integration |
 | Major: user interaction | 2 | Room chat send/receive plus existing player profiles and friends add/remove/list; demonstrate together and confirm module overlap interpretation with the evaluator. | Backend/data + frontend integration |
 | Major: remote players | 2 | Shared-server LAN setup exists; verify separate computers, latency, disconnects and reconnects. | Infrastructure + integration |
+| Minor: game customization | 1 | Host-selectable challenge style/projection, timer and close rule; demonstrate changes and readiness reset. | Engine + frontend + backend |
+| Minor: support for additional languages | 1 | English, Finnish and Simplified Chinese interface and legal pages; native-speaker review and full browser walkthrough remain required. | Frontend + documentation |
 
-**Subtotal represented in code: 13 candidate points. Remote-player acceptance
-could bring the potential total to 15. The subject requires at least 14.** This
-is not an awarded score: each module must meet its full criteria, and the team
-must confirm that standard user management and user interaction can both be
-credited despite their shared profile/friends requirements. If a candidate is
-rejected, choose enough additional completed modules to reach the minimum.
-Module contributors must be confirmed using the team roster before evaluation.
-
-Possible additional modules to discuss with the team are OAuth (1), two additional
-supported browsers beyond Chrome (1), and health/status monitoring with automated
-backups and disaster recovery (1). These are suggestions, not selected or completed
-modules. The existing health endpoint alone does not complete the operations module.
-<!-- DOC_TODO: README_EXTRA_MODULES — select and implement additional modules with the team, record owners and acceptance evidence, and preferably exceed the 14-point minimum. -->
+**Potential total: 17 candidate points, including remote players and languages.
+The subject requires at least 14 validated points.** These are not awarded points:
+LAN play, complete browser behavior, translation completeness and the full module
+criteria must be demonstrated. Confirm that standard user management and user
+interaction can both be credited despite their shared profile/friends requirements.
+Excluding that two-point overlap candidate leaves 15 potential points; losing the
+remote-player candidate as well would leave 13. Confirm contributors in the team
+roster and review the current subject rather than relying on this estimate.
+<!-- DOC_TODO: README_EXTRA_MODULES — confirm accepted module coverage with the team after demonstrations and add another completed module if accepted coverage falls below 14 points. -->
 
 Registration/login is mandatory and does not alone earn the standard-user module.
 The added profile/avatar/friends flow is the separate two-point candidate described
@@ -392,8 +403,7 @@ solutions. Git history supports this review but does not replace team confirmati
 ## Remaining evaluation requirements
 
 - Confirm the team roster, all required roles and individual contributions. The
-  supplied subject specifies **4–5 members**; the previously described three-person
-  team needs an official clarification or an eligible team arrangement.
+  supplied subject specifies **4–5 members**; confirm the actual roster and any official exception before evaluation.
 - Complete and demonstrate at least **14 module points**, with clear owners.
 - Verify **HTTPS/WSS** and local CA trust on the actual evaluation computers;
   public hosting is not required.
@@ -410,7 +420,9 @@ The app exposes [Privacy Policy](docs/privacy-policy.md) at `/privacy` and
 [Terms of Service](docs/terms-of-service.md) at `/terms`. Footer links are available
 on all screens and open separately so an unfinished drawing is not discarded.
 These pages describe current local operation and use the supplied team contact.
-They do not implement account deletion/export or complete a GDPR module.
+Both pages follow the selected English, Finnish or Simplified Chinese language.
+The translation drafts require teammate review alongside the English operator
+details. These pages do not implement account deletion/export or complete a GDPR module.
 <!-- DOC_TODO: README_LEGAL_REVIEW — have the team verify the published policy, contact mailbox and request/deletion procedure before evaluation. -->
 
 ## Resources
