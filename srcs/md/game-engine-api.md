@@ -1,6 +1,6 @@
 # Game engine API boundary
 
-<!-- DOC_META: status=ready version=6 -->
+<!-- DOC_META: status=ready version=7 -->
 <!-- DOC_SYNC: Review after changes to game rules, challenge geometry, submission protocol, scoring, ranking, or result visibility. -->
 
 ## Purpose and ownership
@@ -15,7 +15,8 @@ once after a round closes.
 
 The engine receives all final round drawings together, evaluates them against
 the supplied challenge, and returns those drawings ordered by rank with
-per-point feedback. Drawings remain private while a round is active and become
+per-point feedback. The UI displays the returned rank directly; rounding a score
+for display must never change ranks or ties. Drawings remain private while a round is active and become
 visible to every room participant only in the published result.
 
 ## Shared drawing format

@@ -4,6 +4,7 @@ import {
   CHALLENGE_PROJECTIONS,
   CHALLENGE_STYLES,
   type Account,
+  type SessionStatus,
   type RoomView,
   type RoundCloseRule,
   type RoundDurationSeconds,
@@ -308,15 +309,11 @@ export function Multiplayer({
   useEffect(() => {
     let cancelled = false
 
-    void api<Profile>('/profile').then(reply => {
+    void api<SessionStatus>('/auth/session').then(reply => {
       if (cancelled) return
 
-      if (reply.ok) {
-        setAccount({
-          id: reply.data.id,
-          label: reply.data.label,
-          avatarUrl: reply.data.avatarUrl,
-        })
+      if (reply.ok && reply.data.authenticated) {
+        setAccount(reply.data.account)
       }
 
       setChecked(true)

@@ -1,6 +1,6 @@
 # Player profiles and friends
 
-<!-- DOC_META: status=review version=3 -->
+<!-- DOC_META: status=review version=4 -->
 <!-- DOC_SYNC: Review after profile, avatar, friendship, session-presence or player navigation changes. -->
 
 This increment targets the subject's two-point standard user-management module:
@@ -43,7 +43,8 @@ that the person is at the keyboard; background throttling may mark them offline.
 Profile/friends data refresh every 15 seconds while displayed.
 
 Profile pages are reachable through My profile, room member links, friends, and
-an enter-player-ID field. Editing or viewing a profile keeps the multiplayer room
+an enter-player-ID field. Your own profile shows a selectable Player ID and a
+copy button with translated success/failure feedback. Editing or viewing a profile keeps the multiplayer room
 connection mounted and hides its board, preserving unsubmitted strokes. Return
 to the game to continue. Backend practice is removed from the product UI; its
 HTTP test routes remain opt-in for automated developer tests. Creator studio,
@@ -59,6 +60,13 @@ idempotent friends, self/unknown IDs, multiple sessions, logout and presence exp
 
 ## API boundary
 
+- GET /api/auth/session is a public, non-cacheable session-discovery boundary.
+  It returns HTTP 200 with `{ authenticated: false, account: null }` for missing,
+  expired, revoked or guest sessions. A valid registered session returns
+  `{ authenticated: true, account: { id, label, avatarUrl } }` only. Email,
+  credentials, session tokens and other private profile fields are excluded.
+  The initial UI uses this endpoint; protected endpoints still reject anonymous
+  requests with HTTP 401.
 - GET /api/profile and PUT /api/profile read/edit only the signed-in account.
 - POST /api/profile/avatar validates and replaces the current avatar; DELETE
   /api/profile/avatar restores the bundled default.

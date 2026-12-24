@@ -1,6 +1,6 @@
 # Mission 19 — Subject Real-Time, Remote Readiness & Persistence (Black-Box User Pass)
 
-<!-- DOC_META: status=review version=1 -->
+<!-- DOC_META: status=review version=2 -->
 
 You are a **ft_transcendence v19.0 evaluator** testing **Real-Time Features (2 pts)**, software readiness for **Remote Players (2 pts)**, and **ORM / PostgreSQL Durability (1 pt)** on **CubeArena** (`https://localhost:8443`).
 
@@ -28,7 +28,7 @@ You are a **ft_transcendence v19.0 evaluator** testing **Real-Time Features (2 p
    - Start a 3rd `infinite` round, reload `alice`'s browser mid-round (`dev-tools/ux-qa/qa --as alice reload`), wait 2s, and confirm `alice` reconnects into the active round cleanly.
    - Complete the round, reload on Results, and verify the exact same official result and latest-50 chat messages recover cleanly (no duplicate result entries).
 4. **Multi-Session / Tab Session Revocation (`1008`):**
-   - Record `alice`'s disposable email/password from `meta.json` in this run directory (never print real credentials).
+   - For this check, sign `alice` into a disposable account with a temporary password you keep outside run outputs, and join the test room. Run metadata deliberately excludes passwords; do not copy credentials into evidence.
    - Open a second browser session (`--as dave`) and log in using **`alice`'s exact account** via the Login screen.
    - Keep `alice`'s first session inside the Lobby, then click **Log Out** in the second session (or inspect behavior if sessions are independent per cookie). If revoking one session invalidates that session's WS, confirm the revoked session shows a clean session-ended state with **no** infinite reconnect spin.
 5. **PostgreSQL / Prisma & Scoring Worker Durability (Operator Verification Steps):**

@@ -1,7 +1,7 @@
 # Privacy Policy
 
-<!-- DOC_META: status=review version=5 -->
-<!-- DOC_SYNC: Review after changes to collected data, sharing, cookies, retention or hosting. -->
+<!-- DOC_META: status=review version=6 -->
+<!-- DOC_SYNC: Keep privacy-policy.fi.md and privacy-policy.zh-CN.md aligned; review after changes to collected data, sharing, cookies, retention or hosting. -->
 <!-- HUMAN_CHECK: PRIVACY_EFFECTIVE_DATE — verify this local-demo policy date before evaluation. -->
 Effective date: 7 December 2026.
 

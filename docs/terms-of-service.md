@@ -1,7 +1,7 @@
 # Terms of Service
 
-<!-- DOC_META: status=review version=5 -->
-<!-- DOC_SYNC: Review after changes to gameplay, account handling, hosting or moderation capabilities. -->
+<!-- DOC_META: status=review version=6 -->
+<!-- DOC_SYNC: Keep terms-of-service.fi.md and terms-of-service.zh-CN.md aligned; review after changes to gameplay, account handling, hosting or moderation capabilities. -->
 <!-- HUMAN_CHECK: TERMS_EFFECTIVE_DATE — verify this local-demo terms date before evaluation. -->
 Effective date: 7 December 2026.
 

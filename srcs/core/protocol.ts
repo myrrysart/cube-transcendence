@@ -59,6 +59,7 @@ export function isRoundCloseRule(value: unknown): value is RoundCloseRule {
 }
 
 export type Account = { readonly id: string; readonly label: string; readonly avatarUrl?: string };
+export type SessionStatus = { readonly authenticated: false; readonly account: null } | { readonly authenticated: true; readonly account: Account };
 export type RoundPrompt = {
   readonly roundId: string; readonly startsAt: string; readonly endsAt: string | null;
   readonly closeRule: RoundCloseRule;
