@@ -103,9 +103,9 @@
         "x": 0.05,
         "y": 0.243,
         "color": "#ff3b8d",
+        "label": "Stale 'request sent' status persists",
         "w": 0.33,
-        "h": 0.03,
-        "label": "Stale 'request sent' status persists"
+        "h": 0.03
       },
       {
         "id": "A-02",
@@ -114,9 +114,9 @@
         "x": 0.842,
         "y": 0.407,
         "color": "#ff3b8d",
+        "label": "Already friends",
         "w": 0.083,
-        "h": 0.044,
-        "label": "Already friends"
+        "h": 0.044
       }
     ],
     "diagnosis": {
@@ -475,6 +475,7 @@
     "route": "decided",
     "notes": "[Pass 1 triaged: false positive]",
     "tags": [],
+    "priority": "normal",
     "annotations": [
       {
         "id": "A-01",
@@ -499,8 +500,6 @@
       "contractRef": "srcs/md/project_overview.md",
       "suggestedFix": "No product fix required; QA should verify the popup tab. If same-tab navigation is preferred, remove target=\"_blank\" from the legal footer links.",
       "diagnosedAt": "2026-12-17T02:17:05.439Z"
-    },
-    "priority": "normal",
-    "resolutionOutcome": "won_t_fix"
+    }
   }
 ]

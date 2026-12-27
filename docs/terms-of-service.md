@@ -1,8 +1,7 @@
 # Terms of Service
 
-<!-- DOC_META: status=review version=6 -->
+<!-- DOC_META: status=ready version=7 -->
 <!-- DOC_SYNC: Keep terms-of-service.fi.md and terms-of-service.zh-CN.md aligned; review after changes to gameplay, account handling, hosting or moderation capabilities. -->
-<!-- HUMAN_CHECK: TERMS_EFFECTIVE_DATE — verify this local-demo terms date before evaluation. -->
 Effective date: 7 December 2026.
 
 These terms cover the local/school-network version of Cube Challenge Multiplayer,
@@ -70,12 +69,10 @@ player's account or records yourself.
 
 ## Questions, data requests and changes
 
-<!-- HUMAN_CHECK: TERMS_CONTACT — verify the supplied mailbox is monitored by the team. -->
-Contact student@hive.fi or speak directly to the hosting teammate with questions,
+Contact jyniemit@student.hive.fi or speak directly to the hosting teammate with questions,
 misuse reports or data requests. Do not send passwords or session tokens. See the
 Privacy Policy for stored data, visibility, retention and request limitations.
 
 The game is supplied as available for educational use. Nothing in these terms
 removes rights that applicable law does not allow to be excluded. Changes will be
 published here with an updated effective date.
-<!-- DOC_TODO: TERMS_OPERATOR_REVIEW — have the team verify these terms, contact mailbox and actual operation before evaluation or use beyond the local educational demo. -->

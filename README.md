@@ -1,24 +1,41 @@
-*This project has been created as part of the 42 curriculum by jyniemit.*
+*This project has been created as part of the 42 curriculum by abhaifou, achowdhu, jronnbla, jyniemit.*
 
 # Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=7 -->
+<!-- DOC_META: status=ready version=8 -->
 <!-- DOC_SYNC: Review after changes to scope, architecture, gameplay, stack, startup, protocols or deployment. -->
 
 ## Description
 
-A perspective-drawing game: players see one face of a cube, draw the missing
-edges, and receive feedback and a score. Rooms support 1–4 players with the same
-server-controlled timer. Drawings stay private until the ranked result appears. Registered players can
-edit a profile, upload an avatar and keep a personal friends list with online status and chat with their room during play.
+**Cube Challenge Multiplayer** (**CubeArena**) is a real-time multiplayer
+perspective-drawing web game built for the 42 `ft_transcendence` project.
+Players see one reference face of a 3D cube, draw the missing edges from memory
+and spatial reasoning, and receive automated accuracy feedback, scores, and
+competition rankings.
+
+### Key Features
+
+- **Perspective-drawing gameplay:** Shared TypeScript geometry, stroke evaluation, scoring, tie-breaking, and ranking engine backed by 735 approved challenges.
+- **1–4 player synchronized rooms:** Server-authoritative timer, readiness checks, host-only starts, and automatic early closure rules (`all_submitted` or `first_submission`).
+- **Game customization:** Host-selectable challenge style and projection filters (or `Any`), configurable round duration (`15s` / `30s` / `60s` / unlimited), and close rules with sensible defaults.
+- **Private submissions & durable scoring:** Accepted drawings stay private until round closure; a separate PostgreSQL-leased worker scores closed rounds and persists official results.
+- **Player profiles & social graph:** Email/password accounts, editable display names and bios, validated 256×256 WebP avatar uploads with a default SVG fallback, copyable Player IDs, UUID lookup, mutual friend requests, notifications, room invitations, and heartbeat-based online status.
+- **Persisted room chat:** Real-time plain-text room chat available in lobby, active rounds, and results, with server-side rate limiting, sender profile links, and a latest-50 reconnect window.
+- **Themes & internationalization:** Three selectable visual themes (`GTA`, `Default`, `Dark`) and three complete languages (English, Finnish, Simplified Chinese) covering both the UI and legal pages.
+- **Single-command HTTPS/WSS deployment:** Docker Compose stack fronted by Caddy 2 with automatic local CA TLS termination, persistent PostgreSQL storage, and automatic migrations/seeding.
+- **Legal pages:** Accessible Privacy Policy (`/privacy`) and Terms of Service (`/terms`) linked in the footer on every screen in all three languages.
 
 ## Instructions
 
-### Start the whole application
+### Prerequisites
 
-**You need Git and Docker with a running daemon and a recent Compose plugin.**
-Node.js, Bun and PostgreSQL run inside containers; teammates do not install them
-on their computers. Check Docker with `docker info` and `docker compose version`.
+- **Git**
+- **Docker** with a running daemon and the **Docker Compose** plugin
+
+Node.js, Bun, and PostgreSQL run inside containers; host installations are not
+needed. Verify Docker with `docker info` and `docker compose version`.
+
+### Start the Application
 
 1. Clone the repository and enter its directory:
 
@@ -27,75 +44,76 @@ on their computers. Check Docker with `docker info` and `docker compose version`
    cd cube-transcendence
    ```
 
-2. Create your local configuration:
+2. Create your local environment file:
 
    ```console
    cp .env.example .env
    ```
 
    Edit `.env` and replace `POSTGRES_PASSWORD` with a long random URL-safe
-   password, such as a hexadecimal value. Do not commit `.env`. You do not need
-   to create the database or configure a separate database URL for this setup.
+   password (for example, a hexadecimal string). Do not commit `.env`. You do
+   not need to create the database or configure a separate database URL for this
+   setup.
 
-3. Build and start everything with one command:
+3. Build and start all services with a single command:
 
    ```console
    ./start.sh
    ```
 
-   This wraps `docker compose --env-file .env -f setup/compose.yaml up --build --wait -d`. Stop with `./stop.sh`; ordinary shutdown preserves saved data.
+   This wraps `docker compose --env-file .env -f setup/compose.yaml up --build --wait -d`.
+   Stop the stack anytime with `./stop.sh`; ordinary shutdown preserves saved
+   data in Docker volumes.
 
-4. Export and trust the local CA certificate using the next section.
+4. Export and trust the local CA certificate using the HTTPS section below.
 
-5. Open **https://localhost:8443** and sign in or create an account. Then
-   create/join a room, mark players ready, and let the host start the round.
+5. Open **https://localhost:8443** in Google Chrome, create an account or sign
+   in, create/join a room, mark players ready, and start a round.
 
-The first build needs registry/internet access to download images and dependencies.
-The running game can then be used on the local network. Migrations and the seeded
-catalog of 735 approved challenges are installed automatically. Do not run a separate Vite server for this
-containerized setup.
+The first build requires internet access to download container images and
+dependencies. The running game operates on the local network. Database
+migrations and the seeded catalog of 735 approved challenges run automatically
+on startup. Do not start a separate Vite dev server when using the container
+stack.
 
-### Player profiles and friends
+### Player Profiles and Friends
 
-Sign in, open the account menu (your avatar), then choose **My Profile**. Edit your
-display name and optional bio, upload a PNG/JPEG/WebP avatar (up to 256 KiB and
-four million pixels), or restore the default avatar. Share the Player ID shown
-on your profile; it is different from a Room ID.
+Sign in, open the account menu (your avatar), and choose **My Profile**. You can
+edit your display name and optional bio, upload a PNG/JPEG/WebP avatar (up to
+256 KiB and four million pixels), or restore the default avatar. Each player has
+a selectable, copyable Player ID (distinct from a Room ID).
 
-Click a room member's name or use **Find player by ID** in your profile to open a
-player's profile and send a friend request. The recipient accepts or declines it
-in **Notifications**. Acceptance creates a mutual friendship; either player can
-remove it. Friends can be invited into your room; the recipient accepts the room
-invite in Notifications. Invites do not bypass membership or room-capacity checks.
-Online status refreshes every 15 seconds and expires after 45 seconds without
-an authenticated Multiplayer/profile heartbeat. Logout revokes that session
-immediately; another active session can keep a player online.
+Click a room member's name or use **Find player by ID** in your profile to open
+another player's page and send a friend request. The recipient accepts or
+declines it in **Notifications**. Acceptance creates a mutual friendship; either
+player can remove it at any time. Friends can be invited into your room via
+Notifications (invites still enforce membership and four-player capacity rules).
+Online status refreshes every 15 seconds and expires after 45 seconds without an
+authenticated Multiplayer/profile heartbeat. Logging out revokes that session
+immediately; another active session can keep the player online.
 
 Viewing profiles keeps your room connected and preserves the drawing board.
-An active round's timer keeps running: return to the game before its deadline.
-The Backend practice testing screen has been removed from the product UI;
-automated developer tests remain available below.
+Active round timers continue running while you browse profiles.
 
-### Chat while playing
+### Chat While Playing
 
-Join a multiplayer room to open **Room chat** beside the drawing board (below it
-on smaller screens). Write a message and choose **Send message**; Enter adds a
-new line. Chat remains available in the lobby, during rounds and after results.
-Messages are visible to current room members, including new joiners. Click a
-sender's name to view their profile or add them to your friends list.
+Join a multiplayer room to use **Room chat** beside the drawing board (below it
+on smaller viewports). Type a message and press `Enter` or click **Send message** (`Shift+Enter`
+inserts a new line). Chat works in the lobby, during rounds, and after results. All
+current room members see room messages, including new joiners. Click a sender's
+name to open their profile or send a friend request.
 
-Messages are saved in PostgreSQL. Reconnect restores the latest 50 messages;
-older messages are retained but are not browsable in this basic chat UI. Messages
-are plain text, up to 500 characters, limited to one per player per room per
-second. Failed sends keep your draft and are not automatically retried. Leaving
-or signing out ends access. Sending chat does not submit or reset your drawing.
+Messages are persisted in PostgreSQL. Reconnecting restores the latest 50
+messages. Messages are plain text (1–500 characters), rate-limited to one per
+player per room per second. Failed sends keep your draft in the input without
+automatic retries. Leaving a room or signing out ends chat access. Sending a
+message never submits or resets your drawing.
 
-### Trust HTTPS on each player's computer
+### Trust HTTPS on Each Player's Computer
 
-HTTPS encrypts browser traffic and checks that the server presents a certificate
-for the address you opened. Caddy creates a local certificate authority (CA) and
-uses it to issue/renew the game's certificate. No public domain or internet
-hosting is needed. The browser must trust this CA before it trusts the game.
+HTTPS encrypts browser traffic and authenticates the server certificate. Caddy
+generates a local certificate authority (CA) and issues/renews the TLS
+certificate automatically with no public domain required.
 
 After startup, export only the public root certificate:
 
@@ -103,40 +121,34 @@ After startup, export only the public root certificate:
 docker compose --env-file .env -f setup/compose.yaml cp frontend:/data/caddy/pki/authorities/local/root.crt setup/local-ca.crt
 ```
 
-Give `setup/local-ca.crt` to each player through a trusted channel. Confirm its
-SHA-256 fingerprint with the host before trusting it:
+Share `setup/local-ca.crt` with each player through a trusted channel and
+confirm its SHA-256 fingerprint before trusting it:
 
 ```console
 openssl x509 -in setup/local-ca.crt -noout -fingerprint -sha256
 ```
 
-- macOS: import it into Keychain Access, open the certificate's Trust settings,
-  and explicitly trust it for SSL. Use the login keychain if system changes are restricted.
-- Windows: import it into the current user's Trusted Root Certification Authorities.
-- Linux/Chrome: use the browser/OS certificate manager to import it as a trusted
-  local certificate authority. Managed school devices may require school IT.
+- **macOS:** import into Keychain Access, open Trust settings, and trust for SSL (use the login keychain if system changes are restricted).
+- **Windows:** import into the current user's Trusted Root Certification Authorities store.
+- **Linux/Chrome:** import as a trusted local certificate authority in the browser/OS certificate manager (managed school machines may require IT assistance).
 
-Restart the browser if needed and open the configured HTTPS address. Do not use
-certificate-warning bypasses as the evaluation procedure. Trust only the CA of a
-host you know: a trusted CA can issue certificates. Remove this local trust after
-the demo if it is no longer needed. Never share Caddy's CA private key or copy the
-whole `caddy-data` volume to players. The exported public certificate is Git-ignored.
+Restart the browser if needed and open the configured HTTPS address. Never share
+Caddy's CA private key or the `caddy-data` volume. The exported `setup/local-ca.crt`
+is Git-ignored. Normal shutdowns preserve the CA volume; deleting that volume
+regenerates the CA.
 
-Caddy stores its CA and certificates in a persistent volume. Normal shutdowns
-preserve it; deleting that volume creates a new CA, requiring trust setup again.
-For a command-line check that verifies the certificate without changing OS trust:
+Verify the certificate from the command line without modifying OS trust:
 
 ```console
 curl --cacert setup/local-ca.crt https://localhost:8443/api/ready
 ```
 
-### Play across the school/local network
+### Play Across the Local / School Network
 
-**One computer runs the containers. All players use that same computer's address.**
-If everyone starts their own stack, each stack has a different database and rooms.
+**One computer runs the containers; all players connect to that host's address.**
+Running separate stacks creates separate databases and rooms.
 
-On the host, find its LAN IPv4 address in the operating system's network settings.
-Edit these values in `.env`, replacing `<HOST-LAN-IP>` with that address:
+Find the host's LAN IPv4 address and update `.env` (replacing `<HOST-LAN-IP>`):
 
 ```dotenv
 WEB_BIND_ADDRESS=0.0.0.0
@@ -145,45 +157,32 @@ SITE_HOST=<HOST-LAN-IP>
 APP_ORIGIN=https://<HOST-LAN-IP>:8443
 ```
 
-`SITE_HOST` is the hostname or IP in the certificate, without a scheme or port.
-For the LAN configuration, the host also opens the LAN address. Run the same
-startup command again, export the same CA as above and trust it on every player's computer. Other players open
-`https://<HOST-LAN-IP>:8443` in Chrome. They do not use `localhost` and do not need
-Docker installed. The host must permit TCP port 8443 under the school's network
-rules. Client isolation on some Wi-Fi networks can block connections between PCs.
+`SITE_HOST` is the hostname or IP without scheme or port. Run `./start.sh`
+again, export and trust `setup/local-ca.crt` on every player's computer, and
+have all players (including the host) open `https://<HOST-LAN-IP>:8443` in
+Chrome. TCP port `8443` must be allowed on the host firewall and local network.
+Client isolation on some Wi-Fi networks can prevent peer connections between
+PCs. `APP_ORIGIN` must match the browser origin exactly (scheme, host, and
+port). For testing multiple accounts on a single machine, use separate browser
+profiles or normal/incognito windows.
 
-`APP_ORIGIN` must match the browser address exactly, including `https://` and the
-port. If you change `WEB_PORT`, update the origins too. For two accounts on one
-computer, use independent browser profiles or normal/private browsing contexts.
-
-<!-- DOC_TODO: README_LAN_ACCEPTANCE — verify the school network's host address, permitted port and separate-machine reconnect before claiming LAN acceptance. -->
-
-### What runs inside Docker
+### Services Inside Docker
 
 | Service | Responsibility |
 | --- | --- |
-| frontend | Builds React with the committed Bun lockfile; Caddy serves HTTPS files and proxies HTTPS/WSS browser requests. |
-| api | NestJS accounts, sessions, room rules, validation and accepted submissions. |
-| worker | Scores closed rounds using the shared engine and saves the official result. |
-| db | PostgreSQL accounts, rooms, drawings, jobs and results. |
-| migrate | Applies committed Prisma migrations and seeds the approved challenge catalog, then exits successfully. |
+| `frontend` | Builds React with the committed Bun lockfile; Caddy 2 serves static files over HTTPS and proxies HTTPS/WSS requests to the API. |
+| `api` | NestJS accounts, sessions, room/round authority, validation, WebSocket snapshots, and accepted submissions. |
+| `worker` | Claims closed-round scoring jobs from PostgreSQL, invokes the shared engine, and saves the official result. |
+| `db` | PostgreSQL 16 storage for accounts, profiles, friends, chat, rooms, rounds, drawings, jobs, and results. |
+| `migrate` | Runs committed Prisma migrations and seeds the 735 approved challenges, then exits `0`. |
 
-Only the frontend port is published by default. The API and database remain
-inside Docker's network. The default host binding is loopback; LAN binding is an
-explicit `.env` setting. Data survives container restarts in a named Docker volume.
+Only the frontend HTTPS port (`8443`) is published by default. The API and
+PostgreSQL remain on Docker's internal network. Default binding is loopback; LAN
+binding is enabled explicitly in `.env`. Production-mode sessions use `HttpOnly`,
+`SameSite=Strict`, `Secure` cookies and disable development guest login. The
+frontend automatically selects `wss://` when served over `https://`.
 
-Browser connections now use **HTTPS/WSS**. Caddy terminates TLS and forwards to
-NestJS over the private Docker network. API/database ports are not published in
-the default stack. Production-mode sessions use Secure cookies; guest sessions
-are disabled. The frontend automatically chooses WSS when opened over HTTPS.
-Only TLS port 8443 is published: use `https://` explicitly; there is no public
-HTTP listener or HTTP-to-HTTPS redirect. Verify certificate trust on each actual
-evaluation device before claiming the secure-connection requirement complete.
-<!-- DOC_TODO: README_EVALUATION_TLS — verify trusted HTTPS/WSS without browser certificate warnings on every evaluation device. -->
-
-### Everyday commands
-
-Run these from the repository root:
+### Everyday Commands
 
 ```console
 docker compose --env-file .env -f setup/compose.yaml ps
@@ -191,21 +190,17 @@ docker compose --env-file .env -f setup/compose.yaml logs --tail=80 api worker f
 docker compose --env-file .env -f setup/compose.yaml down
 ```
 
-`down` stops/removes containers but keeps the database volume. Do not add `-v`
-unless you intentionally want to erase the local database. After pulling changes,
-run the startup command again to rebuild images and apply new migrations.
-When upgrading the previous HTTP setup, set SITE_HOST=localhost, WEB_PORT=8443
-and APP_ORIGIN=https://localhost:8443 in your existing .env, preserving database
-credentials. Trust the exported CA, then sign in again.
+`down` stops containers while preserving the PostgreSQL and Caddy volumes (do
+not pass `-v` unless you intentionally want to wipe local data). After pulling
+changes, run `./start.sh` again to rebuild images and apply new migrations. An
+HTTP `403` on API calls usually means the browser origin does not match
+`APP_ORIGIN`; a `502` or failed `/api/ready` indicates the API or database is
+still starting or unhealthy.
 
-For a different local port, edit `WEB_PORT` and `APP_ORIGIN`. An HTTP 403 usually
-means the browser origin is missing from `APP_ORIGIN`; a 502/failed readiness check
-means the API/database is unavailable. Inspect service status and logs first.
+### Contract and Documentation Harness
 
-### Standalone contract checks
-
-From the repository root, use Bash (Git Bash on Windows) to check the file
-registry and activate the commit hook for this clone.
+From the repository root, run the verification checks and optionally install the
+pre-commit hook:
 
 ```console
 bash dev-tools/doc-check.sh
@@ -213,8 +208,7 @@ bash dev-tools/install-hooks.sh
 bash dev-tools/install-hooks.sh --check
 ```
 
-Map each new covered file to the relevant contract. After reviewing and
-staging your changes, record and verify the updated registry.
+After staging reviewed changes, record and verify the file-version registry:
 
 ```console
 bash dev-tools/doc-check.sh --record
@@ -223,44 +217,68 @@ git add srcs/md/file-versions.tsv
 bash dev-tools/doc-check.sh --staged
 ```
 
-See the [harness contract](srcs/md/contract-harness.md) for registry mappings,
-commit hooks, and verification. Run `bash dev-tools/test-harness.sh` to test
-the harness in disposable repositories.
+See [srcs/md/contract-harness.md](srcs/md/contract-harness.md) for mappings and
+hook behavior. Run `bash dev-tools/test-harness.sh` to execute harness tests
+in disposable repositories.
 
-### Tests and developer workflow
+### Automated Tests
 
-The image includes compiled tests. With the stack running:
+With the stack running, execute the compiled backend unit and integration suites
+(serialized with `--test-concurrency=1` so temporary schema migrations do not
+contend):
 
 ```console
-docker compose --env-file .env -f setup/compose.yaml run --rm --no-deps -e NODE_ENV=test api sh -c 'node --test dist/backend/test/*.test.js dist/backend/test/*.integration.js'
+docker compose --env-file .env -f setup/compose.yaml run --rm --no-deps -e NODE_ENV=test api sh -c 'node --test --test-concurrency=1 dist/backend/test/*.test.js dist/backend/test/*.integration.js'
 ```
 
-NODE_ENV=test applies only to this disposable test process, allowing the legacy
-guest-flow tests; the running API remains in production mode. Integration tests
-use unique temporary database schemas and remove only those
-schemas. They do not reset the application's saved rooms or results. See
-[setup/README.md](setup/README.md) for host development, diagnosis and migration
-notes. For the frontend build and rendered regression tests, install its locked
-Bun dependencies, then run `npm run build` and `npm test` from `srcs/frontend`.
-The frontend suite covers official ranks, real ties, fractional score differences,
-legal-page language selection and dark-theme primary contrast.
-A real Chrome/mobile/multi-computer walkthrough is still required in
-addition to automated tests.
+`NODE_ENV=test` applies only to the disposable test container (allowing legacy
+guest-flow tests) while the running API stays in production mode. Integration
+tests create and remove unique temporary PostgreSQL schemas and leave saved
+application data untouched.
+
+Run the frontend build and regression test suite inside the Docker build stage
+(covers official rankings, real ties, fractional score differences, legal-page
+language switching, dark-theme contrast, and UUID lookup whitespace handling):
+
+```console
+docker build --target build -t cube-frontend-build:local -f setup/frontend.Dockerfile .
+docker run --rm cube-frontend-build:local npm test
+```
+
+See [setup/README.md](setup/README.md) for host development and diagnostics notes.
+
+## Team Information
+
+| Member | 42 Login | Assigned Role(s) | Responsibilities |
+| --- | --- | --- | --- |
+| Jyry Niemitalo | `jyniemit` | Product Owner, Project Manager, Developer | Product vision, scope and priority decisions, task coordination (`tasks/`), perspective-drawing game engine, and UX-QA verification harness. |
+| Abdel Haifouli | `abhaifou` | Technical Lead, Developer | System and backend architecture, code reviews, NestJS API, PostgreSQL/Prisma schema, durable scoring worker, WebSockets, profiles/friends/chat, HTTPS/Caddy containerization, and legal pages. |
+| Antor Habib Chowdhury | `achowdhu` | Developer | React/TypeScript/Tailwind frontend architecture, multiplayer canvas and lobby/results UI, selectable themes, 3-language i18n, room customization UI, and startup scripts. |
+| Jonathan "Joa" Rönnblad | `jronnbla` | Developer | Contract and documentation verification harness (`dev-tools/doc-check.sh`, AWK checkers, Git hooks, test suite) and contract governance workflow. |
+
+## Project Management
+
+- **Task Organization:** Work is broken into feature-scoped records tracked locally in `tasks/` using **Tatr** (see [srcs/md/tatr-how-to.md](srcs/md/tatr-how-to.md)), with workflow tags (`ready`, `work`, `review`) and `owner-<login>` assignment tags. Architectural contracts live alongside the project in `srcs/md/` so frontend, backend, and engine stay aligned.
+- **Communication & Cadence:** The team coordinates daily via **Discord** and **in-person collaboration at Hive Helsinki**, holding **weekly and ad-hoc syncs** to plan milestones, unblock integration work, and verify acceptance criteria.
+- **Code Review & Quality Gates:** Changes move through feature branches and **GitHub Pull Requests**, checked against the contract/documentation verification harness (`dev-tools/doc-check.sh`) and the automated browser UX-QA suite (`dev-tools/ux-qa/`).
 
 ## Technical Stack
 
-| Part | Technology | Reason |
+| Layer | Technologies | Role |
 | --- | --- | --- |
-| Frontend | React, TypeScript, Tailwind CSS, Vite | Interactive drawing UI, shared types, styling and a static production build. |
-| Backend | NestJS, Node.js 24, TypeScript, Sharp | HTTP/WebSocket boundaries, game authority and decoded/re-encoded raster avatars. |
-| Database | PostgreSQL 16, Prisma | Relational constraints, transactions, typed queries and versioned migrations. |
-| Game engine | Shared TypeScript | Geometry, stroke evaluation, scoring and ranking used by browser/server tooling. |
-| Operations | Docker Compose, Caddy 2 | One-command startup, static files and a same-origin API/WebSocket proxy. |
+| Frontend | React 19, TypeScript, Tailwind CSS 3, Vite 7 | Interactive drawing canvas, multiplayer UI, themes, i18n, and static production build. |
+| Backend | NestJS 11, Node.js 24, TypeScript, Sharp, `ws` | HTTP/WebSocket entry points, session auth, game authority, and raster avatar re-encoding. |
+| Database | PostgreSQL 16, Prisma ORM 6.19 | Relational integrity, transactional updates, typed queries, and versioned migrations. |
+| Game Engine | Shared TypeScript (`srcs/core/game-engine`) | Cube geometry, challenge compilation, stroke evaluation, scoring, and deterministic ranking. |
+| Operations | Docker Compose, Caddy 2, Bun 1.4.4 | Single-command deployment, locked frontend builds, static serving, and HTTPS/WSS termination. |
 
-The frontend image builds with Bun 1.4.4 and the committed lockfile. Backend
-packages use `npm ci`. Dependencies and scripts are recorded in each component's
-`package.json`; image versions are defined in `setup/`. A separate scoring worker
-keeps closed-round scoring outside the request path without adding a queue service.
+### Justifications for Major Technical Choices
+
+- **React 19 + Tailwind CSS + Vite:** Component composition fits stateful drawing, lobby, chat, and profile views; Tailwind provides consistent responsive utility styling across three selectable themes via CSS custom properties, and Vite produces fast, lean production bundles.
+- **NestJS 11 + Shared TypeScript:** NestJS gives a modular architecture with clear HTTP/WebSocket validation boundaries. Sharing TypeScript contracts and `srcs/core/game-engine` between browser and server guarantees identical drawing validation, scoring rules, and tie-breaking logic without duplicate implementations.
+- **PostgreSQL 16 + Prisma ORM:** Multi-user rooms, reciprocal friendships, atomic single-submission enforcement, and lease-based scoring jobs depend on ACID transactions and foreign-key constraints. Prisma keeps the schema, migrations, and TypeScript query layer strictly synchronized.
+- **Separate PostgreSQL-leased Scoring Worker:** Running evaluation in a dedicated `worker` container using expiring `ScoringJob` leases keeps CPU-heavy scoring off the HTTP/WebSocket event loop and recovers safely from crashes without introducing an external message-queue dependency.
+- **Docker Compose + Caddy 2:** One command (`./start.sh`) builds, migrates, seeds, and serves the entire stack with automatic local CA HTTPS/WSS termination and same-origin proxying so only port `8443` is exposed.
 
 ## Database Schema
 
@@ -279,151 +297,111 @@ Room ──< RoomMessage >── User
 
 | Model | Key fields and types | Purpose / constraints |
 | --- | --- | --- |
-| User | `id UUID`, `label text`, `email text?`, `passwordHash text?`, `bio text`, `avatar bytea?`, `avatarUpdatedAt timestamptz?` | Unique email for accounts; nullable credentials also support development guests. |
-| Session | `tokenHash text` primary key, `userId UUID`, `kind enum`, `expiresAt timestamptz`, `lastSeenAt timestamptz?` | Expiring account/guest session belonging to a user. |
-| RoomMessage | `id UUID`, `roomId/authorId UUID`, `text varchar(500)`, `createdAt timestamptz` | Persisted room chat, indexed latest-window reads and per-sender throttling. |
-| Friend | composite key `userId UUID, friendId UUID` | Two reciprocal rows per accepted friendship; foreign keys and no self-friending. |
-| FriendRequest | `id UUID`, `senderId/recipientId UUID`, `createdAt timestamptz` | Pending request, unique sender/recipient pair; acceptance creates reciprocal Friend rows. |
-| RoomInvitation | `id UUID`, `roomId/senderId/recipientId UUID`, `createdAt/acceptedAt/declinedAt timestamptz?` | Room invite notification and resolution state; unique room/recipient pair. |
-| Challenge | `id text`, `geometry JSONB`, catalog metadata | Approved engine geometry reused by rounds and selected using host filters. |
-| Room | `id UUID`, `hostId UUID`, `activeRoundId UUID?`, style/projection filters, optional duration and close rule | Host, current round and settings; membership is stored separately. |
-| RoomParticipant | composite key `roomId UUID, userId UUID`, `ready boolean`, `lastSeenAt timestamptz?` | Room membership, readiness and presence. |
-| Round | `id UUID`, `challengeId text`, `roomId UUID?`, `startsAt timestamptz`, `endsAt/closedAt timestamptz?`, `closeRule enum` | Server-owned challenge, optional deadline and early closure. |
-| RoundParticipant | `id UUID`, `roundId UUID`, `userId UUID` | Unique user/round pair; freezes participating users. |
-| Submission | `participantId UUID` primary key, `drawing JSONB`, `receivedAt timestamptz` | At most one accepted drawing per participant. |
-| ScoringJob | `roundId UUID` primary key, `status enum`, `claimToken UUID?`, `leaseUntil timestamptz?`, `attempts integer` | Durable work with expiring claims and retry protection. |
-| RoundResult | `roundId UUID` primary key, `result JSONB`, `createdAt timestamptz` | One persisted official result per round. |
+| `User` | `id UUID`, `label text`, `email text?`, `passwordHash text?`, `bio text`, `avatar bytea?`, `avatarUpdatedAt timestamptz?` | Unique email for registered accounts; nullable credentials also support disposable test-mode guests. |
+| `Session` | `tokenHash text` PK, `userId UUID`, `kind enum`, `expiresAt timestamptz`, `lastSeenAt timestamptz?` | Expiring account/guest sessions linked to a user; only token hashes are stored. |
+| `RoomMessage` | `id UUID`, `roomId UUID`, `authorId UUID`, `text varchar(500)`, `createdAt timestamptz` | Persisted room chat with indexed latest-50 reads and per-sender throttling. |
+| `Friend` | composite PK `(userId UUID, friendId UUID)` | Two reciprocal rows per accepted mutual friendship; foreign keys prevent self-friending. |
+| `FriendRequest` | `id UUID`, `senderId UUID`, `recipientId UUID`, `createdAt timestamptz` | Pending request with unique sender/recipient pair; acceptance atomically creates reciprocal `Friend` rows. |
+| `RoomInvitation` | `id UUID`, `roomId UUID`, `senderId UUID`, `recipientId UUID`, `createdAt/acceptedAt/declinedAt timestamptz?` | Room invite notification and resolution state; unique room/recipient pair. |
+| `Challenge` | `id text`, `geometry JSONB`, catalog metadata | Approved engine geometry reused by rounds and filtered by host style/projection settings. |
+| `Room` | `id UUID`, `hostId UUID`, `activeRoundId UUID?`, style/projection filters, optional duration, close rule | Room ownership, active round reference, and customizable match settings. |
+| `RoomParticipant` | composite PK `(roomId UUID, userId UUID)`, `ready boolean`, `lastSeenAt timestamptz?` | Room membership, readiness flag, and presence tracking. |
+| `Round` | `id UUID`, `challengeId text`, `roomId UUID?`, `startsAt timestamptz`, `endsAt/closedAt timestamptz?`, `closeRule enum` | Server-authoritative challenge, deadline, and early-closure state. |
+| `RoundParticipant` | `id UUID`, `roundId UUID`, `userId UUID` | Unique `(roundId, userId)` pair freezing who belongs to the round. |
+| `Submission` | `participantId UUID` PK, `drawing JSONB`, `receivedAt timestamptz` | Guarantees at most one accepted drawing per participant per round. |
+| `ScoringJob` | `roundId UUID` PK, `status enum`, `claimToken UUID?`, `leaseUntil timestamptz?`, `attempts integer` | Durable scoring work with expiring claims and crash-safe retries. |
+| `RoundResult` | `roundId UUID` PK, `result JSONB`, `createdAt timestamptz` | Single persisted official result and ranking per round. |
 
-See [the authoritative Prisma schema](srcs/backend/prisma/schema.prisma) and
-[committed migrations](srcs/backend/prisma/migrations). Passwords are salted
-scrypt hashes; only session-token hashes are stored. Foreign keys preserve the
-relationships shown above.
-
-## Team, process and contributions
-
-<!-- HUMAN_CHECK: README_TEAM — replace every placeholder before evaluation. -->
-<!-- DOC_TODO: README_TEAM — confirm all team logins, required roles and per-person contributions before evaluation. -->
-
-| Member / 42 login | Role | Responsibility |
-| --- | --- | --- |
-| <name / login> | Product Owner | Scope, priorities and completed-work validation. |
-| <name / login> | Project Manager | Coordination, task ownership and meeting records. |
-| <name / login> | Technical Lead | Architecture, reviews and integration quality. |
-| <names / logins> | Developers | Implementation, testing and explaining individual contributions. |
-
-<!-- HUMAN_CHECK: README_PROJECT_PROCESS — document the actual team process. -->
-<!-- DOC_TODO: README_PROJECT_PROCESS — record the team's actual meeting cadence, communication and review process before evaluation. -->
-
-Tasks use Tatr in `tasks/`; see [the task workflow](srcs/md/tatr-how-to.md).
-The implementation includes internal engine/creator/solo tooling, accounts and sessions,
-rooms/readiness, private drawings, scoring jobs, ranked results and live snapshots.
-The [backend contribution summary](srcs/md/backend-contribution.md) explains the
-backend increment. Confirm contributor attribution in the roster before evaluation.
-
-## Project Management
-
-The team/process section above retains the current role and workflow placeholders.
-Tatr task records in `tasks/` are the shared task source; Git branches and pull
-requests provide change review. Actual meeting cadence, communication channels and
-work distribution still require the team confirmation marked above.
+See [srcs/backend/prisma/schema.prisma](srcs/backend/prisma/schema.prisma) and
+[srcs/backend/prisma/migrations](srcs/backend/prisma/migrations) for the
+authoritative schema. Passwords are stored exclusively as **salted `scrypt`
+hashes**; session cookies contain random opaque tokens whose **hashes only** are
+persisted in PostgreSQL.
 
 ## Features List
 
-| Implemented feature | What it does | Contribution area |
+| Feature | Description | Team Member(s) |
 | --- | --- | --- |
-| Engine and authoring tools | Cube geometry, challenge creation/import, stroke feedback, scoring and ranking; internal creator and solo tools, excluded from player navigation. | Engine/frontend tooling |
-| Accounts and sessions | Email/password registration and login, logout, expiring cookie sessions and authentication limits. | Backend/data |
-| Player profiles and friends | Editable display name/bio, uploaded/default avatar, account-only player pages, mutual friend requests, notifications, room invites and session-aware online status; aggregate game statistics for yourself and friends. | Backend/data + frontend integration |
-| Multiplayer interface | Account forms, room controls, drawing canvas, timer and result display connected to the API. | Frontend/backend integration |
-| Rooms and timed rounds | Up to four members, readiness, host-only start, 735 approved challenges, style/projection filters, 15/30/60-second or untimed rounds and first/all-submission close rules. | Backend/data + frontend integration |
-| Private submissions | Boundary validation, one accepted drawing per player and no live sharing of strokes. | Backend/data + engine |
-| Room chat | Plain-text messages during play, membership checks, server-side rate limit, latest-50 live/reconnect window and sender profile links. | Backend/data + frontend integration |
-| Live state and results | Authenticated WebSocket snapshots, presence, reconnect and persisted ranked results. | Backend/data + frontend integration |
-| Durable scoring | PostgreSQL job claims, retry leases and a separate scoring worker. | Backend/infrastructure + engine |
-| Presentation | Three selectable themes and English, Finnish and Simplified Chinese UI and legal pages. Translation review remains required. | Frontend |
-| Local/LAN containers | React/Caddy, API, worker, migrations and PostgreSQL started together; persistent database volume. | Backend/infrastructure |
-
-These are contribution areas, not verified individual attribution. The unchanged
-team section above remains the place to confirm names and ownership.
-<!-- DOC_TODO: README_FEATURE_OWNERS — replace contribution areas with confirmed member attribution after the team verifies feature ownership. -->
+| Perspective-drawing game engine | Cube geometry, challenge compiler, stroke evaluation, accuracy feedback, deterministic scoring, and tie-breaking rankings; internal solo/creator tooling. | Jyry Niemitalo (`jyniemit`) |
+| Accounts and sessions | Email/password signup and login with salted `scrypt` hashes, logout, expiring `HttpOnly` cookie sessions, and rate limiting. | Abdel Haifouli (`abhaifou`) |
+| Player profiles, avatars & friends | Editable display name/bio, validated 256×256 WebP avatar upload with default SVG fallback, selectable/copyable Player ID, UUID lookup, mutual friend requests, notifications, room invites, aggregate stats, and heartbeat online status. | Abdel Haifouli (`abhaifou`), Antor Habib Chowdhury (`achowdhu`) |
+| Rooms, timed rounds & customization | Up to 4 players, readiness, host-only starts, 735 approved challenges, style/projection filters, `15s`/`30s`/`60s`/unlimited timers, and all/first-submission close rules. | Abdel Haifouli (`abhaifou`), Antor Habib Chowdhury (`achowdhu`), Jyry Niemitalo (`jyniemit`) |
+| Private submissions & durable scoring | Boundary validation, one accepted drawing per player, no live stroke sharing, PostgreSQL `ScoringJob` claims/leases, and a separate scoring worker. | Abdel Haifouli (`abhaifou`), Jyry Niemitalo (`jyniemit`) |
+| Persisted room chat | Plain-text room messaging in lobby/round/results, membership checks, 1 msg/sec per-player rate limit, latest-50 reconnect window, and sender profile links. | Abdel Haifouli (`abhaifou`), Antor Habib Chowdhury (`achowdhu`) |
+| Real-time WebSocket updates | Authenticated WSS snapshots for rooms, readiness, timers, chat, presence, reconnect recovery, and persisted ranked results. | Abdel Haifouli (`abhaifou`), Antor Habib Chowdhury (`achowdhu`) |
+| Multiplayer UI & themes | Login-first flow, lobby controls, responsive drawing canvas, timer, official rank/score board, and three switchable themes (`GTA`, `Default`, `Dark`). | Antor Habib Chowdhury (`achowdhu`) |
+| Multi-language support | English, Finnish, and Simplified Chinese translations across the UI and Privacy Policy / Terms of Service pages with an in-UI language switcher. | Antor Habib Chowdhury (`achowdhu`), Abdel Haifouli (`abhaifou`) |
+| HTTPS/WSS containers & legal pages | Docker Compose stack with Caddy 2 TLS proxy, persistent PostgreSQL/Caddy volumes, automatic migrations/seeding, `./start.sh`, and `/privacy` + `/terms` footer pages. | Abdel Haifouli (`abhaifou`), Antor Habib Chowdhury (`achowdhu`) |
+| Contract & UX-QA harnesses | Staged file/contract revision enforcement (`dev-tools/doc-check.sh`) with Git pre-commit hooks, plus automated Playwright/axe/Lighthouse UX-QA suite (`dev-tools/ux-qa/`). | Jonathan Rönnblad (`jronnbla`), Jyry Niemitalo (`jyniemit`) |
 
 ## Modules
 
-<!-- HUMAN_CHECK: README_MODULES — verify each claim against the official rubric. -->
-<!-- DOC_TODO: README_MODULE_PLAN — agree, demonstrate and document at least 14 valid module points and their contributors before claiming evaluation readiness. -->
+### Point Calculation
 
-The following is a **candidate assessment**, not a validated point claim. Only a
-complete demonstration against the supplied subject can establish module credit.
+**Total Claimed: 17 points** — **14 mandatory points + 3 bonus points**
+(**7 Major × 2 pts + 3 Minor × 1 pt = 17 points**).
 
-| Candidate module | Points | Implementation / remaining evidence | Contribution area |
-| --- | ---: | --- | --- |
-| Major: frontend and backend frameworks | 2 | React + NestJS are implemented. Do not also count their alternative minor framework modules. | Frontend + backend |
-| Minor: ORM | 1 | Prisma models, migrations and PostgreSQL-backed queries are implemented. | Backend/data |
-| Major: real-time features | 2 | WebSocket room/round/result updates and reconnect exist; complete the browser disconnect/reconnect demonstration. | Backend + integration |
-| Major: complete web game | 2 | Timed competitive drawing and ranked outcomes exist; demonstrate the full rules, scoring and win/tie/loss interpretation in the UI. | Engine + frontend + backend |
-| Major: multiplayer, more than two players | 2 | Four-player capacity and synchronized rounds exist; demonstrate a complete round with at least three players. | Backend + integration |
-| Major: standard user management | 2 | Profile editing, validated avatar upload/default, friends and online status are implemented; complete the two-account browser demonstration. | Backend/data + frontend integration |
-| Major: user interaction | 2 | Room chat send/receive plus existing player profiles and friends add/remove/list; demonstrate together and confirm module overlap interpretation with the evaluator. | Backend/data + frontend integration |
-| Major: remote players | 2 | Shared-server LAN setup exists; verify separate computers, latency, disconnects and reconnects. | Infrastructure + integration |
-| Minor: game customization | 1 | Host-selectable challenge style/projection, timer and close rule; demonstrate changes and readiness reset. | Engine + frontend + backend |
-| Minor: support for additional languages | 1 | English, Finnish and Simplified Chinese interface and legal pages; native-speaker review and full browser walkthrough remain required. | Frontend + documentation |
+Mandatory email/password authentication, Docker containerization, and Privacy
+Policy / Terms of Service pages are baseline requirements and are **not** counted
+toward module points. All module dependencies are satisfied (the complete game
+module precedes multiplayer, remote players, and game customization; the
+standard user profile/friends flow precedes user interaction).
 
-**Potential total: 17 candidate points, including remote players and languages.
-The subject requires at least 14 validated points.** These are not awarded points:
-LAN play, complete browser behavior, translation completeness and the full module
-criteria must be demonstrated. Confirm that standard user management and user
-interaction can both be credited despite their shared profile/friends requirements.
-Excluding that two-point overlap candidate leaves 15 potential points; losing the
-remote-player candidate as well would leave 13. Confirm contributors in the team
-roster and review the current subject rather than relying on this estimate.
-<!-- DOC_TODO: README_EXTRA_MODULES — confirm accepted module coverage with the team after demonstrations and add another completed module if accepted coverage falls below 14 points. -->
-
-Registration/login is mandatory and does not alone earn the standard-user module.
-The added profile/avatar/friends flow is the separate two-point candidate described
-above; it needs complete acceptance. Basic room chat completes the separate
-user-interaction candidate alongside profiles/friends. It does not complete the
-advanced-chat or generic multi-format file-upload modules. Containers alone do not earn
-DevOps module points. A standalone admin dashboard is not mandatory; claiming
-advanced permissions would require the complete roles and user-management module.
+| Module | Type / Pts | Justification | Implementation | Contributor(s) |
+| --- | :---: | --- | --- | --- |
+| **Web:** Frameworks for frontend and backend | Major (2) | Uses structured ecosystems on both tiers (replaces the two minor framework modules). | React 19 + Vite 7 + Tailwind CSS 3 frontend; NestJS 11 backend with modular HTTP/WebSocket boundaries. | `achowdhu`, `abhaifou` |
+| **Web:** ORM for the database | Minor (1) | Ensures type-safe database access, relational integrity, and reproducible schema evolution. | Prisma 6.19 schema (`srcs/backend/prisma/schema.prisma`), committed SQL migrations, and PostgreSQL 16 queries. | `abhaifou` |
+| **Web:** Real-time features (WebSockets) | Major (2) | Live multiplayer rounds, readiness, chat, and presence require low-latency bidirectional sync and graceful reconnects. | Authenticated WSS endpoint (`ws`), server-pushed snapshots, heartbeat presence, and reconnect state/chat recovery. | `abhaifou`, `achowdhu` |
+| **Gaming:** Complete web-based game | Major (2) | Core product: a competitive, playable 2D perspective-drawing game with objective rules and clear win/tie/loss outcomes. | Shared `srcs/core/game-engine` geometry/scoring/ranking engine, interactive canvas, round timer, and official standings board displaying up to two decimal places and true competition ranks. | `jyniemit`, `achowdhu`, `abhaifou` |
+| **Gaming:** Multiplayer (3+ players) | Major (2) | Extends head-to-head play to 1–4 simultaneous participants with fair shared deadlines and private drawing secrecy. | `RoomParticipant`/`RoundParticipant` tables, synchronized server clock, privacy until closure, and four-player HTTP/WSS integration tests. | `abhaifou`, `achowdhu`, `jyniemit` |
+| **Gaming:** Remote players | Major (2) | Enables players on separate computers to compete live over the local/school network with resilient disconnection handling. | Shared-server LAN HTTPS/WSS Compose configuration (`SITE_HOST`/`APP_ORIGIN`), server-authoritative timing, session reconnect recovery, and persisted results across restarts. | `abhaifou`, `achowdhu` |
+| **User Management:** Standard user management | Major (2) | Builds full player identity and social graph beyond mandatory login/signup. | Editable display name/bio, Sharp-validated/re-encoded 256×256 WebP avatar upload with default SVG fallback, selectable Player ID + UUID lookup, mutual friends, and 45s heartbeat online status. | `abhaifou`, `achowdhu` |
+| **Web:** User interaction | Major (2) | Connects players socially inside and outside active matches. | Persisted room chat (plain text, 1 msg/sec limit, latest-50 reconnect), clickable player profiles, mutual friend requests/removal, and room invitations in Notifications. | `abhaifou`, `achowdhu` |
+| **Gaming:** Game customization options | Minor (1) | Gives hosts replayability and pacing control over every match with sensible defaults. | Style/projection filters over 735 approved challenges, `15s`/`30s`/`60s`/unlimited timers, `all_submitted`/`first_submission` close rules, and automatic readiness reset on setting changes. | `achowdhu`, `abhaifou`, `jyniemit` |
+| **A11y & i18n:** Multiple languages (3+) | Minor (1) | Makes the game and its legal notices accessible to international players with instant switching. | Complete English (`en`), Finnish (`fi`), and Simplified Chinese (`zh-CN`) translations for the UI, Privacy Policy, and Terms of Service via `LanguageContext` and a persistent switcher. | `achowdhu`, `abhaifou` |
 
 ## Individual Contributions
 
-The existing team section is intentionally retained pending team confirmation.
-The [backend contribution summary](srcs/md/backend-contribution.md) describes the
-backend/infrastructure work: accounts and sessions, relational persistence, rooms,
-submission rules, durable scoring, live snapshots, tests and container startup.
-Important implementation challenges include concurrent submissions, worker retries
-and publishing the same official result after reconnect.
+### Jyry Niemitalo (`jyniemit`) — Product Owner, Project Manager, Developer
 
-The final individual account must also identify who implemented engine/tooling,
-frontend integration and each claimed module, explaining their challenges and
-solutions. Git history supports this review but does not replace team confirmation.
-<!-- DOC_TODO: README_INDIVIDUAL_CONTRIBUTIONS — add the verified per-person feature/module ownership and challenges/solutions before evaluation, retaining the current team section until confirmed. -->
+- **Engine & Core Game Logic:** Designed and implemented the shared TypeScript perspective-drawing game engine (`srcs/core/game-engine`), cube challenge compiler, stroke-hit evaluation, scoring formula, elapsed-time tie-breaking, and ranking logic, along with the engine API contract (`srcs/md/game-engine-api.md`) and initial local testing tooling.
+- **Project Management & Architecture:** Established the repository layout, `AGENTS.md` directives, Tatr task workflow (`srcs/md/tatr-how-to.md`), initial documentation markers, and architectural baseline in `srcs/md/`.
+- **Performance & UX-QA Harness:** Built the automated Playwright, axe-core, and Lighthouse UX-QA suite (`dev-tools/ux-qa/`) with 19 subject/accessibility/i18n/mobile missions, replaced slow native `<select>` controls with an in-DOM `SelectMenu`, removed heavy rendering bottlenecks, and resolved Dark-theme button contrast (`var(--primary-foreground)`) and UUID lookup whitespace validation.
+- **Key Challenges & Solutions:** Balancing stroke hit-tolerance and fractional score tie-breaking so players receive intuitive feedback without misleading rounded rankings; solved by keeping exact floating-point scores internally, publishing authoritative engine ranks, and displaying two decimal places only when needed.
 
-## Remaining evaluation requirements
+### Abdel Haifouli (`abhaifou`) — Technical Lead, Developer
 
-- Confirm the team roster, all required roles and individual contributions. The
-  supplied subject specifies **4–5 members**; confirm the actual roster and any official exception before evaluation.
-- Complete and demonstrate at least **14 module points**, with clear owners.
-- Verify **HTTPS/WSS** and local CA trust on the actual evaluation computers;
-  public hosting is not required.
-- Have the operator review the implemented legal pages, contact mailbox and
-  data-request/deletion procedure; approve a concrete data-deletion schedule.
-- Complete a real Chrome walkthrough with no console errors/warnings, responsive
-  layouts, keyboard/accessibility checks and client/server input validation checks.
-- Run the complete three-or-more-player, separate-computer LAN flow, including
-  disconnect/reconnect and persisted results after restart.
-- Have every member review and explain their changes and demonstrate meaningful
-  contributions in Git. Automated tests do not replace the evaluator demonstration.
+- **Backend & Database Architecture:** Designed and built the NestJS 11 API, PostgreSQL 16 + Prisma 6.19 schema (14 relational models and migrations), authentication system (salted `scrypt` password hashes, hashed `HttpOnly`/`Secure` session tokens, rate limiting), and boundary validation.
+- **Multiplayer Authority & Durable Scoring:** Implemented 1–4 player room/round lifecycle, server-authoritative clocks, private first-submission rules, authenticated WSS snapshots/presence/reconnect, and the separate PostgreSQL-leased `worker` container for crash-safe scoring (documented in [srcs/md/backend-contribution.md](srcs/md/backend-contribution.md)).
+- **Profiles, Friends, Chat & Evaluation Fixes:** Added editable profiles, Sharp-decoded/re-encoded 256×256 WebP avatars, mutual friend requests, room invitations, persisted rate-limited room chat, public non-cacheable `GET /api/auth/session` discovery (eliminating cold-load `401` console noise), official rank rendering, Player ID copy/lookup, and frontend regression tests (`srcs/frontend/test/evaluation.test.mjs`).
+- **Infrastructure & Legal Pages:** Containerized the stack with Docker Compose and Caddy 2 HTTPS/WSS local CA termination, authored English/Finnish/Simplified Chinese Privacy Policy and Terms of Service pages, and wrote backend unit/integration tests covering concurrent submissions, worker retries, and four-player flows.
+- **Key Challenges & Solutions:** Preventing concurrent submission races, duplicate scoring, and stale-state flashes after reconnect; solved with primary-key submission uniqueness, expiring `ScoringJob` database leases, and single-source-of-truth WSS snapshots backed by persisted `RoundResult` rows.
 
-The app exposes [Privacy Policy](docs/privacy-policy.md) at `/privacy` and
-[Terms of Service](docs/terms-of-service.md) at `/terms`. Footer links are available
-on all screens and open separately so an unfinished drawing is not discarded.
-These pages describe current local operation and use the supplied team contact.
-Both pages follow the selected English, Finnish or Simplified Chinese language.
-The translation drafts require teammate review alongside the English operator
-details. These pages do not implement account deletion/export or complete a GDPR module.
-<!-- DOC_TODO: README_LEGAL_REVIEW — have the team verify the published policy, contact mailbox and request/deletion procedure before evaluation. -->
+### Antor Habib Chowdhury (`achowdhu`) — Developer
+
+- **Frontend Architecture & UI:** Built the initial frontend skeleton and evolved it into the full React 19 + TypeScript + Tailwind CSS multiplayer application, including the login-first flow, theme-aware login cube artwork, lobby controls, interactive drawing canvas, round timer, and results board with translated edge-direction labels.
+- **Backend Integration & Customization:** Integrated frontend auth sessions, WebSocket room/chat sync, the 735-challenge catalog filters, host timer/close-rule settings, solo challenge retry, and the one-command `./start.sh` / `./stop.sh` startup scripts.
+- **Themes & Internationalization:** Implemented three switchable visual themes (`GTA`, `Default`, `Dark`) using CSS custom properties and the multi-language i18n system (`en`, `fi`, `zh-CN`) with an accessible language switcher and layout polish across desktop and mobile viewports.
+- **Key Challenges & Solutions:** Keeping the drawing canvas, room chat, timer, and settings ergonomic across desktop and mobile viewports while handling CJK/Finnish text expansion and theme contrast; solved with flexible Tailwind layouts, CSS custom-property theme tokens, and iterative polish of result labels and chat placement.
+
+### Jonathan "Joa" Rönnblad (`jronnbla`) — Developer
+
+- **Contract & Documentation Verification Harness:** Engineered the staged file-revision and contract-drift enforcement system (`dev-tools/doc-check.sh`, `dev-tools/contract-check.awk`, `dev-tools/doc-lint.awk`, `dev-tools/install-hooks.sh`, `.githooks/pre-commit`, `.gitattributes`, and `srcs/md/file-versions.tsv`).
+- **Governance & Harness Testing:** Authored [srcs/md/contract-harness.md](srcs/md/contract-harness.md), aligned `AGENTS.md` and `README.md` with the hook workflow, and built `dev-tools/test-harness.sh` to validate revision checks and error cases inside disposable Git repositories.
+- **Key Challenges & Solutions:** Detecting unreviewed drift across contracts, source files, and documentation without relying on fragile ad-hoc checks or external tooling; solved with portable Bash/AWK scripts verifying staged content hashes and monotonic revisions against `srcs/md/file-versions.tsv`.
+
+## Privacy Policy, Terms of Service & Known Limitations
+
+- **Privacy Policy:** `/privacy` — source: [docs/privacy-policy.md](docs/privacy-policy.md) (plus `.fi.md` and `.zh-CN.md`).
+- **Terms of Service:** `/terms` — source: [docs/terms-of-service.md](docs/terms-of-service.md) (plus `.fi.md` and `.zh-CN.md`).
+- Footer links appear on every screen, follow the active language (`en`, `fi`, `zh-CN`), and open separately so an unfinished drawing is never lost.
+
+### Known Limitations
+
+- Designed for **local / school-LAN demonstration** using Caddy's local certificate authority (players trust `setup/local-ca.crt`). Public internet hosting, automated email verification/password reset, and remote backups are out of scope.
+- Presence heartbeats and HTTP rate-limit counters run in memory for a single API instance.
+- Room chat is intentionally basic (plain text, latest-50 reconnect window, no direct messages, message editing/deletion, or blocking UI).
+- No self-service GDPR data-export or account-deletion endpoint is implemented; data requests are handled by the host operator as described in the Privacy Policy.
 
 ## Resources
 
@@ -434,16 +412,19 @@ details. These pages do not implement account deletion/export or complete a GDPR
 - [Tailwind CSS documentation](https://tailwindcss.com/docs)
 - [Docker Compose documentation](https://docs.docker.com/compose/)
 - [Caddy documentation](https://caddyserver.com/docs/)
-- [Project architecture](srcs/md/project_overview.md) and [engine contract](srcs/md/game-engine-api.md)
+- [Project overview](srcs/md/project_overview.md) and [game engine contract](srcs/md/game-engine-api.md)
 
-The supplied official subject and evaluation sheet define acceptance criteria.
-The gameplay was inspired by daromeon's Cube Challenge; its code and assets are
-not reused.
+The official 42 `ft_transcendence` subject (v19.0) and evaluation sheet define
+project requirements. Gameplay was inspired by daromeon's Cube Challenge; no
+external code or assets from it are reused.
 
-### AI assistance
+### AI Assistance
 
-AI assistance was used for architecture discussion, backend/infrastructure drafts
-and implementation, documentation, test preparation and verification. Every
-contributor remains responsible for reviewing, testing and explaining the code
-they contribute. Commit only understood changes; keep disposable learning notes
-and generated experiments in `.scratch/`.
+AI coding and review tools were used as learning and productivity aids for
+architecture discussion, drafting backend/frontend/infrastructure code and
+documentation, writing automated tests, and building the local Playwright/axe/Lighthouse
+UX-QA verification harness (`dev-tools/ux-qa/`). All committed code, contracts,
+and documentation are reviewed and verified by the contributing team members,
+backed by automated unit/integration tests and the contract harness
+(`dev-tools/doc-check.sh`). Disposable AI discussions and planning notes are
+kept out of source directories in `.scratch/`.

@@ -1,6 +1,6 @@
 # 服务条款
 
-<!-- DOC_META: status=review version=1 -->
+<!-- DOC_META: status=review version=2 -->
 <!-- DOC_SYNC: Keep this Simplified Chinese translation aligned with terms-of-service.md. -->
 <!-- DOC_TODO: TERMS_ZH_REVIEW — have a Chinese-speaking teammate verify completeness against the English terms and approve the operator details before evaluation. -->
 
@@ -34,6 +34,6 @@
 
 ## 问题、数据请求与变更
 
-如有问题、滥用报告或数据请求，请联系 student@hive.fi 或直接联系运行主机的团队成员。不要发送密码或会话令牌。有关存储数据、可见性、保留期限及请求限制，请参阅隐私政策。
+如有问题、滥用报告或数据请求，请联系 jyniemit@student.hive.fi 或直接联系运行主机的团队成员。不要发送密码或会话令牌。有关存储数据、可见性、保留期限及请求限制，请参阅隐私政策。
 
-本游戏按实际可用状态供教学使用。本条款不排除适用法律禁止排除的权利。变更将在本页发布并更新生效日期。团队应在评估或超出本地教学演示的使用前，核实本条款、联系邮箱及实际运作方式。
+本游戏按实际可用状态供教学使用。本条款不排除适用法律禁止排除的权利。变更将在本页发布并更新生效日期。

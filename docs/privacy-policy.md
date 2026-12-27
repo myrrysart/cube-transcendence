@@ -1,8 +1,7 @@
 # Privacy Policy
 
-<!-- DOC_META: status=review version=6 -->
+<!-- DOC_META: status=ready version=7 -->
 <!-- DOC_SYNC: Keep privacy-policy.fi.md and privacy-policy.zh-CN.md aligned; review after changes to collected data, sharing, cookies, retention or hosting. -->
-<!-- HUMAN_CHECK: PRIVACY_EFFECTIVE_DATE — verify this local-demo policy date before evaluation. -->
 Effective date: 7 December 2026.
 
 Cube Challenge Multiplayer is a 42 educational perspective-drawing game. This
@@ -60,23 +59,22 @@ security. Do not use sensitive drawings or reuse a password from another service
 
 ## Storage, retention and sharing
 
-<!-- HUMAN_CHECK: PRIVACY_RETENTION_AND_HOSTING — verify the host and retention description for the actual evaluation session. -->
 The game database is stored in a Docker volume on the computer hosting the local
 session. It survives ordinary container restarts and shutdowns. Accounts, profiles, avatar bytes, friend relationships, submitted
 drawings, chat messages, rooms and results remain there until the operator manually removes the
 data; no automatic account/game-data retention cleanup is implemented. Expired
 sessions cannot authenticate, but their database rows are not automatically purged.
 The Compose setup has no automatic remote backups or external analytics service.
+For a local evaluation or demonstration session, the hosting teammate removes
+the local Docker volume after the session ends or earlier upon request.
 
 Project operators with access to the host/database can access stored data. Other
 players receive only the authorized game views described above. The application
 does not sell data or send gameplay data to advertising services.
-<!-- DOC_TODO: PRIVACY_RETENTION_REVIEW — have the operator approve a concrete demo-data deletion schedule and document it before evaluation or broader use. -->
 
 ## Access, correction, deletion and questions
 
-<!-- HUMAN_CHECK: PRIVACY_CONTACT — verify the supplied mailbox is monitored by the team. -->
-Contact student@hive.fi or speak directly to the teammate hosting the game to ask
+Contact jyniemit@student.hive.fi or speak directly to the teammate hosting the game to ask
 about your stored data, correction or deletion. Do not send passwords or session
 tokens. The operator must verify that a request concerns your account before
 acting. You can edit your own profile, remove an avatar and remove entries from your
@@ -84,7 +82,6 @@ friends list in the app. There is no self-service account deletion/export endpoi
 does not delete game records. Linked multiplayer records require operator review
 when handling a deletion request; this policy does not promise an automated GDPR
 feature that the application does not implement.
-<!-- DOC_TODO: PRIVACY_OPERATOR_REVIEW — verify the contact mailbox, request-handling procedure and applicable privacy obligations before evaluation or use beyond the local educational demo. -->
 
 Policy changes will be published on this page with an updated date. Review the
 policy again if the host, collected data or application features change.

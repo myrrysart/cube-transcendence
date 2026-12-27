@@ -1,8 +1,8 @@
 # Run final backend unit and integration tests against Docker stack
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 30
-- TAGS: ready,kind-test
+- TAGS: kind-test
 
 ## Goal
 
@@ -20,3 +20,10 @@ Run the full backend unit and integration test suite inside the Docker stack aft
 - All backend unit and integration tests pass against the latest committed code.
 - Frontend production build (`npm run build` / Docker `./start.sh`) succeeds cleanly.
 - `dev-tools/ux-qa/qa cleanup` reports `remaining_qa_users: 0`.
+
+## Closure Note
+
+Verified on 2026-12-27 after `./start.sh` rebuild:
+- **Frontend tests:** `5/5` passed in `cube-frontend-build:local npm test` (`srcs/frontend/test/evaluation.test.mjs`).
+- **Backend tests:** `36/36` passed with `--test-concurrency=1` inside Docker (`node --test --test-concurrency=1 dist/backend/test/*.test.js dist/backend/test/*.integration.js`). Note: running without `--test-concurrency=1` causes `prisma migrate deploy` contention across concurrent test files.
+- **QA DB cleanup:** `dev-tools/ux-qa/qa cleanup` confirmed `remaining_qa_users: 0`.

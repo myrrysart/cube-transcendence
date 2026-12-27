@@ -1,6 +1,6 @@
 # Käyttöehdot
 
-<!-- DOC_META: status=review version=1 -->
+<!-- DOC_META: status=review version=2 -->
 <!-- DOC_SYNC: Keep this Finnish translation aligned with terms-of-service.md. -->
 <!-- DOC_TODO: TERMS_FI_REVIEW — have a Finnish-speaking teammate verify completeness against the English terms and approve the operator details before evaluation. -->
 
@@ -34,6 +34,6 @@ Ylläpitäjä voi lopettaa istunnon tai käsitellä väärinkäytöksiä suoraan
 
 ## Kysymykset, tietopyynnöt ja muutokset
 
-Ota yhteyttä osoitteeseen student@hive.fi tai suoraan isännöivään ryhmän jäseneen kysymyksissä, väärinkäytösilmoituksissa ja tietopyynnöissä. Älä lähetä salasanoja tai istuntotunnuksia. Tietosuojakäytäntö kuvaa tallennetut tiedot, näkyvyyden, säilytyksen ja pyyntöjen rajoitukset.
+Ota yhteyttä osoitteeseen jyniemit@student.hive.fi tai suoraan isännöivään ryhmän jäseneen kysymyksissä, väärinkäytösilmoituksissa ja tietopyynnöissä. Älä lähetä salasanoja tai istuntotunnuksia. Tietosuojakäytäntö kuvaa tallennetut tiedot, näkyvyyden, säilytyksen ja pyyntöjen rajoitukset.
 
-Peli tarjotaan saatavuuden mukaan opetuskäyttöön. Nämä ehdot eivät poista oikeuksia, joita sovellettavan lain mukaan ei voi sulkea pois. Muutokset julkaistaan täällä päivitetyllä voimaantulopäivällä. Ryhmän on tarkistettava ehdot, yhteyspostilaatikko ja todellinen toiminta ennen arviointia tai paikallista opetusesittelyä laajempaa käyttöä.
+Peli tarjotaan saatavuuden mukaan opetuskäyttöön. Nämä ehdot eivät poista oikeuksia, joita sovellettavan lain mukaan ei voi sulkea pois. Muutokset julkaistaan täällä päivitetyllä voimaantulopäivällä.

@@ -68,7 +68,7 @@ test('both legal pages render translated bodies and the correct content language
       const html = render(createElement(LegalPage, { page }), language)
       assert.match(html, new RegExp(`<article lang="${language}"`))
       assert.ok(html.includes(`<h1>${headings[index]}</h1>`))
-      assert.ok(html.includes('student@hive.fi'))
+      assert.ok(html.includes('jyniemit@student.hive.fi'))
       assert.ok(!html.includes('DOC_TODO'))
       assert.equal((html.match(/<h2>/g) ?? []).length, page === 'privacy' ? 5 : 6)
     }
@@ -77,6 +77,7 @@ test('both legal pages render translated bodies and the correct content language
 
 test('dark theme primary text and button labels meet 4.5:1 on their surfaces', async () => {
   const css = await readFile(new URL('../src/theme/themes.css', import.meta.url), 'utf8')
+  const indexCss = await readFile(new URL('../src/index.css', import.meta.url), 'utf8')
   const dark = css.match(/\[data-theme="dark"\] \{([^}]+)\}/)[1]
   const color = key => dark.match(new RegExp(`--${key}: (#[a-f0-9]{6})`))[1]
   const luminance = hex => {
@@ -86,4 +87,19 @@ test('dark theme primary text and button labels meet 4.5:1 on their surfaces', a
   const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05)
   for (const surface of ['background', 'surface', 'surface-raised']) assert.ok(contrast(color('primary'), color(surface)) >= 4.5)
   assert.ok(contrast(color('primary-foreground'), color('primary')) >= 4.5)
+  const roomActionBlock = indexCss.match(/\.multiplayer-action-card button,\n\.multiplayer-room-actions button \{([^}]+)\}/)[1]
+  assert.match(roomActionBlock, /color:\s*var\(--primary-foreground\);/)
+  assert.doesNotMatch(roomActionBlock, /color:\s*white;/)
+})
+
+test('player ID lookup pattern accepts UUIDs with surrounding whitespace and rejects non-UUIDs', async () => {
+  const source = await readFile(new URL('../src/PlayerProfile.tsx', import.meta.url), 'utf8')
+  const patternMatch = source.match(/findPlayerId'\)\}<input required value=\{lookupId\} pattern="([^"]+)"/)
+  assert.ok(patternMatch, 'expected pattern attribute on Find player by ID input')
+  const htmlRegex = new RegExp(`^(?:${patternMatch[1]})$`, 'v')
+  const uuid = '123e4567-e89b-12d3-a456-426614174000'
+  assert.equal(htmlRegex.test(uuid), true)
+  assert.equal(htmlRegex.test(`  ${uuid}\t`), true)
+  assert.equal(htmlRegex.test('not-a-uuid'), false)
+  assert.equal(htmlRegex.test(`${uuid} extra`), false)
 })

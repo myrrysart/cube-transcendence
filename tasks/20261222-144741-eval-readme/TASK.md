@@ -1,8 +1,8 @@
 # Sync README features, mutual friends workflow, and module table
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 30
-- TAGS: ready,kind-docs
+- TAGS: kind-docs
 
 ## Goal
 
@@ -19,3 +19,7 @@ Bring root `README.md` into full alignment with the live application and ft_tran
 - Update `README.md` friends description to match mutual friend requests and Notifications.
 - Update Features List and Modules table to list implemented candidate modules accurately (confirming evaluator overlap check between Standard User Management and User Interaction).
 - Verify all 10 required Chapter VI sections are complete and accurate alongside `20261021-155805` and `20261113-151606`.
+
+## Closure Note
+
+Updated in PR #10 (`91de4e2` / `6b85ff1`): `README.md` (`DOC_META` `version=7`) now documents `./start.sh`, 735 seeded challenges, mutual friend requests & room invites, `FriendRequest`/`RoomInvitation` schema models, frontend tests, and **17 candidate module points**. Remaining team roster/roles/contributions and final 14+ pt confirmation stay tracked in `20261021-155805` and `20261113-151606`.

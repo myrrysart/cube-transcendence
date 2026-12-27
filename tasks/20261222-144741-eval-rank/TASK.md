@@ -1,8 +1,8 @@
 # Use server-authoritative result.rank in RoundBoard results
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 20
-- TAGS: ready,kind-fix
+- TAGS: kind-fix
 
 ## Goal
 
@@ -20,3 +20,7 @@ Render the server-authoritative `result.rank` directly on the multiplayer Result
 - Remove the client-side `displayRanks` override in `RoundBoard.tsx` and render `result.rank` from `finished.result.players`.
 - Displayed ranks match profile win tracking and `elapsedMs` tie-breaking in a multi-player round.
 - Optionally show decimal precision when non-zero scores round to `0%` so players can see why they outranked another player.
+
+## Closure Note
+
+Fixed in PR #10 (`91de4e2` / `6b85ff1`): `RoundBoard.tsx` renders `player.rank` / `result.rank` directly with `Number(result.score.toFixed(2))` and updated tie-break copy across `en`, `fi`, and `zh-CN`. Verified on 2026-12-27: all 3 ranking regression tests in `srcs/frontend/test/evaluation.test.mjs` passed (`5/5` total).

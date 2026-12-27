@@ -1,6 +1,6 @@
 # Tietosuojakäytäntö
 
-<!-- DOC_META: status=review version=1 -->
+<!-- DOC_META: status=review version=2 -->
 <!-- DOC_SYNC: Keep this Finnish translation aligned with privacy-policy.md. -->
 <!-- DOC_TODO: PRIVACY_FI_REVIEW — have a Finnish-speaking teammate verify completeness against the English policy and approve the operator details before evaluation. -->
 
@@ -33,12 +33,12 @@ Selainyhteydet käyttävät HTTPS- ja WSS-protokollia paikallisesti myönnetyll�
 
 ## Tallennus, säilytys ja luovuttaminen
 
-Tietokanta tallennetaan paikallisen istunnon isäntäkoneen Docker-taltiolle. Se säilyy tavallisten uudelleenkäynnistysten ja sammutusten yli. Tilit, profiilit, profiilikuvat, ystävyyssuhteet, lähetetyt piirustukset, keskustelut, huoneet ja tulokset säilyvät, kunnes ylläpitäjä poistaa tiedot käsin. Automaattista tili- tai pelitietojen poistamista ei ole toteutettu. Vanhentuneilla istunnoilla ei voi kirjautua, mutta niiden tietokantarivejä ei poisteta automaattisesti. Compose-kokoonpanossa ei ole automaattista etävarmuuskopiointia eikä ulkoista analytiikkapalvelua. Ylläpitäjän on hyväksyttävä konkreettinen esittelytietojen poistoaikataulu ennen arviointia tai laajempaa käyttöä.
+Tietokanta tallennetaan paikallisen istunnon isäntäkoneen Docker-taltiolle. Se säilyy tavallisten uudelleenkäynnistysten ja sammutusten yli. Tilit, profiilit, profiilikuvat, ystävyyssuhteet, lähetetyt piirustukset, keskustelut, huoneet ja tulokset säilyvät, kunnes ylläpitäjä poistaa tiedot käsin. Automaattista tili- tai pelitietojen poistamista ei ole toteutettu. Vanhentuneilla istunnoilla ei voi kirjautua, mutta niiden tietokantarivejä ei poisteta automaattisesti. Compose-kokoonpanossa ei ole automaattista etävarmuuskopiointia eikä ulkoista analytiikkapalvelua. Paikallisen arviointi- tai esittelyistunnon yhteydessä peliä isännöivä ryhmän jäsen poistaa paikallisen Docker-taltion istunnon päätyttyä tai aiemmin pyynnöstä.
 
 Ylläpitäjät, joilla on pääsy isäntäkoneeseen tai tietokantaan, voivat nähdä tallennetut tiedot. Muut pelaajat saavat vain edellä kuvatut sallitut näkymät. Sovellus ei myy tietoja eikä lähetä pelitietoja mainospalveluille.
 
 ## Tietopyynnöt, korjaaminen, poistaminen ja kysymykset
 
-Ota yhteyttä osoitteeseen student@hive.fi tai suoraan peliä isännöivään ryhmän jäseneen kysyäksesi tiedoistasi tai pyytääksesi korjausta tai poistoa. Älä lähetä salasanoja tai istuntotunnuksia. Ylläpitäjän on varmistettava, että pyyntö koskee omaa tiliäsi. Voit muokata profiiliasi, poistaa profiilikuvasi ja ystävyyksiä sovelluksessa. Tilin poistamiseen tai tietojen vientiin ei ole itsepalvelurajapintaa, eikä uloskirjautuminen poista pelitietoja. Moninpelin yhteisiin tietoihin liittyvät poistopyynnöt vaativat ylläpitäjän tarkastuksen. Tämä käytäntö ei lupaa automatisoitua GDPR-toimintoa, jota sovellus ei toteuta. Ryhmän on tarkistettava yhteyspostilaatikko, pyyntöjen käsittelytapa ja sovellettavat tietosuojavelvoitteet ennen arviointia tai paikallista opetusesittelyä laajempaa käyttöä.
+Ota yhteyttä osoitteeseen jyniemit@student.hive.fi tai suoraan peliä isännöivään ryhmän jäseneen kysyäksesi tiedoistasi tai pyytääksesi korjausta tai poistoa. Älä lähetä salasanoja tai istuntotunnuksia. Ylläpitäjän on varmistettava, että pyyntö koskee omaa tiliäsi. Voit muokata profiiliasi, poistaa profiilikuvasi ja ystävyyksiä sovelluksessa. Tilin poistamiseen tai tietojen vientiin ei ole itsepalvelurajapintaa, eikä uloskirjautuminen poista pelitietoja. Moninpelin yhteisiin tietoihin liittyvät poistopyynnöt vaativat ylläpitäjän tarkastuksen. Tämä käytäntö ei lupaa automatisoitua GDPR-toimintoa, jota sovellus ei toteuta.
 
 Muutokset julkaistaan tällä sivulla päivitetyllä päivämäärällä. Tarkista käytäntö uudelleen, jos isäntäkone, kerättävät tiedot tai sovelluksen ominaisuudet muuttuvat.

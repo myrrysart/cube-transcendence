@@ -159,7 +159,7 @@ export function PlayerProfile({ account, playerId, onOpen, onClose, onUpdated, o
       </article>
       <aside className="card profile-friends-card"><h2 className="profile-section-heading">{t("friendsNetwork")}</h2><p className="helper">{t("friendNetworkNote")}</p>
         <form className="profile-form" onSubmit={event => { event.preventDefault(); onOpen(lookupId.trim()) }}>
-          <label className="creator-field">{t('findPlayerId')}<input required value={lookupId} pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" onChange={event => setLookupId(event.target.value)} /></label>
+          <label className="creator-field">{t('findPlayerId')}<input required value={lookupId} pattern="\s*[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\s*" onChange={event => setLookupId(event.target.value)} /></label>
           <button type="submit" className="secondary">{t('openPlayerProfile')}</button>
         </form>
         <ul className="friend-list">{friends.map(person => <li key={person.id}><img className="friend-avatar" src={person.avatarUrl} alt="" width={40} height={40} /><div><button className="profile-link" onClick={() => onOpen(person.id)}>{person.label}</button><span className="friend-status">{person.online ? t('onlineStatus') : t('offlineStatus')}</span></div><button className="secondary" disabled={busy} aria-label={t("removeFriendLabel").replace("{player}", person.label)} onClick={() => { void friend(person.id, 'DELETE') }}>{t("removeFriend")}</button></li>)}</ul>
