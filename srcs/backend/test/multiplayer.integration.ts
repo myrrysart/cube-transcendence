@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { Sessions } from '../src/sessions';
 import { execFileSync } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
 import { PrismaClient } from '@prisma/client';
@@ -33,6 +34,15 @@ test('accounts, four-player rooms and authenticated live result recovery', { tim
   });
   const password = 'a long synthetic test password';
   const players: { account: Account; cookie: string; email: string }[] = [];
+  await t.test('anonymous session discovery succeeds without exposing protected profiles', async () => {
+    for (const cookie of ['', 'cube_session=invalid', `cube_session=${'0'.repeat(64)}`]) {
+      const status = await call('/auth/session', cookie);
+      assert.equal(status.status, 200);
+      assert.equal(status.headers.get('cache-control'), 'no-store');
+      assert.deepEqual(await status.json(), { authenticated: false, account: null });
+    }
+    assert.equal((await call('/profile')).status, 401);
+  });
   await t.test('signup hashes passwords, login rotates sessions and logout revokes access', async () => {
     for (const index of [0, 1, 2, 3, 4]) {
       const email = `player-${index}@example.test`;
@@ -57,6 +67,14 @@ test('accounts, four-player rooms and authenticated live result recovery', { tim
     assert.notEqual(players[0].cookie, oldCookie);
     assert.equal((await call('/auth/me', oldCookie)).status, 401);
     assert.equal((await call('/auth/me', players[0].cookie)).status, 200);
+    assert.deepEqual(await (await call('/auth/session', oldCookie)).json(), { authenticated: false, account: null });
+    assert.deepEqual(await (await call('/auth/session', players[0].cookie)).json(), {
+      authenticated: true, account: { ...players[0].account, avatarUrl: '/default-avatar.svg' },
+    });
+    const expiredToken = await app.get(Sessions).issue(players[0].account.id, 'account');
+    await db.session.updateMany({ where: { userId: players[0].account.id, tokenHash: createHash('sha256').update(expiredToken).digest('hex') }, data: { expiresAt: new Date(0) } });
+    assert.deepEqual(await (await call('/auth/session', `cube_session=${expiredToken}`)).json(), { authenticated: false, account: null });
+
     const loggedOut = await call('/auth/logout', players[4].cookie, 'POST');
     assert.equal(loggedOut.status, 201);
     assert.equal((await call('/auth/me', players[4].cookie)).status, 401);

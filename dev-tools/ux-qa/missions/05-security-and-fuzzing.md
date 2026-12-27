@@ -9,10 +9,10 @@ You are a **security-minded QA engineer** testing CubeArena (`https://localhost:
 - File each finding **immediately** with exact observed HTTP statuses / leaked data (and `--screenshots` for any visual issue).
 
 ## Steps
-1. Sign up `alice`, inspect `alice`'s cookies via `./qa --as alice cookies` (verify `cube_session` has `httpOnly: true`, `secure: true`, `sameSite: Strict`).
+1. Sign up `alice`, inspect `alice`'s cookies via `dev-tools/ux-qa/qa --as alice cookies` (verify `cube_session` has `httpOnly: true`, `secure: true`, `sameSite: Strict`).
 2. Create a room, join `bob` (`bot signup-join`), set Timer = `infinite`, ready both, and start a round so an active round exists.
 3. Run the zero-token OWASP fuzz battery:
-   `./qa bot security-fuzz --room <ROOM_ID> --player bob --outsider eve`
+   `dev-tools/ux-qa/qa bot security-fuzz --room <ROOM_ID> --player bob --outsider eve`
 4. Inspect every single result carefully:
    - **BOLA / IDOR (`outsider`):** every room/chat/settings/start/ready endpoint MUST return `403` or `404`.
    - **Host Privilege Escalation (`bob`):** `postSettings` and `postStart` MUST return `403`.

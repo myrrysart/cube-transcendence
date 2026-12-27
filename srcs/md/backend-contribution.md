@@ -1,6 +1,6 @@
 # Backend and infrastructure contribution
 
-<!-- DOC_META: status=review version=6 -->
+<!-- DOC_META: status=review version=7 -->
 <!-- DOC_SYNC: Review after changes to backend, database, room protocol or local startup. -->
 
 I added the backend and database flow around the existing drawing engine.
@@ -25,7 +25,8 @@ saved.
 - Multiplayer UI and player profiles/friends. The old Backend practice testing
   screen is removed; regression tests retain the underlying development APIs.
 - Editable display name/bio, safe uploaded/default avatars, authenticated player
-  pages and a personal friends list with session-heartbeat online status.
+  pages, mutual friend requests, notifications, room invitations and a friends list
+  with session-heartbeat online status.
 - Local Docker configuration, API health checks and automated tests.
 
 The flow is: **draw → submit → validate and save → score after closure → save and
@@ -44,7 +45,7 @@ From the repository root:
 docker compose --env-file .env -f setup/compose.yaml up -d --build --wait
 ```
 
-Trust the exported local CA as described in the root README, then open https://localhost:8443 and select Multiplayer. The root README explains
+Trust the exported local CA as described in the root README, then open https://localhost:8443 and sign in. The root README explains
 how to bind one host to the school LAN and configure allowed browser origins. Use separate browser profiles
 or normal/private contexts for independent accounts. Create a room, share its ID,
 mark players ready, then let the host choose an approved challenge style and
@@ -68,12 +69,12 @@ with a Caddy HTTPS/WSS frontend, persisted local CA and Secure session cookies.
 Legal footer pages describe actual local data handling. Device trust and policy
 review remain evaluation acceptance tasks. Presence
 currently targets one API instance.
-The frontend still includes the original browser-only creator and solo tools.
+The creator and solo tools are internal and excluded from player navigation.
 No evaluation module points are claimed by this contribution summary.
 
 ## Player-management increment
 
-Profiles add optional bio/avatar fields, a directed Friend relation and session
+Profiles add optional bio/avatar fields, accepted mutual Friend rows and session
 heartbeat timestamps through an additive migration. Sharp decodes bounded raster
 images and persists only re-encoded WebP bytes in PostgreSQL. Profile views exclude
 email and authentication data; only the current account can edit its fields.
@@ -88,3 +89,13 @@ WSS snapshots with a latest-50 reconnect window. Sender identity is server-owned
 protect the boundary. Profile links and the existing friends list complete the
 user-interaction module candidate, subject to evaluator acceptance. There is no
 advanced-chat claim. See [the chat contract](room-chat.md).
+
+## Evaluation fixes — December 24, 2026
+
+The results UI now displays the engine's official rank, preserving elapsed-time
+tie-breaks and genuine ties. It shows scores to at most two decimal places without
+using rounded scores to calculate a winner. Anonymous startup uses a public
+non-cacheable session-status response instead of probing a protected profile.
+Protected profile access still requires a registered session. Profiles expose a
+selectable/copyable player ID and ID lookup. Legal pages have English, Finnish and
+Simplified Chinese bodies; operator and native-speaker review remain required.

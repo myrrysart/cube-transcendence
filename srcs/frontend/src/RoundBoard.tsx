@@ -110,10 +110,6 @@ export function RoundBoard({ prompt, publication, userId, onBackToLobby }: { pro
 
   const toggleSelected = (id: string) => setSelectedResultId(current => current === id ? null : id)
   const labelFor = (participantId: string) => finished?.participants.find(p => p.participantId === participantId)?.label ?? t('playerFallback')
-  const displayRanks = finished
-    ? finished.result.players.reduce<readonly number[]>((ranks, result, index, all) =>
-        [...ranks, index > 0 && Math.round(result.score) === Math.round(all[index - 1].score) ? ranks[index - 1] : index + 1], [])
-    : []
 
   return <div className={`practice-layout${finished ? " has-final-results" : " round-in-progress"}`}>{!finished && <section className="card">
     <div className={`round-timer${!isInfinite && seconds <= 10 ? ' is-critical' : !isInfinite && seconds <= 30 ? ' is-warning' : ''}`} role={isInfinite ? undefined : 'timer'} aria-label={isInfinite ? t('noTimeLimit') : t('secondsRemaining').replace('{seconds}', String(displaySeconds))}>
@@ -141,7 +137,7 @@ export function RoundBoard({ prompt, publication, userId, onBackToLobby }: { pro
       <button type="button" className="secondary" disabled={!canDraw || strokes.length === 0} onClick={() => setStrokes([])}>{t("clearDrawing")}</button>
       <button type="button" className="primary" disabled={!canDraw || strokes.length === 0} onClick={() => { void submit() }}>{t("submitFinalDrawing")}</button>
     </div>{error && <p role="alert" className="import-error">{error}</p>}<p className="keyboard-note">{t("round")}: {prompt.roundId} · {t("closeRoundOn")}: {prompt.closeRule === 'first_submission' ? t("closeRuleFirstSubmission") : t("closeRuleAllSubmitted")}</p>
-  </section>}<section className={`card result-card${accepted && !finished ? ' is-waiting' : ''}`}>{(player || accepted || (!isInfinite && seconds === 0)) && <h2 aria-live="polite">{player ? `${t("yourScore")}: ${Math.round(player.score)}% · ${t("rank")} ${displayRanks[finished?.result.players.indexOf(player) ?? 0] ?? player.rank}` : t('waitingForScoring')}</h2>}
+  </section>}<section className={`card result-card${accepted && !finished ? ' is-waiting' : ''}`}>{(player || accepted || (!isInfinite && seconds === 0)) && <h2 aria-live="polite">{player ? `${t("yourScore")}: ${Number(player.score.toFixed(2))}% · ${t("rank")} ${player.rank}` : t('waitingForScoring')}</h2>}
     {finished && <>
       <section className="results-showcase">
         <div className="results-heading">
@@ -165,9 +161,9 @@ export function RoundBoard({ prompt, publication, userId, onBackToLobby }: { pro
                 onMouseLeave={() => setHoveredResultId(null)}
               >
                 <div className="result-player-top">
-                  <span className="result-player-rank">#{displayRanks[index]}</span>
+                  <span className="result-player-rank">#{result.rank}</span>
                   <span className="result-player-name">{participant?.label ?? t('playerFallback')}</span>
-                  <strong className="result-player-score">{Math.round(result.score)}%</strong>
+                  <strong className="result-player-score">{Number(result.score.toFixed(2))}%</strong>
                 </div>
                 {participant?.timedOut && <span className="result-timeout">{isInfinite ? t('didNotSubmit') : t("timedOut")}</span>}
                 <div className="result-coverage-list">

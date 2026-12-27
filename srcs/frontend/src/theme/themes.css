@@ -46,8 +46,8 @@
   --foreground: #f1f5f9;
   --muted: #9ca3af;
   --border: #373d49;
-  --primary: #8b5cf6;
-  --primary-foreground: #ffffff;
+  --primary: #b7a0ff;
+  --primary-foreground: #181122;
   --secondary: #06b6d4;
   --accent: #a78bfa;
   --page-background: var(--background);
@@ -1083,3 +1083,7 @@ select {
   color: var(--secondary);
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--secondary) 35%, transparent));
 }
+
+.profile-player-id { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-block: 16px; }
+.profile-player-id label { display: grid; gap: 6px; flex: 1 1 280px; min-width: 0; }
+.profile-player-id input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-raised); color: var(--foreground); font: inherit; }

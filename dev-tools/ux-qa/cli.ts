@@ -159,6 +159,7 @@ Multi-user zero-token bots:
   ./qa bot chat-spam --player bob --room <uuid> [--count 5]
   ./qa bot race-join --room <uuid> [--players bob,charlie,dave,eve]
   ./qa bot security-fuzz --room <uuid> [--player bob] [--outsider eve]
+  ./qa bot subject-fuzz --room <uuid> [--player bob] [--outsider eve] [--check-leave true]
   ./qa bot leave --player bob [--room <uuid>]
 
 Findings & Diagnosis:
@@ -401,6 +402,7 @@ SELECT COUNT(*) AS remaining_qa_users FROM "User" WHERE email LIKE 'qa-%@qa.loca
       count: typeof flags.count === 'string' ? Number(flags.count) : undefined,
       players: typeof flags.players === 'string' ? flags.players : undefined,
       ready: readyFlag,
+      'check-leave': flags['check-leave'] === true || flags['check-leave'] === 'true',
     });
     console.log(JSON.stringify(out, null, 2));
     return;

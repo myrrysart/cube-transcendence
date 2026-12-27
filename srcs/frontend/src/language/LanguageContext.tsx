@@ -12,6 +12,12 @@ const STORAGE_KEY = 'cube-arena-language'
 
 const translations: Record<Language, Record<string, string>> = {
   en: {
+    findPlayerId: 'Find player by ID',
+    openPlayerProfile: 'Open profile',
+    playerIdLabel: 'Player ID',
+    playerIdCopied: 'Player ID copied.',
+    copyPlayerIdError: 'Could not copy the player ID. Select and copy it manually.',
+
     chooseLanguage: 'Choose language',
     english: 'English',
     finnish: 'Suomi',
@@ -294,7 +300,7 @@ const translations: Record<Language, Record<string, string>> = {
     waitingForScoring: 'Waiting for scoring…',
     finalStandings: 'FINAL STANDINGS',
     playerResults: 'Player results',
-    compareScores: "Compare every player's score and target coverage.",
+    compareScores: "Compare every player's score and target coverage. Higher scores rank first; faster submissions break score ties. Identical scores and times share a rank.",
     timedOut: 'Timed out',
     drawingAnalysis: 'DRAWING ANALYSIS',
     combinedComparison: 'Combined comparison',
@@ -376,6 +382,12 @@ const translations: Record<Language, Record<string, string>> = {
     uploadImageButton: 'Choose image…',
   },
   fi: {
+    findPlayerId: 'Etsi pelaajatunnuksella',
+    openPlayerProfile: 'Avaa profiili',
+    playerIdLabel: 'Pelaajatunnus',
+    playerIdCopied: 'Pelaajatunnus kopioitu.',
+    copyPlayerIdError: 'Pelaajatunnuksen kopiointi epäonnistui. Valitse ja kopioi tunnus käsin.',
+
     chooseLanguage: 'Valitse kieli',
     english: 'Englanti',
     finnish: 'Suomi',
@@ -658,7 +670,7 @@ const translations: Record<Language, Record<string, string>> = {
     waitingForScoring: 'Odotetaan pisteytystä…',
     finalStandings: 'LOPPUTULOKSET',
     playerResults: 'Pelaajien tulokset',
-    compareScores: 'Vertaa kaikkien pelaajien pisteitä ja kohteiden kattavuutta.',
+    compareScores: 'Vertaa kaikkien pelaajien pisteitä ja kohteiden kattavuutta. Suurempi pistemäärä sijoittuu ensin. Tasapisteissä nopeampi lähetys voittaa; samalla pistemäärällä ja ajalla sijoitus on sama.',
     timedOut: 'Aika loppui',
     drawingAnalysis: 'PIIRROSTEN ANALYYSI',
     combinedComparison: 'Yhdistetty vertailu',
@@ -740,6 +752,12 @@ const translations: Record<Language, Record<string, string>> = {
     uploadImageButton: 'Valitse kuva…',
   },
   'zh-CN': {
+    findPlayerId: '按 ID 查找玩家',
+    openPlayerProfile: '打开个人资料',
+    playerIdLabel: '玩家 ID',
+    playerIdCopied: '已复制玩家 ID。',
+    copyPlayerIdError: '无法复制玩家 ID。请手动选择并复制。',
+
     chooseLanguage: '选择语言',
     english: '英语',
     finnish: '芬兰语',
@@ -1021,7 +1039,7 @@ const translations: Record<Language, Record<string, string>> = {
     waitingForScoring: '等待评分…',
     finalStandings: '最终排名',
     playerResults: '玩家结果',
-    compareScores: '比较每位玩家的得分和目标覆盖率。',
+    compareScores: '比较每位玩家的得分和目标覆盖率。高分优先；同分时提交更快者优先；分数与用时均相同则并列。',
     timedOut: '时间已到',
     drawingAnalysis: '绘图分析',
     combinedComparison: '综合对比',

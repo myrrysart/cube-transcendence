@@ -419,6 +419,103 @@ export async function runBotAction(
     };
   }
 
+  if (action === 'subject-fuzz') {
+    if (!roomId) throw new Error('bot subject-fuzz requires --room <roomId>');
+    const memberName = String(params.player ?? 'bob');
+    const outsiderName = String(params.outsider ?? 'eve');
+    const checkLeave = params['check-leave'] === true || params['check-leave'] === 'true';
+    const member = await getSession(memberName);
+    const outsider = await getSession(outsiderName);
+    const memberAcct = await ensureBotSignedUp(member, baseUrl, runId);
+    await ensureBotSignedUp(outsider, baseUrl, runId);
+
+    // 1. Direct backend validation bypass checks (no auth burst; preserves 20 req/min limit)
+    const beforeProfile = await apiFetchInPage<{ label?: string; bio?: string }>(member.page, '/profile');
+    const badLabel = await apiFetchInPage(member.page, '/profile', 'PUT', { label: 'a', bio: '' });
+    const badBioLen = await apiFetchInPage(member.page, '/profile', 'PUT', { label: memberAcct.label, bio: 'x'.repeat(281) });
+    const xssBio = await apiFetchInPage(member.page, '/profile', 'PUT', { label: memberAcct.label, bio: '<img src=x onerror=alert(1)>' });
+    const readXssBio = await apiFetchInPage<{ bio?: string }>(member.page, '/profile');
+    if (beforeProfile.ok && beforeProfile.data) {
+      await apiFetchInPage(member.page, '/profile', 'PUT', {
+        label: beforeProfile.data.label ?? memberAcct.label,
+        bio: beforeProfile.data.bio ?? '',
+      });
+    }
+
+    const emptyChat = await apiFetchInPage(member.page, `/rooms/${roomId}/messages`, 'POST', { text: '   ' });
+    const longChat = await apiFetchInPage(member.page, `/rooms/${roomId}/messages`, 'POST', { text: 'z'.repeat(501) });
+    // Wait briefly in case a prior test just hit the 1 msg/sec/room/sender throttle
+    await member.page.waitForTimeout(1100);
+    const sqliChat = await apiFetchInPage(member.page, `/rooms/${roomId}/messages`, 'POST', { text: "'; DROP TABLE \"User\"; --" });
+    const dbStillAlive = await apiFetchInPage<Record<string, unknown>>(member.page, `/rooms/${roomId}`);
+    const badSettings = await apiFetchInPage(member.page, `/rooms/${roomId}/settings`, 'POST', { durationSeconds: 999 });
+
+    const roomData = (dbStillAlive.data ?? {}) as Record<string, unknown>;
+    const promptObj = roomData.prompt as Record<string, unknown> | null | undefined;
+    let badDrawingStatus: number | null = null;
+    if (promptObj && typeof promptObj.roundId === 'string') {
+      const badDraw = await apiFetchInPage(member.page, `/rounds/${promptObj.roundId}/submission`, 'POST', {
+        inputVersion: 1,
+        strokes: [{ points: [{ x: 99, y: -5 }] }],
+      });
+      badDrawingStatus = badDraw.status;
+    }
+
+    // 2. Single SQLi login attempt (only 1 auth request to avoid tripping the 20/min IP rate limit)
+    const sqliLogin = await apiFetchInPage(outsider.page, '/auth/login', 'POST', {
+      email: "' OR '1'='1",
+      password: "' OR '1'='1",
+    });
+
+    // 3. Private active-round drawing & hidden-geometry check
+    const promptKeys = promptObj ? Object.keys(promptObj) : [];
+    const forbiddenPromptKeys = ['edges', 'cubeEdges', 'target', 'hitTolerance', 'completionThreshold', 'strokes'];
+    const leakedPromptKeys = promptKeys.filter((k) => forbiddenPromptKeys.includes(k));
+    const hasStrokesInMembers = Array.isArray(roomData.members) &&
+      (roomData.members as Array<Record<string, unknown>>).some((m) => 'strokes' in m || 'drawing' in m);
+
+    // 4. Stats isolation check (non-friend outsider must get 403)
+    const outsiderStatsStatus = (await apiFetchInPage(outsider.page, `/players/${memberAcct.id}/stats`)).status;
+
+    // 5. Optional post-leave chat revocation check
+    let chatRevocationAfterLeave: { leaveStatus: number; getMessagesStatus: number; postMessageStatus: number } | null = null;
+    if (checkLeave) {
+      const leaveRes = await apiFetchInPage(member.page, `/rooms/${roomId}/leave`, 'POST');
+      await member.page.evaluate(() => localStorage.removeItem('cube-room'));
+      const getMessagesStatus = (await apiFetchInPage(member.page, `/rooms/${roomId}/messages`)).status;
+      const postMessageStatus = (await apiFetchInPage(member.page, `/rooms/${roomId}/messages`, 'POST', { text: 'after leave' })).status;
+      chatRevocationAfterLeave = { leaveStatus: leaveRes.status, getMessagesStatus, postMessageStatus };
+    }
+
+    return {
+      ok: true,
+      roomId,
+      member: memberAcct.label,
+      validationBypass: {
+        badLabelStatus: badLabel.status,
+        badBioLenStatus: badBioLen.status,
+        xssBioStatus: xssBio.status,
+        xssBioStoredAsPlainText: readXssBio.data?.bio === '<img src=x onerror=alert(1)>',
+        emptyChatStatus: emptyChat.status,
+        longChatStatus: longChat.status,
+        sqliChatStatus: sqliChat.status,
+        dbStillAliveStatus: dbStillAlive.status,
+        badSettingsStatus: badSettings.status,
+        badDrawingStatus,
+      },
+      sqliLogin: { status: sqliLogin.status },
+      privateDrawingCheck: {
+        hasActivePrompt: Boolean(promptObj),
+        hasReferenceEdges: Boolean(promptObj && 'referenceEdges' in promptObj),
+        promptKeys,
+        leakedPromptKeys,
+        hasStrokesInMembers,
+      },
+      statsIsolation: { outsiderStatsStatus },
+      chatRevocationAfterLeave,
+    };
+  }
+
   if (action === 'leave') {
     const session = await getSession(player);
     const targetRoom = roomId || (await session.page.evaluate(() => localStorage.getItem('cube-room') ?? ''));

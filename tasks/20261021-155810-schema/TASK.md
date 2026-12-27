@@ -1,7 +1,9 @@
 # Specify initial Prisma schema and ownership
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 20
-- TAGS: architecture ready
+- TAGS: architecture
 
-No description.
+## Closure Note
+
+Implemented in `srcs/backend/prisma/schema.prisma` with committed additive migrations and documented in `README.md` (including `FriendRequest` and `RoomInvitation` added in PR #10).

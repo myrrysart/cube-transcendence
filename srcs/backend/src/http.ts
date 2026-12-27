@@ -11,6 +11,7 @@ import {
   isRoundCloseRule,
   isRoundDurationSeconds,
   type RoomSettingsUpdate,
+  type SessionStatus,
 } from '../../core/protocol';
 import { Rooms } from './rooms';
 
@@ -96,6 +97,18 @@ export class HttpController {
     await this.sessions.revoke(req.headers.cookie);
     this.cookie(res, loggedIn.token);
     return loggedIn.account;
+  }
+
+  @Get('auth/session') async sessionStatus(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<SessionStatus> {
+    res.setHeader('Cache-Control', 'no-store');
+    const userId = await this.sessions.identify(req.headers.cookie);
+    if (!userId) return { authenticated: false, account: null };
+    const user = await this.db.user.findUnique({ where: { id: userId }, select: { id: true, label: true, email: true, avatarUpdatedAt: true } });
+    if (!user?.email) return { authenticated: false, account: null };
+    return { authenticated: true, account: {
+      id: user.id, label: user.label,
+      avatarUrl: user.avatarUpdatedAt ? `/api/players/${user.id}/avatar?v=${user.avatarUpdatedAt.getTime()}` : '/default-avatar.svg',
+    } };
   }
 
   @Get('auth/me') async me(@Req() req: Request) {

@@ -41,7 +41,7 @@ type RunMeta = {
   readonly startedAt: string;
   readonly baseUrl: string;
   readonly mission: string;
-  readonly accounts: readonly { readonly player: string; readonly email: string; readonly password: string; readonly label: string }[];
+  readonly accounts: readonly { readonly player: string; readonly email: string; readonly label: string }[];
 };
 
 let browser: Browser | null = null;
@@ -165,14 +165,9 @@ async function createSession(
     appendEvent(ev);
   };
 
-  let lastIgnoredProfile401At = 0;
-
   page.on('console', (msg) => {
     if (msg.type() === 'error' || msg.type() === 'warning') {
       const text = msg.text();
-      if (msg.type() === 'error' && text.includes('status of 401') && Date.now() - lastIgnoredProfile401At < 500) {
-        return;
-      }
       push('console', `[${msg.type()}] ${text.slice(0, 500)}`);
     }
   });
@@ -181,13 +176,6 @@ async function createSession(
   });
   page.on('response', async (res) => {
     if (res.status() >= 400) {
-      if (res.status() === 401 && res.request().method() === 'GET') {
-        const pathname = new URL(res.url()).pathname;
-        if (pathname === '/api/profile') {
-          lastIgnoredProfile401At = Date.now();
-          return;
-        }
-      }
       let snippet = '';
       try {
         snippet = (await res.text()).slice(0, 200);
@@ -416,7 +404,6 @@ const server = http.createServer(async (req, res) => {
           accounts: players.map((p) => ({
             player: p,
             email: `qa-${runId}-${p}@qa.local`,
-            password: `QaPass!${runId}`,
             label: `QA ${p[0].toUpperCase()}${p.slice(1)}`,
           })),
         };
