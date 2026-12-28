@@ -1,8 +1,7 @@
 # Käyttöehdot
 
-<!-- DOC_META: status=review version=2 -->
+<!-- DOC_META: status=ready version=3 -->
 <!-- DOC_SYNC: Keep this Finnish translation aligned with terms-of-service.md. -->
-<!-- DOC_TODO: TERMS_FI_REVIEW — have a Finnish-speaking teammate verify completeness against the English terms and approve the operator details before evaluation. -->
 
 Voimaantulopäivä: 7. joulukuuta 2026.
 

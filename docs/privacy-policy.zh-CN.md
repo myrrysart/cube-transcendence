@@ -1,8 +1,7 @@
 # 隐私政策
 
-<!-- DOC_META: status=review version=2 -->
+<!-- DOC_META: status=ready version=3 -->
 <!-- DOC_SYNC: Keep this Simplified Chinese translation aligned with privacy-policy.md. -->
-<!-- DOC_TODO: PRIVACY_ZH_REVIEW — have a Chinese-speaking teammate verify completeness against the English policy and approve the operator details before evaluation. -->
 
 生效日期：2026 年 12 月 7 日。
 

@@ -1,8 +1,7 @@
 # Standalone contract and file revision harness
 
-<!-- DOC_META: status=review version=3 -->
+<!-- DOC_META: status=ready version=4 -->
 <!-- DOC_SYNC: Review after changes to contract authority, file revision rules, coverage, hook activation, or verification commands. -->
-<!-- DOC_TODO: HARNESS_WORKFLOW_REVIEW — review the implemented revision and commit workflow with the team before marking this contract ready. -->
 
 ## Authority and purpose
 

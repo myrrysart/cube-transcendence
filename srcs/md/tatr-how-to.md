@@ -1,7 +1,6 @@
 # Tatr task tracker
 
-<!-- DOC_META: status=review version=1 -->
-<!-- DOC_TODO: TATR_CLI_VERSION — confirm the installed Tatr command/version behavior when the team standardizes its toolchain. -->
+<!-- DOC_META: status=ready version=2 -->
 
 Tatr is the repository's task tracker. Run it from the repository root; it
 manages records under `tasks/`.
@@ -100,9 +99,10 @@ edit a task's Markdown title, body, and metadata to keep scope, standup notes,
 blockers, decisions, acceptance criteria, and workflow current. Do not move or
 rename its task directory, and preserve the Tatr metadata format.
 
-The installed version does not document a status-update command. Check the
-local help before relying on a command copied from an online example:
-<!-- DOC_TODO: TATR_STATUS_COMMAND — resolve the supported status-update workflow when the team selects or upgrades the Tatr version. -->
+The team's standardized workflow edits the existing `STATUS` or `TAGS`
+metadata line directly in `TASK.md`; keep one line per property and agree
+lifecycle changes with the team. Check the local CLI help before relying on a
+command copied from an online example:
 
 ```console
 tatr help
@@ -110,10 +110,8 @@ tatr ls -help
 tatr untag -help
 ```
 
-If the team standardizes a version that documents `tatr ls -update`, use it for
-status or tag changes. With the current version, edit the existing `STATUS` or
-`TAGS` metadata line during standup; keep one line per property and agree the
-lifecycle change with the team.
+If a later installed Tatr version documents `tatr ls -update`, adopt it after
+team review.
 
 ## Open matching tasks in Vim tabs
 

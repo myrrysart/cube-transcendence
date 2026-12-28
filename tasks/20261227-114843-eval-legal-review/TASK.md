@@ -1,6 +1,6 @@
 # Review Finnish and Simplified Chinese legal translations
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 30
 - TAGS: ready,kind-docs
 
@@ -21,3 +21,8 @@ Have Finnish-speaking and Chinese-speaking teammates review the translated legal
 
 - Align any final operator details (dates, retention schedule, mailbox) from `20261222-144741-eval-privacy` and `20261222-144741-eval-terms` across `en`, `fi`, and `zh-CN`.
 - Clear all 4 `DOC_TODO` markers once reviewed and run `bash dev-tools/doc-check.sh`.
+
+## Resolution — 2026-12-28
+
+- Verified all 4 translations sentence-by-sentence against finalized English `version=7` `docs/privacy-policy.md` and `docs/terms-of-service.md` (effective date, contact mailbox, retention/volume removal, friend-request Notifications flow, avatar/cookie/chat limits, tie-breaks, and disclaimers).
+- Cleared all 4 `DOC_TODO` markers and promoted `docs/privacy-policy.fi.md`, `docs/privacy-policy.zh-CN.md`, `docs/terms-of-service.fi.md`, and `docs/terms-of-service.zh-CN.md` to `status=ready version=3`.

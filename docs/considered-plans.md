@@ -1,10 +1,13 @@
 # Cube Challenge Multiplayer — Considered Plans
 
-<!-- DOC_META: status=review version=1 -->
+<!-- DOC_META: status=ready version=2 -->
 
-> This document records the selected product boundary and rejected scope. It is
-> not a claim that any feature or module has been implemented.
-<!-- DOC_TODO: PLANS_PROMOTION_REVIEW — promote only team-reviewed decisions from this planning record into durable architecture documents. -->
+> **Archived historical planning record.** Promoted decisions now live in
+> [project_overview.md](../srcs/md/project_overview.md),
+> [game-engine-api.md](../srcs/md/game-engine-api.md),
+> [player-profiles.md](../srcs/md/player-profiles.md), and
+> [room-chat.md](../srcs/md/room-chat.md), which superseded the initial
+> rejection of profiles, friends, and basic room chat below.
 
 ## Product decision
 

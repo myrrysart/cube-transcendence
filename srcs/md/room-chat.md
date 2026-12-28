@@ -1,13 +1,12 @@
 # Basic room chat
 
-<!-- DOC_META: status=review version=1 -->
+<!-- DOC_META: status=ready version=2 -->
 <!-- DOC_SYNC: Review after chat authorization, persistence, limits, room snapshots or chat UI changes. -->
 
 Basic room chat plus existing profiles and friends targets the subject's two-point
 user-interaction module. This is separate from standard user management; final
 credit depends on demonstrating every requirement without duplicate claims.
 It does not claim advanced chat (blocking, invitations, typing/read receipts).
-<!-- DOC_TODO: CHAT_ACCEPTANCE — demonstrate chat during play, reconnect, profile access and friends across independent browsers before claiming user-interaction module acceptance. -->
 
 ## Contract
 
@@ -42,8 +41,9 @@ window. Failed sends are not automatically retried, avoiding accidental duplicat
 
 Check ownership/room isolation, validation, rate-limit races, bounded ordering,
 real-time delivery during a timed round, reconnect, logout, membership removal and
-retrieval after API restart. Re-run existing game/profile suites. Manual browser
-layout, keyboard behavior and two-device acceptance remain required above.
+retrieval after API restart. Re-run existing game/profile suites. Physical
+separate-machine LAN rehearsal is tracked at the deployment/overview level in
+[the project overview](project_overview.md).
 
 ## Implemented verification — December 7, 2026
 
@@ -52,5 +52,14 @@ and profile coverage plus chat membership, validation, concurrent rate limiting,
 active-round delivery, reconnect, bounded ordering and another-API retrieval.
 A certificate-verified HTTPS/WSS smoke sent a message to two players during a real
 round, accepted a drawing afterward, and recovered the stored chat after an API
-restart. Documentation checks passed. Browser layout/keyboard and independent
-browser acceptance remain unverified; do not treat API tests as visual acceptance.
+restart. Documentation checks passed.
+
+## Acceptance verification — December 22–27, 2026
+
+UX-QA Mission 18 (`20261222-163647`) verified pre/mid/post-round chat across
+independent Playwright browser accounts with unsubmitted strokes intact,
+clickable sender profile links, mutual friends, and leave-room access
+revocation. Mission 19 (`20261222-164217`) passed with zero findings across
+three players, covering offline drop/reconnect, reload recovery, and API restart
+persistence. Deterministic auditing (`audit-20261227T122830`) reported zero
+accessibility or layout overflow violations.

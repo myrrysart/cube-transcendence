@@ -1,11 +1,9 @@
 # Project Transcendence — Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=9 -->
+<!-- DOC_META: status=review version=10 -->
 <!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, protocols, deployment, or directory ownership. -->
 
 ## 1. Project vision
-
-<!-- DOC_TODO: OVERVIEW_SCOPE_REVIEW — reconfirm gameplay scope and capacity after team review. -->
 
 Cube Challenge Multiplayer turns a short perspective-drawing drill into a
 game. Given the closest visible face of a cube as a solid reference, a player
@@ -14,13 +12,16 @@ perspective feedback and a score that rewards both accurate strokes and
 finishing every target path. The minimum presentation uses a three-point
 perspective cube: the reference face is not a drawing requirement and never
 receives feedback.
-<!-- DOC_TODO: OVERVIEW_CHALLENGE_GENERATION — define finalized CreatorDraft ranges and the required visibility rules for target edges before publishing user-created challenges. -->
 
 Challenge creation is a local authoring flow: it compiles a metric cube and a
 center-tracking camera through orthographic, perspective, or equidistant
 curvilinear-fisheye projection, assigns every projected edge a persisted role,
 and saves an editable source draft beside the authoritative `Challenge` JSON
-later stored by the backend. It is not a player-facing drawing mode.
+later stored by the backend. It is not a player-facing drawing mode. Publishing
+user-created challenges is out of scope for the local evaluation deliverable:
+gameplay uses only the 735 pre-compiled approved catalog challenges, while
+`CreatorDraft` remains an internal authoring format bounded by
+[the game engine contract](game-engine-api.md).
 
 - **Multiplayer** is the sole end-user product interface and supports rooms of 1–4 simultaneous players. Every player
   receives the same prompt and server-controlled timer, but draws on a private
@@ -113,7 +114,8 @@ flowchart LR
 
 ## 3. Game flow
 
-1. A player chooses solo practice or creates/joins a multiplayer room.
+1. A player signs in and creates or joins a multiplayer room (solo practice
+   remains an internal developer tool excluded from end-user navigation).
 2. The host can select an approved challenge style and projection (or Any for
    either filter), a round timer (`15s` / `30s` / `60s` / infinite), and a
    close rule (`last_submission` when all participants submit or time expires,
@@ -182,11 +184,15 @@ browser address. API/database transport stays inside the Docker network. The
 default API runs in production mode with Secure cookies and guests disabled.
 The global footer exposes /privacy and /terms, rendered from the repository legal
 Markdown documents in English, Finnish and Simplified Chinese, selected with the
-UI language. Translation and operator review remain open. Anonymous startup uses
+UI language. The English, Finnish, and Simplified Chinese Privacy Policy and
+Terms of Service (`docs/human-checks.md` clear), root `README.md` module plan,
+and automated browser/accessibility audits (`audit-20261227T122830`) are
+complete. Only physical separate-machine LAN/TLS verification remains open.
+Anonymous startup uses
 a public session-status endpoint; profile/game endpoints retain their access
 checks. Result screens display server ranks without recalculating ties.
 <!-- DOC_TODO: OVERVIEW_LOCAL_TLS — verify trusted HTTPS/WSS on every school evaluation device before claiming secure-connection compliance. -->
-<!-- DOC_TODO: OVERVIEW_RELEASE_VERIFICATION — complete manual browser and separate-machine tests, evaluation-module review, legal policy review and local TLS acceptance before claiming a finished deliverable. -->
+<!-- DOC_TODO: OVERVIEW_RELEASE_VERIFICATION — complete physical separate-machine LAN/TLS rehearsal before claiming a finished deliverable. -->
 
 ## 5. First vertical slice
 
@@ -202,4 +208,5 @@ around this loop. Basic persisted room chat is now authorized and described in
 [the chat contract](room-chat.md); private messages, advanced chat, general
 uploads and extra game modes remain out of scope.
 See [player profiles](player-profiles.md) for access, avatar validation, presence
-and acceptance. Existing separate-machine gameplay acceptance remains open.
+and acceptance. Multi-browser profile and chat acceptance are complete; physical
+separate-machine LAN/TLS rehearsal remains open above.

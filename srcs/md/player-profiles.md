@@ -1,6 +1,6 @@
 # Player profiles and friends
 
-<!-- DOC_META: status=review version=4 -->
+<!-- DOC_META: status=ready version=5 -->
 <!-- DOC_SYNC: Review after profile, avatar, friendship, session-presence or player navigation changes. -->
 
 This increment targets the subject's two-point standard user-management module:
@@ -8,7 +8,6 @@ editable profile information, uploaded/default avatar, friends with online statu
 and a player profile page. This profile increment alone does not claim statistics or generic file-upload
 module points. Basic chat is a separate authorized increment; see
 [room chat](room-chat.md) for the combined user-interaction candidate. Evaluation credit requires a complete demonstration.
-<!-- DOC_TODO: PROFILE_ACCEPTANCE — demonstrate editing, safe avatar upload/fallback, friends add/remove and online/logout/expiry across separate browser accounts before claiming module acceptance. -->
 
 ## Data and access
 
@@ -85,5 +84,15 @@ suite also passed extended animated-WebP rejection and JPEG/WebP replacement
 checks. An HTTPS proxy smoke verified profile editing, private-field filtering,
 default/uploaded avatars, friends, presence/logout and persistence after an API
 restart. Existing accounts retained their data through the additive migration.
-Documentation checks passed. Browser automation was unavailable; visual layout,
-pointer/keyboard and two-account browser acceptance remain open above.
+Documentation checks passed.
+
+## Acceptance verification — December 22–27, 2026
+
+UX-QA Mission 18 (`20261222-163647`) verified profile editing, PNG avatar
+upload, invalid SVG rejection preserving the existing avatar, default avatar
+restore, mutual friend request decline/accept/remove, and online/logout
+transitions across independent Playwright browser accounts. Player ID display,
+copy, and whitespace-trim lookup fixes are covered by
+`srcs/frontend/test/evaluation.test.mjs`; deterministic accessibility and layout
+auditing (`audit-20261227T122830`) reported zero axe violations and zero
+overflows. Backend integration tests cover 45-second idle presence expiry.
