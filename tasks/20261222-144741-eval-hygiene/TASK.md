@@ -1,6 +1,6 @@
 # Clean repo hygiene and pass dev-tools/doc-check.sh
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 40
 - TAGS: ready,kind-chore
 

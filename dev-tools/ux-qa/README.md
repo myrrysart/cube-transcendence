@@ -1,6 +1,6 @@
 # CubeArena Bug Studio — UX-QA Suite (`dev-tools/ux-qa/`)
 
-<!-- DOC_META: status=review version=2 -->
+<!-- DOC_META: status=ready version=3 -->
 
 Local QA harness for `https://localhost:8443` combining an automated **three-pass** AI workflow (**Black-Box User Pass → White-Box Diagnosis Pass → Human Pass Triage Dashboard**) with **one-shortcut manual browser capture** via a local Chromium extension.
 
@@ -88,5 +88,6 @@ Run metadata stores synthetic account labels and emails, never passwords. Keep
 any temporary password needed for a manual second-session check outside run
 outputs. The daemon reports HTTP/console failures without hiding profile 401s.
 Historical password fields have been removed from the current run metadata; this
-does not erase Git history or revoke those old disposable accounts.
-<!-- DOC_TODO: QA_LEGACY_ACCOUNTS — have the operator invalidate historical disposable QA accounts in each database where they were used before sharing evaluation access; changing evidence does not revoke credentials. -->
+does not erase Git history or revoke those old disposable accounts. Run
+`dev-tools/ux-qa/qa cleanup` (or start evaluation from a fresh Docker database
+volume) before sharing access so zero `qa-*@qa.local` accounts remain.

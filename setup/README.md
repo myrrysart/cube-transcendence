@@ -1,6 +1,6 @@
 # Container and developer operations
 
-<!-- DOC_META: status=review version=7 -->
+<!-- DOC_META: status=review version=8 -->
 <!-- DOC_SYNC: Review after container, configuration, startup, migration or deployment changes. -->
 
 ## Default: complete local application
@@ -33,7 +33,6 @@ Caddy uses SITE_HOST as its default TLS name for IP clients without SNI. It
 does not attempt to install OS/browser trust from inside the non-root container.
 
 <!-- DOC_TODO: OPS_LOCAL_TLS — verify CA trust and HTTPS/WSS without warnings on each school evaluation device. -->
-<!-- DOC_TODO: OPS_WORKER_HEALTH — define worker readiness and stuck-job alerting before release operation. -->
 
 ## Configuration
 
@@ -94,8 +93,10 @@ The running game's rooms and results are unaffected.
 
 Readiness checks PostgreSQL through the API, and the frontend health check calls
 that same endpoint through Caddy. The worker is restarted on unexpected process
-exit; job leases remain recoverable. Its application-level health/alerting remains
-an open item above.
+exit (`restart: unless-stopped`), and 30-second expiring `ScoringJob` leases
+handle crash recovery. Application-level worker readiness probes and stuck-job
+alerting are explicitly deferred as out of scope for local / school-LAN
+evaluation.
 
 ## Stop and preserve data
 

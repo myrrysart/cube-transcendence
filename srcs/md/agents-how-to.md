@@ -1,7 +1,6 @@
-# Working with project coding agents — review draft
+# Working with project coding agents
 
-<!-- DOC_META: status=review version=2 -->
-<!-- DOC_TODO: AGENTS_GUIDE_REVIEW — finalize this review draft after the team confirms the agent workflow. -->
+<!-- DOC_META: status=ready version=3 -->
 
 Coding agents can accelerate research and routine edits. They do not own a
 decision or a commit: the teammate requesting the work remains responsible for

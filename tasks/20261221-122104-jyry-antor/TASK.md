@@ -1,6 +1,6 @@
 # Landing page provides no explanation of what CubeArena is, how to play, or why to sign up (20261223-134026/F-001)
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 60
 - TAGS: ready,owner-jyry,onboarding,kind-docs
 

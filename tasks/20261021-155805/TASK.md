@@ -1,6 +1,6 @@
 # Assign team roles and replace README placeholders
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 10
 - TAGS: setup ready
 
