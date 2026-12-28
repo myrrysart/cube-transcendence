@@ -121,7 +121,7 @@ srcs/frontend/src/api.ts	2	dbc3538c006635aa790ad5e52b1066f584638c4c	srcs/md/proj
 srcs/frontend/src/assets/login-single-cube.svg	1	5f9d2921a0277f50ee7a6e612d4e830703256dab	srcs/md/project_overview.md@11
 srcs/frontend/src/assets/login-stacked-cubes.svg	1	0ab3224f2bc2b19e5e0a44b84d80f9140940902f	srcs/md/project_overview.md@11
 srcs/frontend/src/edgeLabel.ts	3	8b8b4f0bfa8e65c427b504bf6a96944a67c60ffc	srcs/md/project_overview.md@11
-srcs/frontend/src/index.css	12	0a443f9ecc1ede3844deb38c1290d74d9c6bd7b7	srcs/md/project_overview.md@11,srcs/md/game-engine-api.md@7
+srcs/frontend/src/index.css	13	34876e067ceb4589012f2e4ce2fca414febb1291	srcs/md/project_overview.md@11,srcs/md/game-engine-api.md@7
 srcs/frontend/src/language/LanguageContext.tsx	7	258cd0134eed5f765f43f004497f56f3051e54e3	srcs/md/project_overview.md@11
 srcs/frontend/src/language/LanguageSelector.tsx	1	12e07be2204462c14ce0b216e1f20ff600b05fdc	srcs/md/project_overview.md@11
 srcs/frontend/src/legal.d.ts	1	11f02fe2a0061d6e6e1f271b21da95423b448b32	srcs/md/project_overview.md@11

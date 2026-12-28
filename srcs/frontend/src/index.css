@@ -2181,3 +2181,18 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Fix: long profile names overflowing the card */
+.profile-main-card .profile-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.profile-main-card .profile-hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(20px, 3vw, 28px);
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
