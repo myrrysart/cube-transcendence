@@ -1,6 +1,6 @@
 # Project Transcendence — Cube Challenge Multiplayer
 
-<!-- DOC_META: status=review version=10 -->
+<!-- DOC_META: status=ready version=11 -->
 <!-- DOC_SYNC: Review after changes to project scope, architecture, gameplay, stack, protocols, deployment, or directory ownership. -->
 
 ## 1. Project vision
@@ -187,12 +187,11 @@ Markdown documents in English, Finnish and Simplified Chinese, selected with the
 UI language. The English, Finnish, and Simplified Chinese Privacy Policy and
 Terms of Service (`docs/human-checks.md` clear), root `README.md` module plan,
 and automated browser/accessibility audits (`audit-20261227T122830`) are
-complete. Only physical separate-machine LAN/TLS verification remains open.
-Anonymous startup uses
+complete. Physical three-player separate-machine school-LAN multiplayer,
+reconnect, and trusted local-CA HTTPS/WSS verification completed on
+December 28, 2026. Anonymous startup uses
 a public session-status endpoint; profile/game endpoints retain their access
 checks. Result screens display server ranks without recalculating ties.
-<!-- DOC_TODO: OVERVIEW_LOCAL_TLS — verify trusted HTTPS/WSS on every school evaluation device before claiming secure-connection compliance. -->
-<!-- DOC_TODO: OVERVIEW_RELEASE_VERIFICATION — complete physical separate-machine LAN/TLS rehearsal before claiming a finished deliverable. -->
 
 ## 5. First vertical slice
 
@@ -208,5 +207,5 @@ around this loop. Basic persisted room chat is now authorized and described in
 [the chat contract](room-chat.md); private messages, advanced chat, general
 uploads and extra game modes remain out of scope.
 See [player profiles](player-profiles.md) for access, avatar validation, presence
-and acceptance. Multi-browser profile and chat acceptance are complete; physical
-separate-machine LAN/TLS rehearsal remains open above.
+and acceptance. Multi-browser profile, chat, and physical three-player
+separate-machine school-LAN/TLS acceptance are complete.

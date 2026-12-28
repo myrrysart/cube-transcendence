@@ -1,6 +1,6 @@
 # Backend and infrastructure contribution
 
-<!-- DOC_META: status=review version=8 -->
+<!-- DOC_META: status=ready version=9 -->
 <!-- DOC_SYNC: Review after changes to backend, database, room protocol or local startup. -->
 
 I added the backend and database flow around the existing drawing engine.
@@ -61,19 +61,17 @@ schemas. Frontend/backend builds, account/drawing checks, four-player HTTP/WS
 integration tests, existing engine tests/typecheck and a live timed two-account
 round passed. The Node.js 24 image and compiled integration tests also passed.
 
-<!-- DOC_TODO: CONTRIBUTION_BROWSER_ACCEPTANCE — verify separate-machine LAN reconnect on physical evaluation devices before accepting remote-player release readiness. -->
-
 Chrome drawing, touch, layout, keyboard controls, and multi-browser reconnect
 passed automated UX-QA verification (Missions `06`, `13`–`19`, and
-`audit-20261227T122830`); physical separate-machine LAN reconnect remains open
-above. Public internet release (account recovery/verification, automated
-retention, worker monitoring/stuck-job alerting, shared multi-instance rate
-limits, and public HTTPS/WSS hosting) is explicitly deferred and out of scope
-for the local / school-LAN 42 deliverable, matching
+`audit-20261227T122830`). Physical three-player separate-machine school-LAN
+multiplayer, reconnect, and trusted local-CA HTTPS/WSS verification completed
+on December 28, 2026. Public internet release (account recovery/verification,
+automated retention, worker monitoring/stuck-job alerting, shared
+multi-instance rate limits, and public HTTPS/WSS hosting) is explicitly
+deferred and out of scope for the local / school-LAN 42 deliverable, matching
 [the root README](../../README.md) Known Limitations. The complete local stack
 now runs in containers with a Caddy HTTPS/WSS frontend, persisted local CA and
-Secure session cookies. Legal footer pages describe actual local data handling. Physical
-separate-machine LAN/TLS device trust remains an evaluation acceptance task.
+Secure session cookies. Legal footer pages describe actual local data handling.
 Presence currently targets one API instance.
 The creator and solo tools are internal and excluded from player navigation.
 No evaluation module points are claimed by this contribution summary.
@@ -104,5 +102,6 @@ using rounded scores to calculate a winner. Anonymous startup uses a public
 non-cacheable session-status response instead of probing a protected profile.
 Protected profile access still requires a registered session. Profiles expose a
 selectable/copyable player ID and ID lookup. English, Finnish, and Simplified
-Chinese legal pages and operator details are verified; physical
-separate-machine LAN/TLS device trust remains open.
+Chinese legal pages and operator details are verified, and physical
+separate-machine school-LAN multiplayer, reconnect, and local-CA TLS trust
+were verified on December 28, 2026.

@@ -2,7 +2,7 @@
 
 # Cube Challenge Multiplayer
 
-<!-- DOC_META: status=ready version=8 -->
+<!-- DOC_META: status=ready version=9 -->
 <!-- DOC_SYNC: Review after changes to scope, architecture, gameplay, stack, startup, protocols or deployment. -->
 
 ## Description
@@ -148,22 +148,26 @@ curl --cacert setup/local-ca.crt https://localhost:8443/api/ready
 **One computer runs the containers; all players connect to that host's address.**
 Running separate stacks creates separate databases and rooms.
 
-Find the host's LAN IPv4 address and update `.env` (replacing `<HOST-LAN-IP>`):
+Find the host's LAN IPv4 address (for example with `hostname -I`) and set
+`SITE_HOST` in `.env`:
 
 ```dotenv
-WEB_BIND_ADDRESS=0.0.0.0
-WEB_PORT=8443
 SITE_HOST=<HOST-LAN-IP>
-APP_ORIGIN=https://<HOST-LAN-IP>:8443
 ```
 
-`SITE_HOST` is the hostname or IP without scheme or port. Run `./start.sh`
-again, export and trust `setup/local-ca.crt` on every player's computer, and
-have all players (including the host) open `https://<HOST-LAN-IP>:8443` in
-Chrome. TCP port `8443` must be allowed on the host firewall and local network.
-Client isolation on some Wi-Fi networks can prevent peer connections between
-PCs. `APP_ORIGIN` must match the browser origin exactly (scheme, host, and
-port). For testing multiple accounts on a single machine, use separate browser
+`SITE_HOST` is the hostname or IP without scheme or port. When you run
+`./start.sh`, it automatically takes the first IP from `SITE_HOST`, binds
+`WEB_BIND_ADDRESS=0.0.0.0`, sets `APP_ORIGIN=https://<HOST-LAN-IP>:8443`,
+and prints the LAN URL. (If running `docker compose` directly without
+`./start.sh`, set `WEB_BIND_ADDRESS=0.0.0.0` and
+`APP_ORIGIN=https://<HOST-LAN-IP>:8443` explicitly in `.env`.)
+
+Export and trust `setup/local-ca.crt` on every player's computer, and have all
+players (including the host) open `https://<HOST-LAN-IP>:8443` in Chrome. TCP
+port `8443` must be allowed on the host firewall and local network. Client
+isolation on some Wi-Fi networks can prevent peer connections between PCs.
+`APP_ORIGIN` must match the browser origin exactly (scheme, host, and port).
+For testing multiple accounts on a single machine, use separate browser
 profiles or normal/incognito windows.
 
 ### Services Inside Docker

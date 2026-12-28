@@ -1,6 +1,6 @@
 # Container and developer operations
 
-<!-- DOC_META: status=review version=8 -->
+<!-- DOC_META: status=ready version=9 -->
 <!-- DOC_SYNC: Review after container, configuration, startup, migration or deployment changes. -->
 
 ## Default: complete local application
@@ -31,16 +31,23 @@ Follow the root README to export the public CA certificate and trust it on each
 player computer. CA keys/certificates persist in the separate caddy-data volume.
 Caddy uses SITE_HOST as its default TLS name for IP clients without SNI. It
 does not attempt to install OS/browser trust from inside the non-root container.
-
-<!-- DOC_TODO: OPS_LOCAL_TLS — verify CA trust and HTTPS/WSS without warnings on each school evaluation device. -->
+CA export, device trust, and HTTPS/WSS without warnings were verified across
+three computers on the school LAN on December 28, 2026.
 
 ## Configuration
 
-- WEB_BIND_ADDRESS: 127.0.0.1 for this computer; 0.0.0.0 to serve the school's LAN.
-- SITE_HOST: certificate hostname/IP without protocol/port, default localhost; use the host LAN IP for peers.
+- SITE_HOST: certificate hostname/IP without protocol/port, default localhost;
+  for school-LAN play with `./start.sh`, pasting `hostname -I` output into
+  `SITE_HOST` is sufficient (`./start.sh` uses the first IP and automatically
+  derives `WEB_BIND_ADDRESS=0.0.0.0` and `APP_ORIGIN=https://<SITE_HOST>:<WEB_PORT>`).
+- WEB_BIND_ADDRESS: 127.0.0.1 for this computer; 0.0.0.0 to serve the school's
+  LAN (auto-set by `./start.sh` when `SITE_HOST` is non-loopback; set explicitly
+  when running `docker compose` directly).
 - WEB_PORT: published TLS frontend port, default 8443.
-- APP_ORIGIN: comma-separated exact browser origins; include the actual LAN URL
-  when peers connect. Keep protocol/port consistent with the frontend address.
+- APP_ORIGIN: comma-separated exact browser origins; auto-derived by `./start.sh`
+  for LAN `SITE_HOST` when left at the localhost default, or set explicitly to
+  match the actual LAN URL when running `docker compose` directly. Keep
+  protocol/port consistent with the frontend address.
 - POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB: initialized on first volume use.
   Changing a password in .env does not change an already initialized database
   role's password. Rotate the database role deliberately; do not delete data to
